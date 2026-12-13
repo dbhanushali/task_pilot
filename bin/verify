@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+cd "$(dirname "$0")/.."
+bin/ci "$@"
+git diff --check
+git diff --cached --check
