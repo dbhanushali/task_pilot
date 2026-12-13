@@ -48,6 +48,7 @@ RSpec.describe "Concurrent registration signup" do
     threads&.each { |thread| thread.join(5) }
     if publication
       users = User.where(email: addresses)
+      RegistrationDelivery.where(user_id: users).delete_all
       RegistrationPolicyAcceptance.where(user_id: users, registration_policy_publication: publication).delete_all
       Membership.where(user_id: users).delete_all
       users.delete_all

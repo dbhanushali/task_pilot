@@ -18,6 +18,7 @@ module Registration
         organization = Organization.create!(name: input.organization_name)
         Membership.create!(user: user, organization: organization, role: "owner")
         PolicyEvidence.record!(user: user, input: input, revision: revision)
+        RegistrationDelivery.issue!(user: user, kind: "verification")
         ACCEPTED
       end
     rescue PolicyEvidence::StalePublication
