@@ -8,6 +8,9 @@ require_relative "../config/environment"
 require "rspec/rails"
 require "capybara/rspec"
 require "database_cleaner/active_record"
+
+# Keep browser failure screenshots inside the directory both CI providers publish.
+Capybara.save_path = Rails.root.join("tmp/screenshots").to_s
 require_relative "support/committed_registration_policy"
 
 ActiveRecord::Migration.maintain_test_schema!
