@@ -5,6 +5,7 @@
 
 Rails.application.configure do
   config.after_initialize do
+    TaskPilot::TestDatabase.verify!
     Bullet.enable = true
     Bullet.raise = true
   end

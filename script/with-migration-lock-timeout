@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -e
+
+export PGOPTIONS="${PGOPTIONS:+$PGOPTIONS }-c lock_timeout=10s"
+exec "$@"

@@ -15,7 +15,7 @@ definitions:
         script:
           - apt-get update -qq
           - apt-get install -y --no-install-recommends chromium chromium-driver libvips42t64 postgresql-client
-          - gem install bundler -v "$(awk '/^BUNDLED WITH$/{getline; print $1}' Gemfile.lock)" --no-document
+          - &install_bundler gem install bundler -v "$(awk '/^BUNDLED WITH$/{getline; print $1}' Gemfile.lock)" --no-document
           - BUNDLE_FROZEN=true bundle install
           - export PGHOST=127.0.0.1 PGUSER=task_pilot_ci PGPASSWORD=task_pilot_ci
           - timeout 60s bash -c 'until pg_isready -q; do sleep 1; done'
@@ -23,15 +23,21 @@ definitions:
         artifacts:
           - coverage/**
           - tmp/screenshots/**
+    - step: &lint
+        name: Check Ruby style
+        script:
+          - *install_bundler
+          - BUNDLE_FROZEN=true BUNDLE_WITHOUT=test bundle install
+          - BUNDLE_WITHOUT=test RUBOCOP_CACHE_ROOT=tmp/rubocop bin/rubocop
 
 pipelines:
   default:
-    - step: *verify
+    - step: *lint
   pull-requests:
     '**':
       - step: *verify
   branches:
     develop:
-      - step: *verify
+      - step: *lint
     production:
       - step: *verify

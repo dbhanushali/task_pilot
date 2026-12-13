@@ -1,3 +1,4 @@
+<% abort "Set RAILS_MASTER_KEY from the deployment secret store before running Kamal." if ENV["RAILS_MASTER_KEY"].to_s.strip.empty? %>
 # Name of your application. Used to uniquely configure containers.
 service: task_pilot
 
