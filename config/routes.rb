@@ -8,6 +8,12 @@ Rails.application.routes.draw do
   post TaskPilot::RegistrationTransport::VERIFICATION_PATH, to: Registration::VerificationApi.method(:confirm), format: false
   post TaskPilot::RegistrationTransport::CANCELLATION_PATH, to: Registration::VerificationApi.method(:cancel), format: false
 
+  get "/register", to: "registrations#new", as: :registration, format: false
+  post "/register", to: "registrations#create", format: false
+  get "/register/check-email", to: "registrations#check_email", as: :registration_check_email, format: false
+  get "/register/policies/:kind/:publication_id", to: "registrations#policy", as: :registration_policy,
+    constraints: { kind: /terms|privacy/, publication_id: /\d+/ }, format: false
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

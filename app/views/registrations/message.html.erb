@@ -1,0 +1,10 @@
+<% content_for :title, "#{@heading} · Task Pilot" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<main class="registration-page">
+  <h1><%= @heading %></h1>
+  <p><%= @message %></p>
+  <%= link_to "Back to registration", registration_path %>
+</main>

@@ -1,0 +1,68 @@
+<% content_for :title, "Create your account · Task Pilot" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<main class="registration-page">
+  <h1>Create your account</h1>
+  <p>Registration creates a new organization. Joining an existing organization requires an invitation.</p>
+
+  <% if @notice || @errors.any? %>
+    <div class="registration-alert" id="registration-errors" role="alert" tabindex="-1" data-controller="registration-focus">
+      <p><%= @notice || "Check the registration fields and try again." %></p>
+    </div>
+  <% end %>
+
+  <% messages = {
+    required: "Enter a value.", blank: "Enter a value.", invalid_type: "Enter a single value.",
+    invalid_encoding: "Enter valid text.", invalid_format: "Check the format.", too_long: "Enter a shorter value.",
+    too_short: "Use at least 15 characters.", mismatch: "Enter the same password again.", not_accepted: "Select this checkbox to continue."
+  } %>
+
+  <%= form_with url: registration_path, class: "registration-form" do |form| %>
+    <%= form.hidden_field :policy_revision, value: @publication.revision, id: nil %>
+
+    <% [
+      [:name, "Name", "text", "name", 100],
+      [:organization_name, "Organization name", "text", "organization", 100],
+      [:email, "Email", "email", "email", 254],
+      [:password, "Password", "password", "new-password", nil],
+      [:password_confirmation, "Confirm password", "password", "new-password", nil]
+    ].each do |field, label, type, autocomplete, limit| %>
+      <% error = @errors[field] %>
+      <div class="registration-field">
+        <%= form.label field, label %>
+        <%= tag.input id: field, name: field, type: type, autocomplete: autocomplete, maxlength: limit,
+          required: true, value: @values[field.to_s],
+          aria: { invalid: ("true" if error), describedby: ("#{field}-error" if error) } %>
+        <% if error %>
+          <p class="registration-field-error" id="<%= field %>-error"><%= messages.fetch(error) %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <p class="registration-note">Choose a password of at least 15 characters. You can paste a passphrase.</p>
+
+    <% [
+      [:terms_accepted, "I accept the terms", "Read the terms", "terms", @publication.terms_version],
+      [:privacy_acknowledged, "I acknowledge the privacy notice", "Read the privacy notice", "privacy", @publication.privacy_version]
+    ].each do |field, label, link_label, kind, version| %>
+      <% error = @errors[field] %>
+      <div class="registration-consent">
+        <div class="registration-consent-input">
+          <%= form.check_box field, { required: true, include_hidden: false,
+            aria: { invalid: ("true" if error), describedby: ("#{field}-error" if error) } } %>
+          <%= form.label field, label %>
+        </div>
+        <%= link_to "#{link_label} (#{version}, opens in a new tab)",
+          registration_policy_path(kind: kind, publication_id: @publication.id),
+          target: "_blank", rel: "noopener noreferrer" %>
+        <% if error %>
+          <p class="registration-field-error" id="<%= field %>-error">Select this checkbox to continue.</p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form.submit "Create account", name: nil, class: "registration-submit" %>
+  <% end %>
+</main>

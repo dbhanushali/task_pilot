@@ -1,0 +1,135 @@
+RSpec.describe "Rails registration", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+  fixtures :registration_policy_publications
+
+  let(:publication) { registration_policy_publications(:current) }
+  let(:cache) { ActiveSupport::Cache::MemoryStore.new }
+  let(:password) { "synthetic browser passphrase" }
+  let(:attributes) do
+    { name: "Asha Pilot", organization_name: "Pilot Workspace", email: "asha+signup@example.test",
+      password: password, password_confirmation: password, terms_accepted: "1", privacy_acknowledged: "1",
+      policy_revision: publication.revision }
+  end
+
+  before { allow(Rails).to receive(:cache).and_return(cache) }
+
+  def submit(values = attributes)
+    post "/register", params: values
+  end
+
+  it "links separately to the exact approved policies and refuses a replaced publication" do
+    get "/register"
+    expect(response).to have_http_status(:ok)
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+    expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+    links = Nokogiri::HTML(response.body).css("a").select { |link| link["href"].start_with?("/register/policies/") }
+    expect(links.map(&:text)).to include(a_string_including(publication.terms_version), a_string_including(publication.privacy_version))
+
+    %w[terms privacy].zip([ publication.terms_text, publication.privacy_text ]).each do |kind, policy_text|
+      get "/register/policies/#{kind}/#{publication.id}"
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("text/plain")
+      expect(response.body).to eq(policy_text)
+    end
+    get "/register/policies/terms/#{registration_policy_publications(:previous).id}"
+    expect(response).to have_http_status(:precondition_failed)
+  end
+
+  it "gives new and repeated submissions the same check-email response and one pending identity" do
+    expect { submit }.to change(User, :count).by(1).and change(RegistrationDelivery, :count).by(1)
+    expect(response).to have_http_status(:see_other)
+    expect(response.headers["Set-Cookie"]).to be_nil
+    location = response.location
+    follow_redirect!
+    expect(response.body).to include("Check your email")
+    expect(response.body).not_to include(attributes[:email], password)
+    message = Nokogiri::HTML(response.body).at_css("main").to_html
+
+    expect { submit(attributes.merge(email: attributes[:email].upcase)) }.not_to change(User, :count)
+    expect(response).to have_http_status(:see_other)
+    expect(response.location).to eq(location)
+    follow_redirect!
+    expect(Nokogiri::HTML(response.body).at_css("main").to_html).to eq(message)
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+    expect(User.sole).to be_registration_pending
+    expect(RegistrationDelivery.count).to eq(1)
+  end
+
+  it "validates on the server and preserves safe fields without reflecting credentials" do
+    expect do
+      submit(attributes.merge(name: " <em>Pilot</em> ", password_confirmation: "wrong synthetic confirmation",
+        terms_accepted: "true", privacy_acknowledged: [ "1" ]))
+    end.not_to change(User, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+    form = Nokogiri::HTML(response.body)
+    expect(form.at_css("#name")["value"]).to eq(" <em>Pilot</em> ")
+    expect(form.at_css("#email")["value"]).to eq(attributes[:email])
+    expect(response.body).not_to include(password, "wrong synthetic confirmation", "<em>Pilot</em>")
+    %w[password_confirmation terms_accepted privacy_acknowledged].each do |field|
+      expect(form.at_css("##{field}")["aria-invalid"]).to eq("true")
+      expect(form.at_css("##{field}-error").text).to be_present
+    end
+  end
+
+  it "rejects extra fields and malformed names without changing memberships" do
+    expect { submit(attributes.merge(role: "owner", name: [ "Synthetic" ])) }.not_to change(Membership, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Check the registration fields")
+  end
+
+  it "requires the displayed revision and asks for fresh acceptance when it changes" do
+    previous = registration_policy_publications(:previous)
+    [ attributes.except(:policy_revision), attributes.merge(policy_revision: previous.revision) ].each do |values|
+      expect { submit(values) }.not_to change(User, :count)
+      expect(response).to have_http_status(:precondition_failed)
+      expect(response.body).to include("Review the current terms and privacy notice")
+      expect(Nokogiri::HTML(response.body).css("input[type=checkbox][checked]")).to be_empty
+    end
+  end
+
+  it "disables the form and new submissions without approved documents" do
+    publication.update!(withdrawn_at: Time.current)
+    get "/register"
+    expect(response).to have_http_status(:service_unavailable)
+    expect(response.body).not_to include("<form")
+    expect { submit }.not_to change(User, :count)
+    expect(response).to have_http_status(:service_unavailable)
+    get "/register/policies/terms/#{publication.id}"
+    expect(response).to have_http_status(:service_unavailable)
+  end
+
+  it "rejects a browser POST without an authentic CSRF token when protection is enabled" do
+    previous = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+
+    expect { submit }.not_to change(User, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+  ensure
+    ActionController::Base.allow_forgery_protection = previous
+  end
+
+  it "shares the same source budget with JSON and fails closed when the store is down" do
+    stub_const("Registration::AbuseLimit::SOURCE_LIMIT", 1)
+    freeze_time do
+      submit
+      expect(response).to have_http_status(:see_other)
+      post "/api/v1/registrations", params: {}.to_json, headers: { "CONTENT_TYPE" => "application/json" }
+      expect(response).to have_http_status(:too_many_requests)
+      submit
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.headers.fetch("Retry-After").to_i).to be_positive
+    end
+
+    allow(cache).to receive(:increment).and_return(nil)
+    expect { submit }.not_to change(User, :count)
+    expect(response).to have_http_status(:service_unavailable)
+  end
+
+  it "returns a generic error and rolls back if writing the delivery fails" do
+    allow(RegistrationDelivery).to receive(:issue!).and_raise("private failure detail")
+    expect { submit }.not_to change(User, :count)
+    expect(response).to have_http_status(:internal_server_error)
+    expect(response.body).not_to include("private failure detail", password, attributes[:email])
+  end
+end
