@@ -27,5 +27,17 @@ module Registration
 
       raise StalePublication, "Registration policies changed. Review the current publications."
     end
+
+    def self.valid_for_activation?(user:, time:)
+      evidence = RegistrationPolicyAcceptance.where(user: user)
+        .pluck(:registration_policy_publication_id, :kind, :document_version)
+        .group_by(&:first)
+        .transform_values { |rows| rows.to_h { |_, kind, version| [ kind, version ] } }
+
+      RegistrationPolicyPublication.approved(time).where(id: evidence.keys).lock("FOR SHARE")
+        .select(:id, :terms_version, :privacy_version).any? do |publication|
+          evidence.fetch(publication.id) == { "terms" => publication.terms_version, "privacy" => publication.privacy_version }
+        end
+    end
   end
 end

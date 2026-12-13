@@ -4,6 +4,8 @@ module TaskPilot
     VERIFICATION_PATH = "#{PATH}/verification"
     RESEND_PATH = "#{PATH}/resend"
     CANCELLATION_PATH = "#{PATH}/cancellation"
+    POLICIES_PATH = "#{PATH}/policies"
+    READ_PATHS = [ VERIFICATION_PATH, POLICIES_PATH, "#{POLICIES_PATH}/terms", "#{POLICIES_PATH}/privacy" ].freeze
     POST_PATHS = [ PATH, VERIFICATION_PATH, RESEND_PATH, CANCELLATION_PATH ].freeze
     BODY = "task_pilot.registration.body"
     MAX_BYTES = 16 * 1024
@@ -15,7 +17,7 @@ module TaskPilot
     def call(env)
       path = env["PATH_INFO"].to_s.delete_suffix("/")
       method = env["REQUEST_METHOD"]
-      if path == VERIFICATION_PATH && [ "GET", "HEAD" ].include?(method)
+      if READ_PATHS.include?(path) && [ "GET", "HEAD" ].include?(method)
         return query_not_allowed unless env["QUERY_STRING"].to_s.empty?
 
         return @app.call(env)

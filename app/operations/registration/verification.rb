@@ -47,6 +47,8 @@ module Registration
           next :failed
         end
 
+        next :failed unless PolicyEvidence.valid_for_activation?(user: user, time: now)
+
         delivery.update!(revoked_at: now)
         user.update!(registration_pending: false, email_verified_at: now,
           registration_verification_failures: 0, registration_verification_window_at: nil)

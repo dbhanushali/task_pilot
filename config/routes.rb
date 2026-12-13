@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
   post "/api/v1/registrations", to: Registration::ApiEndpoint, format: false
+  get TaskPilot::RegistrationTransport::POLICIES_PATH, to: Registration::PolicyApi.method(:index), format: false
+  get "#{TaskPilot::RegistrationTransport::POLICIES_PATH}/:document", to: Registration::PolicyApi.method(:document),
+    constraints: { document: /terms|privacy/ }, format: false
   post TaskPilot::RegistrationTransport::RESEND_PATH, to: Registration::VerificationApi.method(:resend), format: false
   get TaskPilot::RegistrationTransport::VERIFICATION_PATH, to: Registration::VerificationApi.method(:landing), format: false
   post TaskPilot::RegistrationTransport::VERIFICATION_PATH, to: Registration::VerificationApi.method(:confirm), format: false

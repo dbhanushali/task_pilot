@@ -24,6 +24,15 @@ module Registration
       raw = env.delete(TaskPilot::RegistrationTransport::BODY)
       return invalid_json unless raw
 
+      with_public_limits(env) do
+        attributes = parse_object(raw)
+        next invalid_json unless attributes
+
+        yield attributes
+      end
+    end
+
+    def self.with_public_limits(env)
       limit = AbuseLimit.check(env)
       if limit == :unavailable
         return error(503, "rate_limit_unavailable", "Registration is temporarily unavailable.")
@@ -31,10 +40,7 @@ module Registration
         return error(429, "rate_limited", "Try again later.", headers: { "retry-after" => limit.to_s })
       end
 
-      attributes = parse_object(raw)
-      return invalid_json unless attributes
-
-      yield attributes
+      yield
     rescue StandardError => exception
       Rails.logger.error("Registration API failed (#{exception.class.name})")
       error(500, "internal_error", "Registration could not be processed.")
