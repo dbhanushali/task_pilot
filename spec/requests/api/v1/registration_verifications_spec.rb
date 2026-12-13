@@ -252,6 +252,64 @@ RSpec.describe "Registration verification JSON API", type: :request do
     expect(delivery.reload.revoked_at).to be_present
   end
 
+  it "lets the mailbox owner start a fresh signup after cancelling the original attempt" do
+    original = signup
+    organization = original.organizations.sole
+    delivery = RegistrationDelivery.sole
+    RegistrationDeliveryJob.perform_now
+    message = ActionMailer::Base.deliveries.sole
+    cancellation = message.body.decoded[/#cancel=([^\s]+)/, 1]
+    original_code = mailed_code
+    expect(cancellation).to be_present
+    expect(original_code).to be_present
+
+    submit("cancellation", { token: cancellation })
+    expect(response).to have_http_status(:accepted)
+    expect(original.reload).to have_attributes(registration_pending: true, password_digest: nil)
+    expect(original.organizations.sole).to eq(organization)
+    expect(RegistrationPolicyAcceptance.where(user: original).count).to eq(2)
+    expect(delivery.reload.revoked_at).to be_present
+
+    replacement_password = "different synthetic replacement phrase"
+    attributes = { name: "Mailbox Owner", organization_name: organization.name, email: email,
+      password: replacement_password, password_confirmation: replacement_password, terms_accepted: true,
+      privacy_acknowledged: true }
+    expect do
+      post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => registration_policy_publications(:current).revision)
+      expect(response).to have_http_status(:accepted)
+    end.to change(User, :count).by(1).and change(Organization, :count).by(1).and change(RegistrationDelivery, :count).by(1)
+    replacement = User.find_by!(email: email)
+    expect(replacement).not_to eq(original)
+    expect(replacement.organizations.sole).not_to eq(organization)
+    expect(RegistrationPolicyAcceptance.where(user: replacement).count).to eq(2)
+
+    submit("cancellation", { token: cancellation })
+    expect(response).to have_http_status(:accepted)
+    submit("verification", { token: original_code, password: password })
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(replacement.reload).to be_registration_pending
+
+    RegistrationDeliveryJob.perform_now
+    expect(ActionMailer::Base.deliveries.last.to).to eq([ email ])
+    submit("verification", { token: mailed_code, password: replacement_password })
+    expect(response).to have_http_status(:ok)
+    expect(replacement.reload).not_to be_registration_pending
+    expect(original.reload).to be_registration_pending
+    expect(RegistrationDelivery.where(kind: "welcome").sole.user).to eq(replacement)
+  end
+
+  it "rejects public signup addresses in the internal retirement domain" do
+    attributes = { name: "HTTP Tester", organization_name: "HTTP Verification",
+      email: "public@REGISTRATION-RETIRED.INVALID", password: password, password_confirmation: password,
+      terms_accepted: true, privacy_acknowledged: true }
+
+    expect do
+      post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => registration_policy_publications(:current).revision)
+    end.not_to change(User, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(result.dig("error", "fields", "email")).to eq("invalid_format")
+  end
+
   it "retries test transport failures without creating a second welcome intent" do
     freeze_time do
       user = signup

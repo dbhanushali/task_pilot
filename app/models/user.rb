@@ -1,6 +1,8 @@
 # Global identity. One row per canonical email, independent of any organization.
 # Privileges live on memberships so a user never holds a global admin grant.
 class User < ApplicationRecord
+  RETIRED_REGISTRATION_DOMAIN = "registration-retired.invalid"
+
   has_many :memberships, dependent: :restrict_with_exception, inverse_of: :user
   has_many :organizations, through: :memberships
 

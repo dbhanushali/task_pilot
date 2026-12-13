@@ -59,7 +59,8 @@ module Registration
 
     def self.cancel(token:)
       with_proof(token, :cancel, :accepted) do |user, delivery, now|
-        user.update!(password_digest: nil)
+        retired_email = "#{user.id}-#{SecureRandom.hex(16)}@#{User::RETIRED_REGISTRATION_DOMAIN}"
+        user.update!(email: retired_email, password_digest: nil)
         delivery.update!(revoked_at: now)
         :accepted
       end

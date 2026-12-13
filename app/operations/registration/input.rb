@@ -97,7 +97,8 @@ module Registration
       cleaned = value.strip
       if cleaned.bytesize > TaskPilot::Identity::EmailAddress::MAX_LENGTH
         @errors[:email] = :too_long
-      elsif !cleaned.ascii_only? || !TaskPilot::Identity::EmailAddress::FORMAT.match?(cleaned) || value.include?("\0")
+      elsif !cleaned.ascii_only? || !TaskPilot::Identity::EmailAddress::FORMAT.match?(cleaned) ||
+          value.include?("\0") || cleaned.downcase.end_with?("@#{User::RETIRED_REGISTRATION_DOMAIN}")
         @errors[:email] = :invalid_format
       else
         return cleaned.freeze
