@@ -12,17 +12,20 @@ module Registration
           raise ArgumentError, "Registration user does not match the input"
         end
 
-        publication = RegistrationPolicyPublication.current!
-        unless publication.revision == revision
-          raise StalePublication, "Registration policies changed. Review the current publications."
-        end
-
+        publication = current_publication!(revision)
         evidence = { user: registrant, registration_policy_publication: publication, accepted_at: Time.current }
         RegistrationPolicyAcceptance.create!([
           evidence.merge(kind: "terms", document_version: publication.terms_version),
           evidence.merge(kind: "privacy", document_version: publication.privacy_version)
         ])
       end
+    end
+
+    def self.current_publication!(revision)
+      publication = RegistrationPolicyPublication.current!
+      return publication if publication.revision == revision
+
+      raise StalePublication, "Registration policies changed. Review the current publications."
     end
   end
 end
