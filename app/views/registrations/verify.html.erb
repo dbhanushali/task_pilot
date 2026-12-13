@@ -13,8 +13,11 @@
       }
 
       function fillCode(match) {
+        const cancel = match?.[1] === "cancel"
+        document.getElementById("confirmation").hidden = cancel
+        document.getElementById("cancel-heading").hidden = !cancel
+        document.title = cancel ? "Cancel pending registration · Task Pilot" : "Verify your email · Task Pilot"
         if (!match) return
-        const cancel = match[1] === "cancel"
         const field = document.getElementById(cancel ? "cancellation_code" : "verification_code")
         if (cancel) field.closest("details").open = true
         field.value = match[2]
@@ -44,36 +47,39 @@
 
 <main id="verification" class="registration-page" data-controller="verification-link" data-turbo="false"
   data-action="pagehide@window->verification-link#clear turbo:before-cache@document->verification-link#clear">
-  <h1>Verify your email</h1>
-  <p>Enter the verification code from the email and the password you chose when you registered. Confirming does not sign you in.</p>
+  <h1 id="cancel-heading" hidden>Cancel pending registration</h1>
+  <div id="confirmation">
+    <h1>Verify your email</h1>
+    <p>Enter the verification code from the email and the password you chose when you registered. Confirming does not sign you in.</p>
 
-  <noscript>
-    <p class="registration-note">JavaScript is turned off. Copy the verification code from the email into the field below.</p>
-  </noscript>
+    <noscript>
+      <p class="registration-note">JavaScript is turned off. Copy the verification code from the email into the field below.</p>
+    </noscript>
 
-  <% if @error %>
-    <div class="registration-alert" id="verification-errors" role="alert" tabindex="-1" data-controller="registration-focus">
-      <p><%= @error %></p>
-    </div>
-  <% end %>
+    <% if @error %>
+      <div class="registration-alert" id="verification-errors" role="alert" tabindex="-1" data-controller="registration-focus">
+        <p><%= @error %></p>
+      </div>
+    <% end %>
 
-  <%= form_with url: registration_verification_path, class: "registration-form",
-    data: { turbo: false, action: "submit->verification-link#submitOnce" } do |form| %>
-    <div class="registration-field">
-      <%= form.label :token, "Verification code", for: "verification_code" %>
-      <%= form.text_field :token, id: "verification_code", autocomplete: "off",
-        spellcheck: false, autocapitalize: "off", required: true,
-        data: { verification_link_target: "token" } %>
-    </div>
+    <%= form_with url: registration_verification_path, class: "registration-form",
+      data: { turbo: false, action: "submit->verification-link#submitOnce" } do |form| %>
+      <div class="registration-field">
+        <%= form.label :token, "Verification code", for: "verification_code" %>
+        <%= form.text_field :token, id: "verification_code", autocomplete: "off",
+          spellcheck: false, autocapitalize: "off", required: true,
+          data: { verification_link_target: "token" } %>
+      </div>
 
-    <div class="registration-field">
-      <%= form.label :password, "Your registration password", for: "registration_password" %>
-      <%= form.password_field :password, id: "registration_password", autocomplete: "current-password",
-        required: true, data: { verification_link_target: "password" } %>
-    </div>
+      <div class="registration-field">
+        <%= form.label :password, "Your registration password", for: "registration_password" %>
+        <%= form.password_field :password, id: "registration_password", autocomplete: "current-password",
+          required: true, data: { verification_link_target: "password" } %>
+      </div>
 
-    <%= form.submit "Confirm email", name: nil, class: "registration-submit" %>
-  <% end %>
+      <%= form.submit "Confirm email", name: nil, class: "registration-submit" %>
+    <% end %>
+  </div>
 
   <p><%= link_to "Request a new email", registration_check_email_path %></p>
 

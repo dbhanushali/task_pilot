@@ -76,9 +76,32 @@ RSpec.describe "Registration verification in a browser" do
     fill_in "Your registration password", with: password
     page.execute_script("location.hash = arguments[0]", "cancel=#{cancellation}")
     expect(page).to have_field("Cancellation code", with: cancellation)
-    expect(page).to have_field("Verification code", with: "")
-    expect(page).to have_field("Your registration password", with: "")
+    expect(page).to have_field("Verification code", with: "", visible: :hidden)
+    expect(page).to have_field("Your registration password", with: "", visible: :hidden)
     expect(page.evaluate_script("location.hash.length")).to eq(0)
+    expect(User.sole).to be_registration_pending
+  end
+
+  it "shows only password-free recovery for a cancellation link until a verification link opens" do
+    message = verification_mail.body.decoded
+    link = message[%r{https://accounts\.example\.test/register/verify#cancel=\S+}]
+    visit relative(link)
+    expect(page).to have_field("Cancellation code", with: URI(link).fragment.delete_prefix("cancel="))
+    expect(page).to have_no_field("Your registration password")
+    expect(page).to have_no_button("Confirm email")
+    expect(page).to have_css("h1", text: "Cancel pending registration")
+    expect(page).to have_text("Do not enter a password")
+    expect(page.evaluate_script("document.activeElement.id")).to eq("cancellation_code")
+    expect(User.sole.password_digest).to be_present
+    expect(RegistrationDelivery.sole.revoked_at).to be_nil
+
+    token = message[/#token=(\S+)/, 1]
+    page.execute_script("location.hash = arguments[0]", "token=#{token}")
+    expect(page).to have_field("Verification code", with: token)
+    expect(page).to have_field("Your registration password", with: "")
+    expect(page).to have_css("h1", text: "Verify your email")
+    expect(page).to have_field("Cancellation code", with: "", visible: :hidden)
+    expect(page.evaluate_script("location.hash")).to eq("")
     expect(User.sole).to be_registration_pending
   end
 
