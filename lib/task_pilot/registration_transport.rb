@@ -31,19 +31,18 @@ module TaskPilot
       end
       return @app.call(env) unless method == "POST" && POST_PATHS.include?(path)
 
-      endpoint = Registration::ApiEndpoint
       encoding = env["HTTP_CONTENT_ENCODING"].to_s
       unless Rack::MediaType.type(env["CONTENT_TYPE"]) == "application/json" && [ "", "identity" ].include?(encoding)
-        return endpoint.error(415, "unsupported_media_type", "Send an uncompressed application/json body.")
+        return Api::V1::JsonResponse.rack_error(415, "unsupported_media_type", "Send an uncompressed application/json body.")
       end
       return query_not_allowed unless env["QUERY_STRING"].to_s.empty?
       return too_large if env["CONTENT_LENGTH"].to_i > MAX_BYTES
 
       body = read_body(env)
-      return endpoint.error(400, "invalid_json", "Send a valid JSON object.") unless body
+      return Api::V1::JsonResponse.rack_error(400, "invalid_json", "Send a valid JSON object.") unless body
       return too_large if body.bytesize > MAX_BYTES
 
-      # Leave the bounded body only for the Rack endpoint. Downstream Rails
+      # Leave the bounded body only for the API controller. Downstream Rails
       # middleware should never parse or log registration fields as parameters.
       env[BODY] = body
       env["rack.input"] = StringIO.new
@@ -54,7 +53,7 @@ module TaskPilot
     private
 
     def query_not_allowed
-      Registration::ApiEndpoint.error(400, "query_not_allowed", "Send registration fields in the JSON body.")
+      Api::V1::JsonResponse.rack_error(400, "query_not_allowed", "Send registration fields in the JSON body.")
     end
 
     def read_body(env)
@@ -64,7 +63,7 @@ module TaskPilot
     end
 
     def too_large
-      Registration::ApiEndpoint.error(413, "payload_too_large", "The registration body exceeds 16 KiB.")
+      Api::V1::JsonResponse.rack_error(413, "payload_too_large", "The registration body exceeds 16 KiB.")
     end
   end
 end

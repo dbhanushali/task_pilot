@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Task Pilot API · Swagger UI</title>
+    <link rel="stylesheet" href="<%= swagger_stylesheet_path %>">
+  </head>
+  <body>
+    <main id="swagger-ui" data-spec="<%= openapi_v1_path %>">
+      <a href="<%= openapi_v1_path %>">Open the Task Pilot OpenAPI JSON document</a>
+    </main>
+    <script src="<%= swagger_javascript_path %>" nonce="<%= content_security_policy_nonce %>"></script>
+    <%= javascript_tag nonce: true do %>
+      SwaggerUIBundle({
+        dom_id: "#swagger-ui",
+        url: document.getElementById("swagger-ui").dataset.spec,
+        validatorUrl: null,
+        queryConfigEnabled: false,
+        deepLinking: true,
+        supportedSubmitMethods: ["get", "post"]
+      })
+    <% end %>
+  </body>
+</html>

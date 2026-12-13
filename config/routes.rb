@@ -1,12 +1,31 @@
 Rails.application.routes.draw do
-  post "/api/v1/registrations", to: Registration::ApiEndpoint, format: false
-  get TaskPilot::RegistrationTransport::POLICIES_PATH, to: Registration::PolicyApi.method(:index), format: false
-  get "#{TaskPilot::RegistrationTransport::POLICIES_PATH}/:document", to: Registration::PolicyApi.method(:document),
-    constraints: { document: /terms|privacy/ }, format: false
-  post TaskPilot::RegistrationTransport::RESEND_PATH, to: Registration::VerificationApi.method(:resend), format: false
-  get TaskPilot::RegistrationTransport::VERIFICATION_PATH, to: Registration::VerificationApi.method(:landing), format: false
-  post TaskPilot::RegistrationTransport::VERIFICATION_PATH, to: Registration::VerificationApi.method(:confirm), format: false
-  post TaskPilot::RegistrationTransport::CANCELLATION_PATH, to: Registration::VerificationApi.method(:cancel), format: false
+  if Rails.env.development? || Rails.env.test?
+    scope "api-docs", controller: "api/v1/documentation", format: false do
+      get "/", action: :index, as: :api_docs
+      get "v1/openapi.json", action: :openapi, as: :openapi_v1
+    end
+
+    # Serve only the static files used by the nonce-protected documentation page.
+    assets = Rack::Files.new(Rswag::Ui.config.assets_root)
+    get "api-docs/swagger-ui.css", to: ->(env) { assets.call(env.merge("PATH_INFO" => "/swagger-ui.css")) },
+      as: :swagger_stylesheet, format: false
+    get "api-docs/swagger-ui-bundle.js", to: ->(env) { assets.call(env.merge("PATH_INFO" => "/swagger-ui-bundle.js")) },
+      as: :swagger_javascript, format: false
+  end
+
+  namespace :api, format: false do
+    namespace :v1 do
+      post "registrations", to: "registrations#create"
+      scope "registrations", as: :registration do
+        get "policies", to: "registration_policies#index"
+        get "policies/:document", to: "registration_policies#show", as: :policy, constraints: { document: /terms|privacy/ }
+        get "verification", to: "registration_verifications#show"
+        post "verification", to: "registration_verifications#create"
+        post "resend", to: "registration_verifications#resend"
+        post "cancellation", to: "registration_verifications#cancel"
+      end
+    end
+  end
 
   get "/register", to: "registrations#new", as: :registration, format: false
   post "/register", to: "registrations#create", format: false

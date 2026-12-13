@@ -137,17 +137,34 @@ RSpec.describe "Registration JSON API", type: :request do
   it "returns a generic JSON error for a missing or broken body stream" do
     broken = instance_double(StringIO)
     allow(broken).to receive(:read).and_raise(IOError, "upstream details")
-    transport = TaskPilot::RegistrationTransport.new(Registration::ApiEndpoint)
+    endpoint = Api::V1::RegistrationsController.action(:create)
+    transport = TaskPilot::RegistrationTransport.new(endpoint)
     [ nil, broken ].each do |stream|
-      code, _, content = transport.call(
-        "REQUEST_METHOD" => "POST", "PATH_INFO" => "/api/v1/registrations",
+      env = Rack::MockRequest.env_for("/api/v1/registrations", method: "POST")
+      code, _, content = transport.call(env.merge(
         "CONTENT_TYPE" => "application/json", "REMOTE_ADDR" => "198.51.100.59", "rack.input" => stream
-      )
+      ))
       expect(code).to eq(400)
-      expect(JSON.parse(content.join).dig("error", "code")).to eq("invalid_json")
-      expect(content.join).not_to include("upstream details")
+      body = +""
+      content.each { |chunk| body << chunk }
+      expect(JSON.parse(body).dig("error", "code")).to eq("invalid_json")
+      expect(body).not_to include("upstream details")
     end
-    expect(Registration::ApiEndpoint.call({}).first).to eq(400)
+    expect(endpoint.call(Rack::MockRequest.env_for("/api/v1/registrations", method: "POST")).first).to eq(400)
+  end
+
+  it "uses the same private JSON error contract before and after controller dispatch" do
+    [ [ "text/plain", 415, "unsupported_media_type" ], [ "application/json", 400, "invalid_json" ] ].each do |type, status, code|
+      submit("malformed", headers: { "CONTENT_TYPE" => type })
+      expect(response.status).to eq(status)
+      expect(response.media_type).to eq("application/json")
+      expect(result.fetch("error")).to match("code" => code, "message" => a_kind_of(String))
+      expect(response.headers["Cache-Control"]).to eq("no-store")
+      expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+      expect(response.headers["Content-Security-Policy"]).to include("default-src 'none'")
+      expect(response.headers["X-Content-Type-Options"]).to eq("nosniff")
+      expect(response.headers["Set-Cookie"]).to be_nil
+    end
   end
 
   it "keeps query values out of the JSON boundary" do

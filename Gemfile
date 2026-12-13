@@ -57,6 +57,8 @@ group :development, :test do
 
   gem "bullet", "~> 8.3"
   gem "rspec-rails", "~> 8.1"
+  gem "rswag-specs", "~> 2.17"
+  gem "rswag-ui", "~> 2.17"
   gem "strong_migrations", "~> 3.0"
 end
 
