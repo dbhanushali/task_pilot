@@ -1,6 +1,10 @@
 module TaskPilot
   class RegistrationTransport
     PATH = "/api/v1/registrations"
+    VERIFICATION_PATH = "#{PATH}/verification"
+    RESEND_PATH = "#{PATH}/resend"
+    CANCELLATION_PATH = "#{PATH}/cancellation"
+    POST_PATHS = [ PATH, VERIFICATION_PATH, RESEND_PATH, CANCELLATION_PATH ].freeze
     BODY = "task_pilot.registration.body"
     MAX_BYTES = 16 * 1024
 
@@ -9,14 +13,21 @@ module TaskPilot
     end
 
     def call(env)
-      return @app.call(env) unless env["REQUEST_METHOD"] == "POST" && [ PATH, "#{PATH}/" ].include?(env["PATH_INFO"])
+      path = env["PATH_INFO"].to_s.delete_suffix("/")
+      method = env["REQUEST_METHOD"]
+      if path == VERIFICATION_PATH && [ "GET", "HEAD" ].include?(method)
+        return query_not_allowed unless env["QUERY_STRING"].to_s.empty?
+
+        return @app.call(env)
+      end
+      return @app.call(env) unless method == "POST" && POST_PATHS.include?(path)
 
       endpoint = Registration::ApiEndpoint
       encoding = env["HTTP_CONTENT_ENCODING"].to_s
       unless Rack::MediaType.type(env["CONTENT_TYPE"]) == "application/json" && [ "", "identity" ].include?(encoding)
         return endpoint.error(415, "unsupported_media_type", "Send an uncompressed application/json body.")
       end
-      return endpoint.error(400, "query_not_allowed", "Send registration fields in the JSON body.") unless env["QUERY_STRING"].to_s.empty?
+      return query_not_allowed unless env["QUERY_STRING"].to_s.empty?
       return too_large if env["CONTENT_LENGTH"].to_i > MAX_BYTES
 
       body = read_body(env)
@@ -32,6 +43,10 @@ module TaskPilot
     end
 
     private
+
+    def query_not_allowed
+      Registration::ApiEndpoint.error(400, "query_not_allowed", "Send registration fields in the JSON body.")
+    end
 
     def read_body(env)
       env["rack.input"]&.read(MAX_BYTES + 1).to_s

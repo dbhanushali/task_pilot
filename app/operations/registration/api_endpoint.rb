@@ -4,11 +4,23 @@ module Registration
     JSON_HEADERS = {
       "content-type" => "application/json; charset=utf-8",
       "cache-control" => "no-store",
+      "referrer-policy" => "no-referrer",
       "x-content-type-options" => "nosniff",
       "content-security-policy" => "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
     }.freeze
 
     def self.call(env)
+      with_body(env) do |attributes|
+        revision = env["HTTP_IF_MATCH"]
+        if revision.blank?
+          error(428, "policy_revision_required", "Supply the displayed policy revision.")
+        else
+          signup_response(Signup.call(attributes, revision: revision))
+        end
+      end
+    end
+
+    def self.with_body(env)
       raw = env.delete(TaskPilot::RegistrationTransport::BODY)
       return invalid_json unless raw
 
@@ -22,10 +34,13 @@ module Registration
       attributes = parse_object(raw)
       return invalid_json unless attributes
 
-      revision = env["HTTP_IF_MATCH"]
-      return error(428, "policy_revision_required", "Supply the displayed policy revision.") if revision.blank?
+      yield attributes
+    rescue StandardError => exception
+      Rails.logger.error("Registration API failed (#{exception.class.name})")
+      error(500, "internal_error", "Registration could not be processed.")
+    end
 
-      result = Signup.call(attributes, revision: revision)
+    def self.signup_response(result)
       case result.status
       when :accepted
         json(202, ACCEPTED)
@@ -38,10 +53,8 @@ module Registration
       else
         raise "Unknown registration result"
       end
-    rescue StandardError => exception
-      Rails.logger.error("Registration API failed (#{exception.class.name})")
-      error(500, "internal_error", "Registration could not be processed.")
     end
+    private_class_method :signup_response
 
     def self.error(status, code, message, fields: nil, headers: {})
       details = { code: code, message: message }
@@ -68,6 +81,5 @@ module Registration
     def self.json(status, payload, headers = {})
       [ status, JSON_HEADERS.merge(headers), [ JSON.generate(payload) ] ]
     end
-    private_class_method :json
   end
 end

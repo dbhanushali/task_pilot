@@ -4,10 +4,14 @@ module Registration
     PASSWORD_ATTEMPTS = 5
     PASSWORD_WINDOW = 15.minutes
 
-    def self.resend(email)
-      return :accepted unless email.is_a?(String) && email.ascii_only? &&
+    def self.valid_resend_address?(email)
+      email.is_a?(String) && email.ascii_only? &&
         email.bytesize <= TaskPilot::Identity::EmailAddress::MAX_LENGTH &&
         TaskPilot::Identity::EmailAddress::FORMAT.match?(email.strip) && !email.include?("\0")
+    end
+
+    def self.resend(email)
+      return :accepted unless valid_resend_address?(email)
 
       User.transaction(requires_new: true) do
         canonical = TaskPilot::Identity::EmailAddress.canonical(email)
@@ -30,6 +34,12 @@ module Registration
         window = user.registration_verification_window_at
         attempts = window && window > now - PASSWORD_WINDOW ? user.registration_verification_failures : 0
         next :failed if attempts >= PASSWORD_ATTEMPTS
+
+        if block_given?
+          limit = yield user.email
+          next :unavailable if limit == :unavailable
+          next :failed if limit
+        end
 
         unless password_matches?(user, password)
           user.update!(registration_verification_failures: attempts + 1,
