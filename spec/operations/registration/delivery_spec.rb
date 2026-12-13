@@ -31,8 +31,8 @@ RSpec.describe "Registration delivery" do
 
     message = ActionMailer::Base.deliveries.sole
     expect(message.to).to eq([ user.email ])
-    expect(message.body.decoded).to include("https://accounts.example.test/api/v1/registrations/verification#token=#{token}", token,
-      Registration::Token.for(delivery, :cancel))
+    expect(message.body.decoded).to include("https://accounts.example.test/register/verify#token=#{token}", token,
+      "https://accounts.example.test/register/verify#cancel=#{Registration::Token.for(delivery, :cancel)}")
     expect(message.body.decoded).not_to include("?token=")
     expect(observed).to be_empty
     expect(delivery.reload.delivered_at).to be_present
@@ -86,6 +86,7 @@ RSpec.describe "Registration delivery" do
     event = RegistrationDelivery.issue!(user: user, kind: "welcome")
     RegistrationDeliveryJob.perform_now
     expect(ActionMailer::Base.deliveries.sole.body.decoded).not_to include("#token=")
+    expect(ActionMailer::Base.deliveries.sole.body.decoded).not_to include("sign in")
     expect(event.reload.delivered_at).to be_present
   end
 

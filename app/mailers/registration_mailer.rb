@@ -21,7 +21,7 @@ class RegistrationMailer < ApplicationMailer
     end
 
     if delivery.kind == "verification"
-      base = "#{origin.to_s.delete_suffix('/')}/api/v1/registrations/verification"
+      base = "#{origin.to_s.delete_suffix('/')}/register/verify"
       confirmation = Registration::Token.for(delivery, :verify)
       cancellation = Registration::Token.for(delivery, :cancel)
       subject = "Verify your Task Pilot registration"
@@ -30,17 +30,17 @@ class RegistrationMailer < ApplicationMailer
         #{base}#token=#{confirmation}
 
         Enter the original password to confirm. If the link does not work, open
-        #{base} and copy this verification code into the trusted Task Pilot client:
+        #{base} and enter this verification code:
         #{confirmation}
 
         If you did not start this registration, do not enter a password.
         Use #{base}#cancel=#{cancellation}
-        or copy this cancellation code into the trusted client:
+        or enter this cancellation code on the same page:
         #{cancellation}
       TEXT
     else
       subject = "Welcome to Task Pilot"
-      body = "Your email has been verified. Open #{origin} and sign in when you are ready."
+      body = "Your email has been verified and your Task Pilot registration is complete."
     end
 
     headers["Message-ID"] = "<registration-#{delivery.nonce}@#{origin.host}>"

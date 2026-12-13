@@ -1,10 +1,28 @@
 <% content_for :title, "#{@heading} · Task Pilot" %>
 <% content_for :head do %>
   <meta name="turbo-cache-control" content="no-cache">
+  <meta name="robots" content="noindex">
 <% end %>
 
 <main class="registration-page">
   <h1><%= @heading %></h1>
   <p><%= @message %></p>
+
+  <% if @show_resend %>
+    <section class="registration-recovery">
+      <h2>Didn’t get the email?</h2>
+      <p>Enter your email address to request a new verification link.</p>
+
+      <%= form_with url: registration_resend_path, class: "registration-form" do |form| %>
+        <div class="registration-field">
+          <%= form.label :email, "Email" %>
+          <%= form.email_field :email, autocomplete: "email", required: true %>
+        </div>
+
+        <%= form.submit "Send a new email", name: nil, class: "registration-submit" %>
+      <% end %>
+    </section>
+  <% end %>
+
   <%= link_to "Back to registration", registration_path %>
 </main>

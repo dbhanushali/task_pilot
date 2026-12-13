@@ -1,0 +1,62 @@
+<% content_for :title, "Verify your email · Task Pilot" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <meta name="robots" content="noindex">
+<% end %>
+
+<main class="registration-page" data-controller="verification-link"
+  data-action="pagehide@window->verification-link#clear turbo:before-cache@document->verification-link#clear">
+  <h1>Verify your email</h1>
+  <p>Enter the verification code from the email and the password you chose when you registered. Confirming does not sign you in.</p>
+
+  <noscript>
+    <p class="registration-note">JavaScript is turned off. Copy the verification code from the email into the field below.</p>
+  </noscript>
+
+  <% if @error %>
+    <div class="registration-alert" id="verification-errors" role="alert" tabindex="-1" data-controller="registration-focus">
+      <p><%= @error %></p>
+    </div>
+  <% end %>
+
+  <%= form_with url: registration_verification_path, class: "registration-form",
+    data: { turbo: false, action: "submit->verification-link#submitOnce" } do |form| %>
+    <div class="registration-field">
+      <%= form.label :token, "Verification code", for: "verification_code" %>
+      <%= form.text_field :token, id: "verification_code", autocomplete: "off",
+        spellcheck: false, autocapitalize: "off", required: true,
+        data: { verification_link_target: "token" } %>
+    </div>
+
+    <div class="registration-field">
+      <%= form.label :password, "Your registration password", for: "registration_password" %>
+      <%= form.password_field :password, id: "registration_password", autocomplete: "current-password",
+        required: true, data: { verification_link_target: "password" } %>
+    </div>
+
+    <%= form.submit "Confirm email", name: nil, class: "registration-submit" %>
+  <% end %>
+
+  <p><%= link_to "Request a new email", registration_check_email_path %></p>
+
+  <section class="registration-recovery">
+    <h2>Didn’t start this registration?</h2>
+    <p>Do not enter a password. Use the separate cancellation code from the email to cancel the pending registration.</p>
+
+    <details data-verification-link-target="cancellation">
+      <summary>Use a cancellation code</summary>
+      <%= form_with url: registration_cancellation_path, class: "registration-form",
+        data: { turbo: false, action: "submit->verification-link#submitOnce" } do |form| %>
+        <div class="registration-field">
+          <%= form.label :token, "Cancellation code", for: "cancellation_code" %>
+          <%= form.text_field :token, id: "cancellation_code", autocomplete: "off", spellcheck: false,
+            autocapitalize: "off", required: true, data: { verification_link_target: "cancellationCode" } %>
+        </div>
+
+        <%= form.submit "Cancel this registration", name: nil, class: "registration-submit" %>
+      <% end %>
+    </details>
+
+    <p>If the code is unavailable, contact Task Pilot support through a channel you trust. Never send your password.</p>
+  </section>
+</main>

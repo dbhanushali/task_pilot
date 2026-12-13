@@ -2,8 +2,12 @@ class RegistrationsController < ApplicationController
   DISPLAY_FIELDS = %w[name organization_name email].freeze
   CONSENT_FIELDS = %w[terms_accepted privacy_acknowledged].freeze
 
+  VERIFICATION_FAILURE = "Verification could not be completed. Check the code and your original password, " \
+    "or send a new email."
+
   prepend_before_action :private_response
-  before_action :enforce_registration_limit, only: :create
+  before_action :enforce_registration_limit, only: %i[create resend_email confirm_verification cancel_registration]
+  around_action :handle_verification_failure, only: %i[resend_email confirm_verification cancel_registration]
 
   rescue_from RegistrationPolicyPublication::Unavailable, with: :unavailable
   rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
@@ -35,8 +39,45 @@ class RegistrationsController < ApplicationController
   end
 
   def check_email
+    allow_form_referrer
     @heading = "Check your email"
     @message = "If eligible, check your email for next steps."
+    @show_resend = true
+    render :message, formats: [ :html ]
+  end
+
+  def resend_email
+    case Registration::VerificationSubmission.resend(submitted("email"))
+    when :invalid
+      render_message("Check your email", "Enter a valid email address and try again.", :unprocessable_content)
+    when :unavailable
+      unavailable
+    else
+      redirect_to registration_check_email_path, status: :see_other
+    end
+  end
+
+  def verify
+    render_verification_form
+  end
+
+  def confirm_verification
+    token = submitted("token")
+    case Registration::VerificationSubmission.confirm(token: token, password: submitted("password"))
+    when :verified
+      render :verified, formats: [ :html ]
+    when :unavailable
+      unavailable
+    else
+      @error = VERIFICATION_FAILURE
+      render_verification_form(status: :unprocessable_content)
+    end
+  end
+
+  def cancel_registration
+    Registration::Verification.cancel(token: submitted("token"))
+    @heading = "Cancellation request received"
+    @message = "If eligible, the pending registration was cancelled. You can now start a fresh registration."
     render :message, formats: [ :html ]
   end
 
@@ -66,9 +107,33 @@ class RegistrationsController < ApplicationController
     render :new, formats: [ :html ], status: status
   end
 
+  def submitted(field)
+    value = request.request_parameters[field]
+    value.is_a?(String) ? value : nil
+  end
+
+  def render_verification_form(status: :ok)
+    allow_form_referrer
+    render :verify, formats: [ :html ], status: status
+  end
+
+  def allow_form_referrer
+    # Chrome sends a null Origin on native form submissions under no-referrer.
+    # Same-origin permits the credential-free path only within this application.
+    response.set_header("Referrer-Policy", "same-origin")
+  end
+
+  def handle_verification_failure
+    yield
+  rescue StandardError => exception
+    Rails.logger.error("Registration verification form failed (#{exception.class.name})")
+    render_message("Request could not be completed", "Please try again later.", :internal_server_error)
+  end
+
   def private_response
     response.set_header("Cache-Control", "no-store")
     response.set_header("Referrer-Policy", "no-referrer")
+    response.set_header("X-Robots-Tag", "noindex, nofollow")
   end
 
   def enforce_registration_limit
@@ -82,7 +147,7 @@ class RegistrationsController < ApplicationController
   end
 
   def invalid_authenticity_token
-    render_message("Registration could not be submitted", "Open the registration form and try again.", :unprocessable_content)
+    render_message("Request could not be completed", "Open Task Pilot from the beginning and try again.", :unprocessable_content)
   end
 
   def unavailable

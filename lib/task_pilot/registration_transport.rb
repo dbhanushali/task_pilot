@@ -7,6 +7,7 @@ module TaskPilot
     POLICIES_PATH = "#{PATH}/policies"
     READ_PATHS = [ VERIFICATION_PATH, POLICIES_PATH, "#{POLICIES_PATH}/terms", "#{POLICIES_PATH}/privacy" ].freeze
     POST_PATHS = [ PATH, VERIFICATION_PATH, RESEND_PATH, CANCELLATION_PATH ].freeze
+    VERIFICATION_FORM_PATHS = %w[/register/verify /register/resend /register/cancel /register/check-email].freeze
     BODY = "task_pilot.registration.body"
     MAX_BYTES = 16 * 1024
 
@@ -17,6 +18,12 @@ module TaskPilot
     def call(env)
       path = env["PATH_INFO"].to_s.delete_suffix("/")
       method = env["REQUEST_METHOD"]
+      if VERIFICATION_FORM_PATHS.include?(path) && !env["QUERY_STRING"].to_s.empty?
+        return [ 400, { "content-type" => "text/plain; charset=utf-8", "cache-control" => "no-store",
+          "referrer-policy" => "no-referrer", "x-content-type-options" => "nosniff" },
+          [ "Open the registration page without a query string and enter the code in the form." ] ]
+      end
+
       if READ_PATHS.include?(path) && [ "GET", "HEAD" ].include?(method)
         return query_not_allowed unless env["QUERY_STRING"].to_s.empty?
 
