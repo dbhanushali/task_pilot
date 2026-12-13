@@ -16,6 +16,7 @@ RSpec.describe "Registration in a browser" do
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 840, deviceScaleFactor: 1, mobile: true)
     visit "/register"
     expect(page).to have_css("main h1", text: "Create your account")
+    expect(page.find("html")["lang"]).to eq("en")
     expect(page).to have_text("Joining an existing organization requires an invitation.")
     expect(find_field("Name")["autocomplete"]).to eq("name")
     expect(find_field("Organization name")["autocomplete"]).to eq("organization")
