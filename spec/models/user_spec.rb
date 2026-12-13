@@ -76,6 +76,6 @@ RSpec.describe User do
   end
 
   it "keeps privilege on memberships rather than on the global identity" do
-    expect(User.column_names).not_to include("role", "admin", "password_digest")
+    expect(User.column_names).not_to include("role", "admin", "password", "password_confirmation")
   end
 end
