@@ -47,6 +47,88 @@ RSpec.describe "Rails registration verification pages", type: :request do
     Nokogiri::HTML(response.body).at_css("#verification-errors").to_s
   end
 
+  it "links directly to manual entry from check-email without carrying an address" do
+    get "/register/check-email", headers: { "Sec-Purpose" => "prefetch" }
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css("a[href='/register/verify']")&.text).to eq("Enter a code from your email")
+    expect(page.text).to include("Wait at least one minute")
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+    expect(RegistrationDelivery.count).to eq(0)
+  end
+
+  it "lets the recipient correct an invalid resend address without losing the form" do
+    post "/register/resend", params: { email: "private invalid address" }
+    expect(response).to have_http_status(:unprocessable_content)
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css("[role=alert]")&.text).to include("Enter a valid email address")
+    field = page.at_css("form[action='/register/resend'][method=post] input[name=email]")
+    expect(field["aria-invalid"]).to eq("true")
+    expect(page.at_css("##{field['aria-describedby']}").text).to include("Enter a valid email address")
+    expect(response.body).not_to include("private invalid address")
+    expect(response.headers["Referrer-Policy"]).to eq("same-origin")
+  end
+
+  it "offers fresh cancellation proof after expiry and lets a mailbox owner start over without the original password" do
+    freeze_time do
+      original = signup
+      original_organization = original.organizations.sole
+      delivery = verification_delivery
+      RegistrationDeliveryJob.perform_now
+      old_code = ActionMailer::Base.deliveries.sole.body.decoded[/#cancel=(\S+)/, 1]
+      travel_to(delivery.expires_at)
+      post "/register/cancel", params: { token: old_code }
+      expect(original.reload.email).to eq(email)
+      expect(response.body).to include("If the code expired")
+      expect(Nokogiri::HTML(response.body).at_css("a[href='/register/check-email']")).to be_present
+
+      post "/register/resend", params: { email: email }
+      expect(response).to redirect_to(registration_check_email_path)
+      RegistrationDeliveryJob.perform_now
+      replacement = ActionMailer::Base.deliveries.last.body.decoded
+      code = replacement[/enter this cancellation code on the same page:\s*(\S+)/, 1]
+      expect(code).to be_present
+      expect(code).not_to eq(old_code)
+      post "/register/cancel", params: { token: code }
+      expect(original.reload.password_digest).to be_nil
+      expect(original).to be_registration_pending
+      expect(request.session.to_hash.except("session_id", "_csrf_token")).to be_empty
+
+      fresh = signup(attributes.merge(password: "fresh private passphrase", password_confirmation: "fresh private passphrase"))
+      expect(fresh).not_to eq(original)
+      expect(fresh.organizations.sole).not_to eq(original_organization)
+      submit_verification(replacement[/#token=(\S+)/, 1])
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(fresh.reload).to be_registration_pending
+      expect(RegistrationDelivery.where(kind: "welcome")).to be_empty
+    end
+  end
+
+  it "requires the original password and limits email proof attempts across the browser and API" do
+    freeze_time do
+      user = signup
+      token = verification_token
+      post "/register/verify", params: { token: token }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload).to be_registration_pending
+      4.times do
+        submit_verification(token, "wrong password")
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+      expect(user.reload.registration_verification_failures).to eq(5)
+      post "/api/v1/registrations/verification", params: { token: token, password: password }, as: :json
+      expect(response).to have_http_status(:unprocessable_content)
+      submit_verification(token)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload).to be_registration_pending
+      expect(RegistrationDelivery.where(kind: "welcome")).to be_empty
+      travel 15.minutes
+      submit_verification(token)
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).not_to be_registration_pending
+      expect(RegistrationDelivery.where(kind: "welcome").sole.user).to eq(user)
+    end
+  end
+
   it "renders a harmless landing with manual entry and private response headers" do
     user = signup
     token = verification_token
@@ -75,9 +157,12 @@ RSpec.describe "Rails registration verification pages", type: :request do
   end
 
   it "confirms without JavaScript, rejects replay, and creates no session" do
-    user = signup
-    token = verification_token
     previous = ActionController::Base.allow_forgery_protection
+    user = signup
+    RegistrationDeliveryJob.perform_now
+    email_body = ActionMailer::Base.deliveries.sole.body.decoded
+    token = email_body[/enter this verification code:\s*(\S+)/, 1]
+    expect(token).to eq(verification_token)
     ActionController::Base.allow_forgery_protection = true
     get "/register/verify"
     form = Nokogiri::HTML(response.body).at_css("form[action='/register/verify']")
@@ -167,6 +252,41 @@ RSpec.describe "Rails registration verification pages", type: :request do
     end
     expect(user.reload).to be_registration_pending
     expect(verification_delivery.reload.revoked_at).to be_nil
+  end
+
+  it "recovers from an expired emailed code with a replacement and protects request telemetry" do
+    freeze_time do
+      user = signup
+      delivery = verification_delivery
+      RegistrationDeliveryJob.perform_now
+      expired = ActionMailer::Base.deliveries.sole.body.decoded[/#token=(\S+)/, 1]
+      travel_to(delivery.expires_at)
+      submit_verification(expired)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).not_to include(expired, password)
+      expect(user.reload).to be_registration_pending
+
+      get Nokogiri::HTML(response.body).at_css("a[href='/register/check-email']")["href"]
+      post "/register/resend", params: { email: email }
+      expect(response).to redirect_to(registration_check_email_path)
+      expect(delivery.reload.revoked_at).to be_present
+      RegistrationDeliveryJob.perform_now
+      replacement = ActionMailer::Base.deliveries.last.body.decoded[/#token=(\S+)/, 1]
+      expect(replacement).not_to eq(expired)
+      submit_verification(expired)
+      expect(response).to have_http_status(:unprocessable_content)
+
+      events = []
+      capture = ->(event) { events << event.payload.fetch(:params) }
+      ActiveSupport::Notifications.subscribed(capture, "process_action.action_controller") do
+        submit_verification(replacement)
+      end
+      expect(response).to have_http_status(:ok)
+      expect(events.sole).to include("password" => "[FILTERED]", "token" => "[FILTERED]")
+      expect(response.body).not_to include(replacement, expired, password)
+      expect(user.reload).not_to be_registration_pending
+      expect(RegistrationDelivery.where(kind: "welcome").sole.user).to eq(user)
+    end
   end
 
   it "offers a usable route back to the resend form after a failed confirmation" do
@@ -267,10 +387,12 @@ RSpec.describe "Rails registration verification pages", type: :request do
       post "/register/resend", params: { email: email }
       expect(response).to have_http_status(:too_many_requests)
       expect(response.headers.fetch("Retry-After").to_i).to be_positive
-    end
 
-    post "/register/verify", params: { token: "invalid", password: password }
-    expect(response).to have_http_status(:too_many_requests)
+      post "/register/verify", params: { token: "invalid", password: password }
+      expect(response).to have_http_status(:too_many_requests)
+      post "/api/v1/registrations/resend", params: { email: email }, as: :json
+      expect(response).to have_http_status(:too_many_requests)
+    end
 
     allow(cache).to receive(:increment).and_return(nil)
     post "/register/resend", params: { email: "other@example.test" }

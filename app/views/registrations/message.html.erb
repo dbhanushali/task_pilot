@@ -9,19 +9,30 @@
   <p><%= @message %></p>
 
   <% if @show_resend %>
+    <p><%= link_to "Enter a code from your email", registration_verification_path, data: { turbo: false } %></p>
     <section class="registration-recovery">
       <h2>Didn’t get the email?</h2>
-      <p>Enter your email address to request a new verification link.</p>
+      <p>Wait at least one minute before requesting another email. Use the codes in the newest email.</p>
 
       <%= form_with url: registration_resend_path, class: "registration-form" do |form| %>
         <div class="registration-field">
           <%= form.label :email, "Email" %>
-          <%= form.email_field :email, autocomplete: "email", required: true %>
+          <%= form.email_field :email, autocomplete: "email", required: true,
+            aria: { invalid: @email_error.present?, describedby: ("resend-error" if @email_error) } %>
+          <% if @email_error %>
+            <p class="registration-field-error" id="resend-error" role="alert" tabindex="-1"
+              data-controller="registration-focus"><%= @email_error %></p>
+          <% end %>
         </div>
 
         <%= form.submit "Send a new email", name: nil, class: "registration-submit" %>
       <% end %>
     </section>
+  <% end %>
+
+  <% if @show_cancellation_help %>
+    <p>If the code expired, <%= link_to "request a new email", registration_check_email_path %>
+      and use the new cancellation code. You don’t need a password to cancel.</p>
   <% end %>
 
   <%= link_to "Back to registration", registration_path %>

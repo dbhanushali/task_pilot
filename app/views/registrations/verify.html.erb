@@ -1,10 +1,48 @@
 <% content_for :title, "Verify your email · Task Pilot" %>
 <% content_for :head do %>
   <meta name="turbo-cache-control" content="no-cache">
+  <meta name="turbo-visit-control" content="reload">
   <meta name="robots" content="noindex">
+  <%# Scrub the URL before the import map, Turbo or any deferred scripts run. %>
+  <%= javascript_tag nonce: true do %>
+    (() => {
+      function readFragment() {
+        const fragment = location.hash
+        if (fragment) history.replaceState(history.state, "", location.pathname)
+        return /^#(token|cancel)=([a-f0-9]{48}\.[a-f0-9]{64})$/.exec(fragment)
+      }
+
+      function fillCode(match) {
+        if (!match) return
+        const cancel = match[1] === "cancel"
+        const field = document.getElementById(cancel ? "cancellation_code" : "verification_code")
+        if (cancel) field.closest("details").open = true
+        field.value = match[2]
+        field.focus()
+      }
+
+      // Keep credential cleanup independent of the deferred application bundle.
+      function clearForms() {
+        document.querySelectorAll("#verification form").forEach(form => form.reset())
+      }
+
+      let initial = readFragment()
+      document.addEventListener("DOMContentLoaded", () => {
+        fillCode(initial)
+        initial = null
+      }, { once: true })
+      window.addEventListener("pagehide", clearForms)
+      window.addEventListener("hashchange", () => {
+        const match = readFragment()
+        clearForms()
+        document.getElementById("cancellation_code").closest("details").open = false
+        fillCode(match)
+      })
+    })()
+  <% end %>
 <% end %>
 
-<main class="registration-page" data-controller="verification-link"
+<main id="verification" class="registration-page" data-controller="verification-link" data-turbo="false"
   data-action="pagehide@window->verification-link#clear turbo:before-cache@document->verification-link#clear">
   <h1>Verify your email</h1>
   <p>Enter the verification code from the email and the password you chose when you registered. Confirming does not sign you in.</p>
@@ -43,7 +81,7 @@
     <h2>Didn’t start this registration?</h2>
     <p>Do not enter a password. Use the separate cancellation code from the email to cancel the pending registration.</p>
 
-    <details data-verification-link-target="cancellation">
+    <details>
       <summary>Use a cancellation code</summary>
       <%= form_with url: registration_cancellation_path, class: "registration-form",
         data: { turbo: false, action: "submit->verification-link#submitOnce" } do |form| %>

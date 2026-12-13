@@ -39,17 +39,14 @@ class RegistrationsController < ApplicationController
   end
 
   def check_email
-    allow_form_referrer
-    @heading = "Check your email"
-    @message = "If eligible, check your email for next steps."
-    @show_resend = true
-    render :message, formats: [ :html ]
+    render_check_email
   end
 
   def resend_email
     case Registration::VerificationSubmission.resend(submitted("email"))
     when :invalid
-      render_message("Check your email", "Enter a valid email address and try again.", :unprocessable_content)
+      @email_error = "Enter a valid email address and try again."
+      render_check_email(status: :unprocessable_content)
     when :unavailable
       unavailable
     else
@@ -78,6 +75,7 @@ class RegistrationsController < ApplicationController
     Registration::Verification.cancel(token: submitted("token"))
     @heading = "Cancellation request received"
     @message = "If eligible, the pending registration was cancelled. You can now start a fresh registration."
+    @show_cancellation_help = true
     render :message, formats: [ :html ]
   end
 
@@ -115,6 +113,14 @@ class RegistrationsController < ApplicationController
   def render_verification_form(status: :ok)
     allow_form_referrer
     render :verify, formats: [ :html ], status: status
+  end
+
+  def render_check_email(status: :ok)
+    allow_form_referrer
+    @heading = "Check your email"
+    @message = "If eligible, check your email for next steps."
+    @show_resend = true
+    render :message, formats: [ :html ], status: status
   end
 
   def allow_form_referrer

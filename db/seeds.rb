@@ -1,9 +1,12 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Bootstrap only a new development catalog. Never replace or reactivate a publication.
+if Rails.env.development? && ActiveRecord::Base.connection_pool.internal_metadata[:environment] == "development" &&
+    RegistrationPolicyPublication.none?
+  RegistrationPolicyPublication.create!(
+    terms_version: "development-terms-v1",
+    terms_text: "Development only. These sample terms are for local registration testing with synthetic accounts.",
+    privacy_version: "development-privacy-v1",
+    privacy_text: "Development only. This sample notice is for local testing. Do not enter real personal information.",
+    approved_at: Time.current,
+    current: true
+  )
+end
