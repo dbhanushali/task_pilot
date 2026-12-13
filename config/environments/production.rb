@@ -2,6 +2,7 @@ require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   public_host = ENV["TASK_PILOT_HOST"].presence
+  health_probe = ->(request) { request.get? && request.path == "/up" }
 
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -32,8 +33,8 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
 
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Allow the proxy's plain HTTP health probe.
+  config.ssl_options = { redirect: { exclude: health_probe } }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
@@ -85,5 +86,5 @@ Rails.application.configure do
   config.hosts = [ public_host || ->(_host) { false } ]
 
   # Kamal Proxy probes the container directly using its internal address.
-  config.host_authorization = { exclude: ->(request) { public_host && request.get? && request.path == "/up" } }
+  config.host_authorization = { exclude: ->(request) { public_host && health_probe.call(request) } }
 end

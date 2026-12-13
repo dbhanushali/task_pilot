@@ -27,6 +27,10 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - DATABASE_URL
+    - CACHE_DATABASE_URL
+    - QUEUE_DATABASE_URL
+    - CABLE_DATABASE_URL
   clear:
     TASK_PILOT_HOST: <%= ENV.fetch("TASK_PILOT_HOST").to_json %>
     TASK_PILOT_MAILER_HOST: <%= ENV.fetch("TASK_PILOT_MAILER_HOST", ENV.fetch("TASK_PILOT_HOST")).to_json %>

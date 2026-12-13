@@ -16,6 +16,9 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
 
   config.before(type: :system) do
-    driven_by :selenium, using: :headless_firefox, screen_size: [ 1400, 1000 ]
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ] do |options|
+      # The Bitbucket build container runs Chromium as root.
+      options.add_argument("--no-sandbox") if ENV["BITBUCKET_BUILD_NUMBER"] && Process.uid.zero?
+    end
   end
 end

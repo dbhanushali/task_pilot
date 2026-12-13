@@ -66,7 +66,8 @@ group :development do
 end
 
 group :test do
-  gem "capybara", "~> 3.40", require: false
+  # Use Capybara's Chrome 158 session-reset fix until it is released on RubyGems.
+  gem "capybara", github: "teamcapybara/capybara", ref: "2171fc39b83c8711bd7d9db84785e729f4c5f466", require: false
   gem "selenium-webdriver", "~> 4.55", require: false
   gem "simplecov", "~> 1.3", require: false
 end

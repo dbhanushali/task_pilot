@@ -14,7 +14,7 @@ definitions:
           - postgres
         script:
           - apt-get update -qq
-          - apt-get install -y --no-install-recommends firefox-esr postgresql-client
+          - apt-get install -y --no-install-recommends chromium chromium-driver libvips42t64 postgresql-client
           - gem install bundler -v "$(awk '/^BUNDLED WITH$/{getline; print $1}' Gemfile.lock)" --no-document
           - BUNDLE_FROZEN=true bundle install
           - export PGHOST=127.0.0.1 PGUSER=task_pilot_ci PGPASSWORD=task_pilot_ci
