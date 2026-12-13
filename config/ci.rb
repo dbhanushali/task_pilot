@@ -1,20 +1,14 @@
-# Run using bin/ci
+# Run using bin/ci from the repository root.
+ENV["RAILS_ENV"] = "test"
+ENV["DATABASE_URL"] = ENV["TEST_DATABASE_URL"]
+ENV["RUBOCOP_CACHE_ROOT"] ||= "tmp/rubocop"
 
 CI.run do
-  step "Setup", "bin/setup --skip-server"
-
-  step "Style: Ruby", "bin/rubocop"
-
-  step "Security: Gem audit", "bin/bundler-audit"
+  step "Style: Ruby and Rails", "bin/rubocop"
+  step "Security: Gem audit", "bin/bundler-audit check --update --database tmp/ruby-advisory-db"
   step "Security: Importmap vulnerability audit", "bin/importmap audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
-
-
-  # Optional: set a green GitHub commit status to unblock PR merge.
-  # Requires the `gh` CLI and `gh extension install basecamp/gh-signoff`.
-  # if success?
-  #   step "Signoff: All systems go. Ready for merge and deploy.", "gh signoff"
-  # else
-  #   failure "Signoff: CI failed. Do not merge or deploy.", "Fix the issues and try again."
-  # end
+  step "Rails: Zeitwerk", "bin/rails zeitwerk:check"
+  step "Database: Verify migrations on the test database", "VERIFY_MIGRATIONS=1 bin/rails db:create db:migrate db:abort_if_pending_migrations"
+  step "Tests: Minitest, browser, and coverage", "COVERAGE=1 bin/rails test:all"
 end

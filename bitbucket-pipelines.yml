@@ -1,0 +1,37 @@
+image: ruby:4.0.10
+
+definitions:
+  services:
+    postgres:
+      image: postgres:17
+      variables:
+        POSTGRES_USER: task_pilot_ci
+        POSTGRES_PASSWORD: task_pilot_ci
+  steps:
+    - step: &verify
+        name: Verify Task Pilot
+        services:
+          - postgres
+        script:
+          - apt-get update -qq
+          - apt-get install -y --no-install-recommends firefox-esr postgresql-client
+          - gem install bundler -v "$(awk '/^BUNDLED WITH$/{getline; print $1}' Gemfile.lock)" --no-document
+          - BUNDLE_FROZEN=true bundle install
+          - export PGHOST=127.0.0.1 PGUSER=task_pilot_ci PGPASSWORD=task_pilot_ci
+          - timeout 60s bash -c 'until pg_isready -q; do sleep 1; done'
+          - bin/ci
+        artifacts:
+          - coverage/**
+          - tmp/screenshots/**
+
+pipelines:
+  default:
+    - step: *verify
+  pull-requests:
+    '**':
+      - step: *verify
+  branches:
+    develop:
+      - step: *verify
+    production:
+      - step: *verify

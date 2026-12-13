@@ -1,4 +1,7 @@
 #!/usr/bin/env ruby
+Dir.chdir(File.expand_path("..", __dir__))
+abort "Task Pilot CI needs the locked gems. Run `bundle install` from the repository root, then retry `bin/ci`." unless system("bundle", "check")
+
 require_relative "../config/boot"
 require "active_support/continuous_integration"
 
