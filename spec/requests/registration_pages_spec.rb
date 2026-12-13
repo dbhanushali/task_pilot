@@ -1,8 +1,8 @@
 RSpec.describe "Rails registration", type: :request do
   include ActiveSupport::Testing::TimeHelpers
-  fixtures :registration_policy_publications
 
-  let(:publication) { registration_policy_publications(:current) }
+  let!(:publication) { create(:registration_policy_publication) }
+  let(:previous_publication) { create(:registration_policy_publication, :previous) }
   let(:cache) { ActiveSupport::Cache::MemoryStore.new }
   let(:password) { "synthetic browser passphrase" }
   let(:attributes) do
@@ -31,7 +31,7 @@ RSpec.describe "Rails registration", type: :request do
       expect(response.media_type).to eq("text/plain")
       expect(response.body).to eq(policy_text)
     end
-    get "/register/policies/terms/#{registration_policy_publications(:previous).id}"
+    get "/register/policies/terms/#{previous_publication.id}"
     expect(response).to have_http_status(:precondition_failed)
   end
 
@@ -78,8 +78,7 @@ RSpec.describe "Rails registration", type: :request do
   end
 
   it "requires the displayed revision and asks for fresh acceptance when it changes" do
-    previous = registration_policy_publications(:previous)
-    [ attributes.except(:policy_revision), attributes.merge(policy_revision: previous.revision) ].each do |values|
+    [ attributes.except(:policy_revision), attributes.merge(policy_revision: previous_publication.revision) ].each do |values|
       expect { submit(values) }.not_to change(User, :count)
       expect(response).to have_http_status(:precondition_failed)
       expect(response.body).to include("Review the current terms and privacy notice")

@@ -1,5 +1,5 @@
 RSpec.describe "Registration verification in a browser" do
-  fixtures :registration_policy_publications
+  before { create(:registration_policy_publication) }
 
   let(:settings) { Rails.configuration.x.registration }
   let(:password) { "synthetic browser passphrase" }

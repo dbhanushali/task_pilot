@@ -1,8 +1,7 @@
 RSpec.describe "Rails registration verification pages", type: :request do
   include ActiveSupport::Testing::TimeHelpers
-  fixtures :registration_policy_publications
 
-  let(:publication) { registration_policy_publications(:current) }
+  let!(:publication) { create(:registration_policy_publication) }
   let(:cache) { ActiveSupport::Cache::MemoryStore.new }
   let(:password) { "synthetic browser passphrase" }
   let(:email) { "asha+verify@example.test" }

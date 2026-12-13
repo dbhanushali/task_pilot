@@ -1,11 +1,11 @@
 require "swagger_helper"
 
 RSpec.describe "Registration contract", type: :request do
-  fixtures :registration_policy_publications
+  let!(:publication) { create(:registration_policy_publication) }
 
   before { allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new) }
 
-  let(:revision) { registration_policy_publications(:current).revision }
+  let(:revision) { publication.revision }
   let(:password) { "synthetic test passphrase" }
   let(:signup) do
     { name: "Alex", organization_name: "Test workspace", email: "alex@example.test",

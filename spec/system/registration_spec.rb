@@ -1,5 +1,5 @@
 RSpec.describe "Registration in a browser" do
-  fixtures :registration_policy_publications
+  before { create(:registration_policy_publication) }
 
   around do |example|
     previous = ActionController::Base.allow_forgery_protection

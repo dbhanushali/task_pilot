@@ -1,8 +1,7 @@
 require "timeout"
 
 RSpec.describe "Concurrent registration verification" do
-  self.use_transactional_tests = false
-  fixtures :registration_policy_publications
+  include_context "committed registration policy"
 
   let(:address) { "concurrent-verification@example.test" }
   let(:password) { "synthetic confirmation phrase" }
@@ -31,7 +30,6 @@ RSpec.describe "Concurrent registration verification" do
   def pending_user
     user = User.create!(name: "Concurrent Recipient", email: address,
       password_digest: BCrypt::Password.create(password), registration_pending: true)
-    publication = registration_policy_publications(:current)
     %w[terms privacy].each do |kind|
       RegistrationPolicyAcceptance.create!(user: user, registration_policy_publication: publication,
         kind: kind, document_version: publication.public_send("#{kind}_version"), accepted_at: Time.current)

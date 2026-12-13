@@ -1,8 +1,7 @@
 RSpec.describe "Registration signup" do
   include ActiveSupport::Testing::TimeHelpers
-  fixtures :registration_policy_publications
 
-  let(:publication) { registration_policy_publications(:current) }
+  let!(:publication) { create(:registration_policy_publication) }
   let(:attributes) do
     {
       name: "New Registrant", organization_name: "A Shared Display Name",

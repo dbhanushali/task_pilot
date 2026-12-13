@@ -1,8 +1,8 @@
 RSpec.describe "Registration policy evidence" do
   include ActiveSupport::Testing::TimeHelpers
-  fixtures :registration_policy_publications
 
-  let(:current) { registration_policy_publications(:current) }
+  let!(:current) { create(:registration_policy_publication) }
+  let(:previous) { create(:registration_policy_publication, :previous) }
   let(:user) { User.create!(name: "Nina Fox", email: "nina+policies@example.test") }
   let(:attributes) do
     {
@@ -31,7 +31,7 @@ RSpec.describe "Registration policy evidence" do
   end
 
   it "rejects stale revisions, client-supplied versions or timestamps and invalid input before writing" do
-    [ registration_policy_publications(:previous).revision, nil, 1, "*" ].each do |stale|
+    [ previous.revision, nil, 1, "*" ].each do |stale|
       expect { record(revision: stale) }.to raise_error(Registration::PolicyEvidence::StalePublication)
     end
     [ { accepted_at: Time.zone.parse("2000-01-01") }, { terms_version: "self-approved" }, { privacy_acknowledged: "true" } ].each do |extra|
@@ -52,13 +52,12 @@ RSpec.describe "Registration policy evidence" do
   end
 
   it "uses the publication current at the moment evidence is recorded" do
-    next_publication = registration_policy_publications(:previous)
     old_revision = current.revision
     current.update!(current: false)
-    next_publication.update!(current: true)
+    previous.update!(current: true)
 
     expect { record(revision: old_revision) }.to raise_error(Registration::PolicyEvidence::StalePublication)
-    expect { record(revision: next_publication.revision) }.to change(RegistrationPolicyAcceptance, :count).by(2)
+    expect { record(revision: previous.revision) }.to change(RegistrationPolicyAcceptance, :count).by(2)
   end
 
   it "binds evidence to the persisted user matching the registration email" do
@@ -89,8 +88,9 @@ RSpec.describe "Registration policy evidence" do
   end
 
   it "prevents concurrent active publications and enforces evidence references and kinds in the database" do
+    other = previous
     expect do
-      RegistrationPolicyPublication.transaction(requires_new: true) { registration_policy_publications(:previous).update_columns(current: true) }
+      RegistrationPolicyPublication.transaction(requires_new: true) { other.update_columns(current: true) }
     end.to raise_error(ActiveRecord::RecordNotUnique)
 
     row = { user_id: user.id, registration_policy_publication_id: current.id, kind: "terms",

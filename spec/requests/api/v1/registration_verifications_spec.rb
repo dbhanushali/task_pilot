@@ -1,7 +1,7 @@
 RSpec.describe "Registration verification JSON API", type: :request do
   include ActiveSupport::Testing::TimeHelpers
-  fixtures :registration_policy_publications
 
+  let(:publication) { create(:registration_policy_publication) }
   let(:prefix) { "/api/v1/registrations" }
   let(:headers) { { "CONTENT_TYPE" => "application/json" } }
   let(:email) { "verify+http@example.test" }
@@ -33,7 +33,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
   def signup
     attributes = { name: "HTTP Tester", organization_name: "HTTP Verification", email: email, password: password,
       password_confirmation: password, terms_accepted: true, privacy_acknowledged: true }
-    post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => registration_policy_publications(:current).revision)
+    post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => publication.revision)
     expect(response).to have_http_status(:accepted)
     User.find_by!(email: email)
   end
@@ -275,7 +275,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
       password: replacement_password, password_confirmation: replacement_password, terms_accepted: true,
       privacy_acknowledged: true }
     expect do
-      post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => registration_policy_publications(:current).revision)
+      post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => publication.revision)
       expect(response).to have_http_status(:accepted)
     end.to change(User, :count).by(1).and change(Organization, :count).by(1).and change(RegistrationDelivery, :count).by(1)
     replacement = User.find_by!(email: email)
@@ -304,7 +304,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
       terms_accepted: true, privacy_acknowledged: true }
 
     expect do
-      post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => registration_policy_publications(:current).revision)
+      post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => publication.revision)
     end.not_to change(User, :count)
     expect(response).to have_http_status(:unprocessable_content)
     expect(result.dig("error", "fields", "email")).to eq("invalid_format")

@@ -1,8 +1,6 @@
 RSpec.describe "Registration policy publication API", type: :request do
-  fixtures :registration_policy_publications
-
   let(:endpoint) { "/api/v1/registrations/policies" }
-  let(:publication) { registration_policy_publications(:current) }
+  let!(:publication) { create(:registration_policy_publication) }
   let(:cache) { ActiveSupport::Cache::MemoryStore.new }
 
   before { allow(Rails).to receive(:cache).and_return(cache) }
@@ -35,10 +33,11 @@ RSpec.describe "Registration policy publication API", type: :request do
   end
 
   it "does not publish previous, withdrawn or missing policy material" do
+    previous = create(:registration_policy_publication, :previous)
     publication.update!(current: false)
     get endpoint
     expect(response).to have_http_status(:service_unavailable)
-    expect(response.body).not_to include(registration_policy_publications(:previous).terms_text)
+    expect(response.body).not_to include(previous.terms_text)
 
     publication.update!(current: true, withdrawn_at: Time.current)
     get "#{endpoint}/terms"

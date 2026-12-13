@@ -1,15 +1,13 @@
 require "timeout"
 
 RSpec.describe "Concurrent registration signup" do
-  self.use_transactional_tests = false
-  fixtures :registration_policy_publications
+  include_context "committed registration policy"
 
   let(:addresses) { [ "Atomic.Race+signup@example.test", "atomic.race+signup@EXAMPLE.TEST" ] }
   let(:organization_name) { "Registration concurrency probe" }
 
   it "lets one PostgreSQL insert win after both submissions passed validation" do
     operation_class = Registration::Signup
-    publication = registration_policy_publications(:current)
     ready = Queue.new
     resume = Queue.new
     password = "concurrent synthetic phrase"

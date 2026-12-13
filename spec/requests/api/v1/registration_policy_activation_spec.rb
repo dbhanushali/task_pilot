@@ -1,7 +1,5 @@
 RSpec.describe "Registration policy evidence at verification", type: :request do
-  fixtures :registration_policy_publications
-
-  let(:publication) { registration_policy_publications(:current) }
+  let!(:publication) { create(:registration_policy_publication) }
   let(:email) { "policy-activation@example.test" }
   let(:password) { "synthetic activation phrase" }
   let(:headers) { { "CONTENT_TYPE" => "application/json" } }
@@ -24,7 +22,7 @@ RSpec.describe "Registration policy evidence at verification", type: :request do
   it "blocks activation after the accepted policy is withdrawn" do
     delivery = signup
     publication.update!(withdrawn_at: Time.current, current: false)
-    registration_policy_publications(:previous).update!(current: true)
+    create(:registration_policy_publication, :previous, current: true)
 
     expect { confirm(delivery) }.not_to change(RegistrationDelivery, :count)
     expect(response).to have_http_status(:unprocessable_content)
@@ -36,7 +34,7 @@ RSpec.describe "Registration policy evidence at verification", type: :request do
   it "keeps valid evidence when a new set is published and the old set remains approved" do
     delivery = signup
     publication.update!(current: false)
-    registration_policy_publications(:previous).update!(current: true)
+    create(:registration_policy_publication, :previous, current: true)
 
     confirm(delivery)
     expect(response).to have_http_status(:ok)

@@ -1,8 +1,7 @@
 RSpec.describe "Registration JSON API", type: :request do
   include ActiveSupport::Testing::TimeHelpers
-  fixtures :registration_policy_publications
 
-  let(:publication) { registration_policy_publications(:current) }
+  let!(:publication) { create(:registration_policy_publication) }
   let(:cache) { ActiveSupport::Cache::MemoryStore.new }
   let(:attributes) do
     {

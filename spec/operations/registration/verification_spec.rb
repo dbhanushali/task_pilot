@@ -1,6 +1,5 @@
 RSpec.describe "Registration verification" do
   include ActiveSupport::Testing::TimeHelpers
-  fixtures :registration_policy_publications
 
   let(:password) { "synthetic verification phrase" }
   let(:email) { "verifier+signup@example.test" }
@@ -8,7 +7,7 @@ RSpec.describe "Registration verification" do
     { name: "Verification Tester", organization_name: "Verification Lab", email: email,
       password: password, password_confirmation: password, terms_accepted: true, privacy_acknowledged: true }
   end
-  let(:publication) { registration_policy_publications(:current) }
+  let!(:publication) { create(:registration_policy_publication) }
 
   def signup
     Registration::Signup.call(attributes, revision: publication.revision)

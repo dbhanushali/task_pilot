@@ -1,8 +1,7 @@
 require "timeout"
 
 RSpec.describe "Concurrent registration requests", type: :request do
-  self.use_transactional_tests = false
-  fixtures :registration_policy_publications
+  include_context "committed registration policy"
 
   let(:addresses) { [ "API.Race+Signup@example.test", "api.race+signup@EXAMPLE.TEST" ] }
   let(:organization_name) { "Stage 07 API race workspace" }
@@ -12,7 +11,7 @@ RSpec.describe "Concurrent registration requests", type: :request do
     expect(response).to have_http_status(:unsupported_media_type)
 
     allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
-    revision = registration_policy_publications(:current).revision
+    revision = publication.revision
     ready = Queue.new
     resume = Queue.new
 

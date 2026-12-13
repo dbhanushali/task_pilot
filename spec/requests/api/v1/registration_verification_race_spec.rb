@@ -1,8 +1,7 @@
 require "timeout"
 
 RSpec.describe "Concurrent verification JSON API requests", type: :request do
-  self.use_transactional_tests = false
-  fixtures :registration_policy_publications
+  include_context "committed registration policy"
 
   let(:address) { "concurrent-api-verification@example.test" }
   let(:password) { "synthetic concurrent HTTP phrase" }
@@ -11,7 +10,6 @@ RSpec.describe "Concurrent verification JSON API requests", type: :request do
     allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
     @user = User.create!(name: "Concurrent HTTP tester", email: address, registration_pending: true,
       password_digest: BCrypt::Password.create(password))
-    publication = registration_policy_publications(:current)
     %w[terms privacy].each do |kind|
       RegistrationPolicyAcceptance.create!(user: @user, registration_policy_publication: publication,
         kind: kind, document_version: publication.public_send("#{kind}_version"), accepted_at: Time.current)
