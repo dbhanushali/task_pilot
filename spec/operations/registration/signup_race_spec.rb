@@ -1,6 +1,6 @@
 require "timeout"
 
-RSpec.describe "Concurrent registration signup" do
+RSpec.describe "Concurrent registration signup", :committed_db do
   include_context "committed registration policy"
 
   let(:addresses) { [ "Atomic.Race+signup@example.test", "atomic.race+signup@EXAMPLE.TEST" ] }
@@ -44,13 +44,5 @@ RSpec.describe "Concurrent registration signup" do
   ensure
     2.times { resume << true } if resume
     threads&.each { |thread| thread.join(5) }
-    if publication
-      users = User.where(email: addresses)
-      RegistrationDelivery.where(user_id: users).delete_all
-      RegistrationPolicyAcceptance.where(user_id: users, registration_policy_publication: publication).delete_all
-      Membership.where(user_id: users).delete_all
-      users.delete_all
-      Organization.where(name: organization_name).delete_all
-    end
   end
 end

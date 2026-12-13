@@ -1,6 +1,6 @@
 require "timeout"
 
-RSpec.describe "Concurrent verification JSON API requests", type: :request do
+RSpec.describe "Concurrent verification JSON API requests", :committed_db, type: :request do
   include_context "committed registration policy"
 
   let(:address) { "concurrent-api-verification@example.test" }
@@ -15,12 +15,6 @@ RSpec.describe "Concurrent verification JSON API requests", type: :request do
         kind: kind, document_version: publication.public_send("#{kind}_version"), accepted_at: Time.current)
     end
     @delivery = RegistrationDelivery.issue!(user: @user, kind: "verification")
-  end
-
-  after do
-    RegistrationDelivery.where(user: @user).delete_all if @user
-    RegistrationPolicyAcceptance.where(user: @user).delete_all if @user
-    @user&.destroy!
   end
 
   def parallel(action, attributes)

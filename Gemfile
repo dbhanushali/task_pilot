@@ -68,6 +68,7 @@ group :development do
 end
 
 group :test do
+  gem "database_cleaner-active_record", "~> 2.2", require: false
   gem "factory_bot_rails", "~> 6.5"
   gem "faker", "~> 3.5"
 

@@ -1,6 +1,6 @@
 require "timeout"
 
-RSpec.describe "Concurrent registration verification" do
+RSpec.describe "Concurrent registration verification", :committed_db do
   include_context "committed registration policy"
 
   let(:address) { "concurrent-verification@example.test" }
@@ -35,15 +35,6 @@ RSpec.describe "Concurrent registration verification" do
         kind: kind, document_version: publication.public_send("#{kind}_version"), accepted_at: Time.current)
     end
     user
-  end
-
-  after do
-    if defined?(RegistrationDelivery)
-      users = User.where(email: address)
-      RegistrationDelivery.where(user_id: users).delete_all
-      RegistrationPolicyAcceptance.where(user_id: users).delete_all
-      users.delete_all
-    end
   end
 
   it "creates a single replacement generation under competing resends" do
