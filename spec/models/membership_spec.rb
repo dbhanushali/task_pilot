@@ -1,6 +1,6 @@
 RSpec.describe Membership do
-  let(:user) { User.create!(name: "Ada", email: "ada@example.com") }
-  let(:organization) { Organization.create!(name: "Analytical Engines") }
+  let(:user) { create(:user) }
+  let(:organization) { create(:organization) }
 
   def insert_membership(user_id:, organization_id:, role: "member")
     described_class.connection.execute(<<~SQL)
@@ -11,7 +11,7 @@ RSpec.describe Membership do
 
   describe "validations" do
     it "requires both ends of the membership" do
-      membership = Membership.new(role: "owner")
+      membership = build(:membership, :owner, user: nil, organization: nil)
 
       expect(membership).not_to be_valid
       expect(membership.errors[:user]).to be_present
@@ -19,18 +19,19 @@ RSpec.describe Membership do
     end
 
     it "accepts the known roles" do
+      expect(described_class::ROLES).to contain_exactly("member", "owner")
       described_class::ROLES.each do |role|
-        expect(Membership.new(user: user, organization: organization, role: role)).to be_valid
+        expect(build(:membership, user: user, organization: organization, role: role)).to be_valid
       end
     end
 
     it "rejects an unknown role" do
-      expect(Membership.new(user: user, organization: organization, role: "superuser")).not_to be_valid
+      expect(build(:membership, user: user, organization: organization, role: "superuser")).not_to be_valid
     end
 
     it "rejects a duplicate membership pair for the same organizations" do
-      described_class.create!(user: user, organization: organization, role: "owner")
-      duplicate = Membership.new(user: user, organization: organization, role: "member")
+      create(:membership, :owner, user: user, organization: organization)
+      duplicate = build(:membership, user: user, organization: organization, role: "member")
 
       expect(duplicate).not_to be_valid
       expect(duplicate.errors[:organization_id]).to be_present
@@ -39,7 +40,7 @@ RSpec.describe Membership do
 
   describe "database constraints" do
     it "rejects a duplicate pair written directly to the database" do
-      described_class.create!(user: user, organization: organization, role: "owner")
+      create(:membership, :owner, user: user, organization: organization)
 
       expect { insert_membership(user_id: user.id, organization_id: organization.id) }
         .to raise_error(ActiveRecord::RecordNotUnique)

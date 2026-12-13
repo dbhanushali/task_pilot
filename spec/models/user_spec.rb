@@ -1,23 +1,19 @@
 RSpec.describe User do
-  def create_user(email: "ada@example.com", name: "Ada Lovelace")
-    User.create!(name: name, email: email)
-  end
-
   describe "associations" do
     it "belongs to many organizations through memberships" do
-      user = create_user
-      engines = Organization.create!(name: "Analytical Engines")
-      wheels = Organization.create!(name: "Difference Engines")
+      user = create(:user)
+      engines = create(:organization)
+      wheels = create(:organization)
 
-      user.memberships.create!(organization: engines, role: "owner")
-      user.memberships.create!(organization: wheels, role: "member")
+      create(:membership, :owner, user: user, organization: engines)
+      create(:membership, user: user, organization: wheels)
 
       expect(user.reload.organizations).to contain_exactly(engines, wheels)
     end
 
     it "refuses to be deleted while memberships exist" do
-      user = create_user
-      user.memberships.create!(organization: Organization.create!(name: "Analytical Engines"), role: "owner")
+      user = create(:user)
+      create(:membership, :owner, user: user)
 
       expect { user.destroy }.to raise_error(ActiveRecord::DeleteRestrictionError)
       expect(described_class.exists?(user.id)).to be(true)
@@ -26,21 +22,21 @@ RSpec.describe User do
 
   describe "canonical email policy" do
     it "stores the submitted delivery address trimmed while preserving dots and plus tags" do
-      user = create_user(email: "  Ada.Lovelace+task@Example.com ")
+      user = create(:user, email: "  Ada.Lovelace+task@Example.com ")
 
       expect(user.reload.email).to eq("Ada.Lovelace+task@Example.com")
     end
 
     it "rejects a case and whitespace variant of an existing canonical address" do
-      create_user(email: "ada@example.com")
+      create(:user, email: "ada@example.com")
 
-      expect { create_user(email: "  ADA@Example.com  ") }
+      expect { create(:user, email: "  ADA@Example.com  ") }
         .to raise_error(ActiveRecord::RecordInvalid, /Email has already been taken/)
       expect(described_class.count).to eq(1)
     end
 
     it "rejects a duplicate canonical address written directly to the database" do
-      create_user(email: "ada@example.com")
+      create(:user, email: "ada@example.com")
 
       expect do
         described_class.connection.execute(<<~SQL)
@@ -53,26 +49,40 @@ RSpec.describe User do
 
   describe "validations" do
     it "requires a name" do
-      expect(User.new(name: " ", email: "ada@example.com")).not_to be_valid
+      expect(build(:user, name: " ")).not_to be_valid
     end
 
     it "limits the name to 100 characters" do
-      expect(User.new(name: "a" * 101, email: "ada@example.com")).not_to be_valid
+      expect(build(:user, name: "a" * 101)).not_to be_valid
     end
 
     it "requires an email" do
-      expect(User.new(name: "Ada", email: "   ")).not_to be_valid
+      expect(build(:user, email: "   ")).not_to be_valid
     end
 
     it "rejects multiple addresses, missing delimiters, and control characters" do
       [ "ada@example.com, grace@example.com", "ada.example.com", "ada@exa\nmple.com" ].each do |email|
-        expect(User.new(name: "Ada", email: email)).not_to be_valid, "expected #{email.inspect} to be rejected"
+        expect(build(:user, email: email)).not_to be_valid, "expected #{email.inspect} to be rejected"
       end
     end
 
     it "rejects an email longer than 254 characters" do
-      expect(User.new(name: "Ada", email: "#{"a" * 250}@example.com")).not_to be_valid
+      expect(build(:user, email: "#{"a" * 250}@example.com")).not_to be_valid
     end
+  end
+
+  it "trims the name and accepts both maximum lengths" do
+    user = create(:user, name: " #{"a" * 100} ", email: "#{"a" * 242}@example.com")
+    expect(user.reload.name).to eq("a" * 100)
+    expect(user.email.length).to eq(254)
+  end
+
+  it "supports legacy users without a digest and persists a BCrypt digest" do
+    user = create(:user)
+    expect(user.password_digest).to be_nil
+    password = Faker::Internet.password(min_length: 16, max_length: 24)
+    user.update!(password_digest: BCrypt::Password.create(password, cost: BCrypt::Engine::MIN_COST))
+    expect(BCrypt::Password.new(user.reload.password_digest)).to be_is_password(password)
   end
 
   it "keeps privilege on memberships rather than on the global identity" do

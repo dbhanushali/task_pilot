@@ -1,35 +1,35 @@
 RSpec.describe Organization do
   it "is shared by many users through memberships" do
-    organization = Organization.create!(name: "Analytical Engines")
-    ada = User.create!(name: "Ada", email: "ada@example.com")
-    grace = User.create!(name: "Grace", email: "grace@example.com")
+    organization = create(:organization)
+    owner, member = create_list(:user, 2)
 
-    organization.memberships.create!(user: ada, role: "owner")
-    organization.memberships.create!(user: grace, role: "member")
+    create(:membership, :owner, user: owner, organization: organization)
+    create(:membership, user: member, organization: organization)
 
-    expect(organization.reload.users).to contain_exactly(ada, grace)
+    expect(organization.reload.users).to contain_exactly(owner, member)
   end
 
   it "allows unrelated organizations to share a display name" do
-    Organization.create!(name: "Engineering")
-    second = Organization.create!(name: "Engineering")
+    first = create(:organization)
+    second = create(:organization, name: first.name)
 
     expect(second).to be_persisted
   end
 
   it "refuses to be deleted while memberships exist" do
-    organization = Organization.create!(name: "Analytical Engines")
-    organization.memberships.create!(user: User.create!(name: "Ada", email: "ada@example.com"), role: "owner")
+    organization = create(:organization)
+    create(:membership, :owner, organization: organization)
 
     expect { organization.destroy }.to raise_error(ActiveRecord::DeleteRestrictionError)
     expect(described_class.exists?(organization.id)).to be(true)
   end
 
   it "requires a name" do
-    expect(Organization.new(name: "  ")).not_to be_valid
+    expect(build(:organization, name: "  ")).not_to be_valid
   end
 
   it "limits the name to 100 characters" do
-    expect(Organization.new(name: "a" * 101)).not_to be_valid
+    expect(create(:organization, name: " #{"a" * 100} ").reload.name).to eq("a" * 100)
+    expect(build(:organization, name: "a" * 101)).not_to be_valid
   end
 end

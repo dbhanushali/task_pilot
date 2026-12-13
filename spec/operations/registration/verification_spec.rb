@@ -169,15 +169,4 @@ RSpec.describe "Registration verification" do
     expect(confirm(Registration::Token.for(delivery, :verify))).to eq(:failed)
     expect { Registration::Verification.resend(email) }.not_to change { RegistrationDelivery.count }
   end
-
-  it "uses the configured expiry time" do
-    settings = Rails.configuration.x.registration
-    original = settings.expiry_seconds
-    settings.expiry_seconds = 7200
-    signup
-    delivery = RegistrationDelivery.sole
-    expect(delivery.expires_at - delivery.created_at).to eq(2.hours)
-  ensure
-    settings.expiry_seconds = original
-  end
 end

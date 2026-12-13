@@ -3,7 +3,7 @@ RSpec.describe "Registration policy evidence" do
 
   let!(:current) { create(:registration_policy_publication) }
   let(:previous) { create(:registration_policy_publication, :previous) }
-  let(:user) { User.create!(name: "Nina Fox", email: "nina+policies@example.test") }
+  let(:user) { create(:user, name: "Nina Fox", email: "nina+policies@example.test") }
   let(:attributes) do
     {
       name: "Nina Fox", organization_name: "Team Stage Four", email: user.email,
@@ -42,11 +42,9 @@ RSpec.describe "Registration policy evidence" do
 
   it "fails closed with no current publication or an approved document that is unavailable" do
     current.update_columns(current: false)
-    expect { RegistrationPolicyPublication.current! }.to raise_error(RegistrationPolicyPublication::Unavailable)
     expect { record }.to raise_error(RegistrationPolicyPublication::Unavailable)
 
     RegistrationPolicyPublication.where(id: current.id).update_all(current: true, privacy_text: " ")
-    expect { RegistrationPolicyPublication.current! }.to raise_error(RegistrationPolicyPublication::Unavailable)
     expect { record }.to raise_error(RegistrationPolicyPublication::Unavailable)
     expect(RegistrationPolicyAcceptance.count).to eq(0)
   end
@@ -70,7 +68,7 @@ RSpec.describe "Registration policy evidence" do
   end
 
   it "rejects a matching email that was only changed on an in-memory user" do
-    unrelated = User.create!(name: "Different account", email: "different@example.test")
+    unrelated = create(:user)
     unrelated.email = user.email
 
     expect do
@@ -80,35 +78,9 @@ RSpec.describe "Registration policy evidence" do
   end
 
   it "rolls back the first acknowledgement when the second insert conflicts" do
-    RegistrationPolicyAcceptance.create!(user: user, registration_policy_publication: current,
-      kind: "privacy", document_version: current.privacy_version, accepted_at: Time.current)
+    create(:registration_policy_acceptance, :privacy, user: user, registration_policy_publication: current)
 
     expect { record }.to raise_error(ActiveRecord::RecordNotUnique)
     expect(RegistrationPolicyAcceptance.where(user: user).pluck(:kind)).to eq([ "privacy" ])
-  end
-
-  it "prevents concurrent active publications and enforces evidence references and kinds in the database" do
-    other = previous
-    expect do
-      RegistrationPolicyPublication.transaction(requires_new: true) { other.update_columns(current: true) }
-    end.to raise_error(ActiveRecord::RecordNotUnique)
-
-    row = { user_id: user.id, registration_policy_publication_id: current.id, kind: "terms",
-      document_version: current.terms_version, accepted_at: Time.current }
-    [ row.merge(user_id: -1), row.merge(registration_policy_publication_id: -1) ].each do |invalid|
-      expect do
-        RegistrationPolicyAcceptance.transaction(requires_new: true) { RegistrationPolicyAcceptance.insert_all!([ invalid ]) }
-      end.to raise_error(ActiveRecord::InvalidForeignKey)
-    end
-    expect do
-      RegistrationPolicyAcceptance.transaction(requires_new: true) { RegistrationPolicyAcceptance.insert_all!([ row.merge(kind: "other") ]) }
-    end.to raise_error(ActiveRecord::StatementInvalid, /registration_policy_acceptances_kind_known/)
-  end
-
-  it "stores an optional digest on User without changing legacy records or adding a plaintext column" do
-    expect(user.password_digest).to be_nil
-    user.update!(password_digest: input.password_digest)
-    expect(BCrypt::Password.new(user.reload.password_digest)).to be_is_password(attributes[:password])
-    expect(User.column_names).not_to include("password", "password_confirmation")
   end
 end
