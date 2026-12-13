@@ -31,8 +31,9 @@
 
 /public/assets
 /coverage/
+/docs/
+/swagger/
 
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 /config/credentials/*.key
-

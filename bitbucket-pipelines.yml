@@ -10,6 +10,8 @@ definitions:
   steps:
     - step: &verify
         name: Verify Task Pilot
+        clone:
+          depth: full
         services:
           - postgres
         script:
@@ -19,6 +21,15 @@ definitions:
           - BUNDLE_FROZEN=true bundle install
           - export PGHOST=127.0.0.1 PGUSER=task_pilot_ci PGPASSWORD=task_pilot_ci
           - timeout 60s bash -c 'until pg_isready -q; do sleep 1; done'
+          - |
+            # Allow docs-only builds. Any changed Ruby files still require zero misses.
+            export COVERAGE_PREFLIGHT=1
+            if [ -n "$BITBUCKET_PR_DESTINATION_BRANCH" ]; then
+              git fetch --no-tags origin "refs/heads/$BITBUCKET_PR_DESTINATION_BRANCH"
+              export COVERAGE_BASE=FETCH_HEAD
+            else
+              export COVERAGE_BASE=HEAD^1
+            fi
           - bin/ci
         artifacts:
           - coverage/**
