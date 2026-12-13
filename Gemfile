@@ -56,6 +56,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   gem "bullet", "~> 8.3"
+  gem "rspec-rails", "~> 8.1"
   gem "strong_migrations", "~> 3.0"
 end
 

@@ -10,5 +10,5 @@ CI.run do
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
   step "Rails: Zeitwerk", "bin/rails zeitwerk:check"
   step "Database: Verify migrations on the test database", "VERIFY_MIGRATIONS=1 bin/rails db:create db:migrate db:abort_if_pending_migrations"
-  step "Tests: Minitest, browser, and coverage", "COVERAGE=1 bin/rails test:all"
+  step "Tests: RSpec, browser, and coverage", "COVERAGE=1 bundle exec rspec"
 end
