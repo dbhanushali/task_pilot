@@ -1,0 +1,73 @@
+module Registration
+  class ApiEndpoint
+    ACCEPTED = { status: "accepted", message: "If eligible, check your email for next steps." }.freeze
+    JSON_HEADERS = {
+      "content-type" => "application/json; charset=utf-8",
+      "cache-control" => "no-store",
+      "x-content-type-options" => "nosniff",
+      "content-security-policy" => "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+    }.freeze
+
+    def self.call(env)
+      raw = env.delete(TaskPilot::RegistrationTransport::BODY)
+      return invalid_json unless raw
+
+      limit = AbuseLimit.check(env)
+      if limit == :unavailable
+        return error(503, "rate_limit_unavailable", "Registration is temporarily unavailable.")
+      elsif limit
+        return error(429, "rate_limited", "Try again later.", headers: { "retry-after" => limit.to_s })
+      end
+
+      attributes = parse_object(raw)
+      return invalid_json unless attributes
+
+      revision = env["HTTP_IF_MATCH"]
+      return error(428, "policy_revision_required", "Supply the displayed policy revision.") if revision.blank?
+
+      result = Signup.call(attributes, revision: revision)
+      case result.status
+      when :accepted
+        json(202, ACCEPTED)
+      when :invalid
+        error(422, "invalid_input", "Check the registration fields.", fields: result.errors)
+      when :stale_policy
+        error(412, "policy_changed", "Review the current terms and privacy notice.")
+      when :policies_unavailable
+        error(503, "policies_unavailable", "Registration is temporarily unavailable.")
+      else
+        raise "Unknown registration result"
+      end
+    rescue StandardError => exception
+      Rails.logger.error("Registration API failed (#{exception.class.name})")
+      error(500, "internal_error", "Registration could not be processed.")
+    end
+
+    def self.error(status, code, message, fields: nil, headers: {})
+      details = { code: code, message: message }
+      details[:fields] = fields if fields
+      json(status, { error: details }, headers)
+    end
+
+    def self.parse_object(raw)
+      text = raw.dup.force_encoding(Encoding::UTF_8)
+      return unless text.valid_encoding?
+
+      object = JSON.parse(text, max_nesting: 16, allow_duplicate_key: false)
+      object if object.is_a?(Hash)
+    rescue JSON::ParserError
+      nil
+    end
+    private_class_method :parse_object
+
+    def self.invalid_json
+      error(400, "invalid_json", "Send a valid JSON object.")
+    end
+    private_class_method :invalid_json
+
+    def self.json(status, payload, headers = {})
+      [ status, JSON_HEADERS.merge(headers), [ JSON.generate(payload) ] ]
+    end
+    private_class_method :json
+  end
+end
