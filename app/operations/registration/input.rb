@@ -100,16 +100,9 @@ module Registration
       value = string(value, :email)
       return unless value
 
-      cleaned = value.strip
-      if cleaned.bytesize > TaskPilot::Identity::EmailAddress::MAX_LENGTH
-        @errors[:email] = :too_long
-      elsif !cleaned.ascii_only? || !TaskPilot::Identity::EmailAddress::FORMAT.match?(cleaned) ||
-          value.include?("\0") || cleaned.downcase.end_with?("@#{User::RETIRED_REGISTRATION_DOMAIN}")
-        @errors[:email] = :invalid_format
-      else
-        return cleaned.freeze
-      end
-      nil
+      result = TaskPilot::Identity::EmailAddress.parse(value)
+      @errors[:email] = result.error if result.error
+      result.address
     end
 
     def password_value(value, field)

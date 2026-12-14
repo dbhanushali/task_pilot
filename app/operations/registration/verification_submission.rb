@@ -1,9 +1,7 @@
 module Registration
   module VerificationSubmission
     def self.resend(email)
-      return :invalid unless Verification.valid_resend_address?(email)
-
-      Verification.resend(email) { AbuseLimit.resend_recipient(email) }
+      Verification.resend(email, invalid: :invalid) { |address| AbuseLimit.resend_recipient(address) }
     end
 
     def self.confirm(token:, password:)

@@ -6,8 +6,12 @@ RSpec.configure do |config|
   config.openapi_format = :json
 
   name = { type: :string, minLength: 1, maxLength: 100 }
-  email = { type: :string, format: :email, maxLength: 254, example: "alex@example.test",
-    description: "One ASCII address. Identity matching ignores case and surrounding whitespace." }
+  email_limit = TaskPilot::Identity::EmailAddress::MAX_LENGTH
+  email = { type: :string, example: "alex@example.test",
+    pattern: "^ *(?=[!-~]{1,#{email_limit}} *$)[!-?A-~]+@[!-?A-~]+ *$",
+    description: "One ASCII email address, at most #{email_limit} bytes after removing outer ASCII spaces. " \
+      "Controls and the registration-retired.invalid domain are rejected. " \
+      "Identity matching ignores case and preserves dots and plus tags." }
   password = { type: :string, format: :password, writeOnly: true, minLength: Registration::Input::MIN_PASSWORD_LENGTH,
     maxLength: Registration::Input::MAX_PASSWORD_LENGTH,
     description: "15–128 Unicode code points (up to 512 UTF-8 bytes). Spaces are significant. NUL is forbidden." }

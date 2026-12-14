@@ -4,24 +4,19 @@ module Registration
     PASSWORD_ATTEMPTS = 5
     PASSWORD_WINDOW = 15.minutes
 
-    def self.valid_resend_address?(email)
-      email.is_a?(String) && email.ascii_only? &&
-        email.bytesize <= TaskPilot::Identity::EmailAddress::MAX_LENGTH &&
-        TaskPilot::Identity::EmailAddress::FORMAT.match?(email.strip) && !email.include?("\0")
-    end
-
-    def self.resend(email)
-      return :accepted unless valid_resend_address?(email)
+    def self.resend(email, invalid: :accepted)
+      address = TaskPilot::Identity::EmailAddress.parse(email).address
+      return invalid unless address
       return :delivery_unavailable unless Readiness.delivery_ready?
 
       if block_given?
-        limit = yield
+        limit = yield address
         return :unavailable if limit == :unavailable
         return :accepted if limit
       end
 
       User.transaction(requires_new: true) do
-        canonical = TaskPilot::Identity::EmailAddress.canonical(email)
+        canonical = TaskPilot::Identity::EmailAddress.canonical(address)
         expression = TaskPilot::Identity::EmailUniqueness::CANONICAL_SQL
         # Name the bind so Rails applies the email filter to SQL debug logs.
         bind = ActiveRecord::Relation::QueryAttribute.new("email", canonical, User.type_for_attribute("email"))

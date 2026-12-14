@@ -47,7 +47,7 @@ RSpec.describe "Registration contract", type: :request do
     end
   end
 
-  shared_examples "JSON submission" do |requires_delivery: false, signup_errors: false|
+  shared_examples "JSON submission" do |requires_delivery: false, email_input: nil|
     include_examples "limited requests", requires_delivery: requires_delivery
 
     response "400", "Malformed JSON, non-object body or query parameters" do
@@ -73,7 +73,13 @@ RSpec.describe "Registration contract", type: :request do
       let(:payload) { { unexpected: true } }
       schema "$ref" => "#/components/schemas/Error"
       run_test!
-      if signup_errors
+      if email_input
+        context "with a control character around the email" do
+          let(:payload) { (email_input == :signup ? signup : {}).merge(email: "\tperson@example.test") }
+          run_test! { expect(response.parsed_body.dig("error", "code")).to eq("invalid_input") }
+        end
+      end
+      if email_input == :signup
         context "with a predictable password" do
           let(:password) { "x" * 15 }
           let(:payload) { signup }
@@ -152,7 +158,7 @@ RSpec.describe "Registration contract", type: :request do
         schema "$ref" => "#/components/schemas/Error"
         run_test!
       end
-      include_examples "JSON submission", requires_delivery: true, signup_errors: true
+      include_examples "JSON submission", requires_delivery: true, email_input: :signup
     end
   end
 
@@ -199,7 +205,7 @@ RSpec.describe "Registration contract", type: :request do
         schema "$ref" => "#/components/schemas/Accepted"
         run_test!
       end
-      include_examples "JSON submission", requires_delivery: true
+      include_examples "JSON submission", requires_delivery: true, email_input: :resend
     end
   end
 

@@ -1,5 +1,5 @@
 class RegistrationsController < ApplicationController
-  DISPLAY_FIELDS = %w[name organization_name email].freeze
+  DISPLAY_FIELDS = %w[name organization_name].freeze
   CONSENT_FIELDS = %w[terms_accepted privacy_acknowledged].freeze
 
   VERIFICATION_FAILURE = "Verification could not be completed. Check the code and your original password, " \
@@ -19,7 +19,6 @@ class RegistrationsController < ApplicationController
   def create
     submitted = request.request_parameters
     attributes = submitted.except("authenticity_token", "policy_revision")
-    @values = attributes.slice(*DISPLAY_FIELDS).transform_values { |value| String.try_convert(value).to_s.first(254) }
     CONSENT_FIELDS.each { |field| attributes[field] = attributes[field] == "1" }
 
     result = submit_signup(attributes, submitted["policy_revision"])
@@ -27,10 +26,10 @@ class RegistrationsController < ApplicationController
     when :accepted
       redirect_to registration_check_email_path, status: :see_other
     when :invalid
-      render_form(status: :unprocessable_content, errors: result.errors)
+      render_form(status: :unprocessable_content, errors: result.errors, values: attributes)
     when :stale_policy
       @notice = "Review the current terms and privacy notice before submitting again."
-      render_form(status: :precondition_failed)
+      render_form(status: :precondition_failed, values: attributes)
     when :policies_unavailable, :delivery_unavailable
       unavailable
     else
@@ -98,11 +97,12 @@ class RegistrationsController < ApplicationController
     Registration::Signup::Result.new(status: :failed, errors: {})
   end
 
-  def render_form(status: :ok, errors: {})
+  def render_form(status: :ok, errors: {}, values: {})
     return unavailable unless Registration::Readiness.delivery_ready?
 
     @publication = RegistrationPolicyPublication.current!
-    @values ||= {}
+    @values = values.slice(*DISPLAY_FIELDS).transform_values { |value| String.try_convert(value).to_s.first(254) }
+    @values["email"] = TaskPilot::Identity::EmailAddress.parse(values["email"]).address
     @errors = errors
     allow_form_referrer
     render :new, formats: [ :html ], status: status
