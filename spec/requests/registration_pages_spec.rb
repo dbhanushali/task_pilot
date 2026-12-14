@@ -136,6 +136,37 @@ RSpec.describe "Rails registration", type: :request do
     expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
   end
 
+  it "rejects an oversized signup form before Rails parses its parameters" do
+    expect(Registration::Signup).not_to receive(:call)
+    expect { post "/register", params: "name=#{'a' * (16 * 1024)}" }.not_to change(User, :count)
+    expect(response).to have_http_status(:content_too_large)
+    expect(response.media_type).to eq("text/plain")
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+    expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+  end
+
+  it "bounds form streams whose declared length is absent or inaccurate" do
+    transport = TaskPilot::RegistrationTransport.new(-> { raise "oversized data reached Rails" })
+    [ nil, "5" ].each do |length|
+      code, _, content = transport.call(
+        "REQUEST_METHOD" => "POST", "PATH_INFO" => "/register", "QUERY_STRING" => "",
+        "CONTENT_TYPE" => "application/x-www-form-urlencoded", "CONTENT_LENGTH" => length,
+        "rack.input" => StringIO.new("name=#{'a' * (16 * 1024)}")
+      )
+      expect(code).to eq(413)
+      expect(content.join).to include("too large")
+    end
+
+    broken = instance_double(StringIO)
+    allow(broken).to receive(:read).and_raise(IOError, "upstream details")
+    code, _, content = transport.call(
+      "REQUEST_METHOD" => "POST", "PATH_INFO" => "/register", "QUERY_STRING" => "",
+      "CONTENT_TYPE" => "application/x-www-form-urlencoded", "CONTENT_LENGTH" => "5", "rack.input" => broken
+    )
+    expect(code).to eq(413)
+    expect(content.join).not_to include("upstream details")
+  end
+
   it "requires a trusted origin even with a valid form token" do
     previous = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true

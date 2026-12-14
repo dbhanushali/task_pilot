@@ -129,6 +129,22 @@ RSpec.describe "Rails registration verification pages", type: :request do
     end
   end
 
+  it "rejects oversized confirmation, resend, and cancellation forms before parsing" do
+    expect(Registration::VerificationSubmission).not_to receive(:confirm)
+    expect { post "/register/verify", params: "token=#{'a' * (16 * 1024)}" }.not_to change(User, :count)
+    expect(response).to have_http_status(:content_too_large)
+
+    expect(Registration::VerificationSubmission).not_to receive(:resend)
+    expect { post "/register/resend", params: "email=#{'a' * (16 * 1024)}" }.not_to change(RegistrationDelivery, :count)
+    expect(response).to have_http_status(:content_too_large)
+
+    expect(Registration::Verification).not_to receive(:cancel)
+    expect { post "/register/cancel", params: "token=#{'a' * (16 * 1024)}" }.not_to change(User, :count)
+    expect(response).to have_http_status(:content_too_large)
+    expect(response.media_type).to eq("text/plain")
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+  end
+
   it "renders a harmless landing with manual entry and private response headers" do
     user = signup
     token = verification_token

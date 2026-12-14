@@ -10,6 +10,10 @@ module TaskPilot
     FORM_PATHS = %w[/register /register/verify /register/resend /register/cancel /register/check-email].freeze
     BODY = "task_pilot.registration.body"
     MAX_BYTES = 16 * 1024
+    FORM_HEADERS = {
+      "content-type" => "text/plain; charset=utf-8", "cache-control" => "no-store",
+      "referrer-policy" => "no-referrer", "x-content-type-options" => "nosniff"
+    }.freeze
 
     def initialize(app)
       @app = app
@@ -19,9 +23,23 @@ module TaskPilot
       path = env["PATH_INFO"].to_s.squeeze("/").delete_suffix("/")
       method = env["REQUEST_METHOD"]
       if FORM_PATHS.include?(path) && !env["QUERY_STRING"].to_s.empty?
-        return [ 400, { "content-type" => "text/plain; charset=utf-8", "cache-control" => "no-store",
-          "referrer-policy" => "no-referrer", "x-content-type-options" => "nosniff" },
-          [ "Open the registration page without a query string." ] ]
+        return form_response(400, "Open the registration page without a query string.")
+      end
+
+      if method == "POST" && FORM_PATHS.include?(path)
+        # Bound native form submissions before Rails parses parameters. A normal
+        # form body, including its CSRF field, fits well inside this limit.
+        return form_response(413, "The registration form submission is too large.") if env["CONTENT_LENGTH"].to_i > MAX_BYTES
+
+        body = read_body(env)
+        return form_response(413, "The registration form submission is too large.") unless body
+        return form_response(413, "The registration form submission is too large.") if body.bytesize > MAX_BYTES
+
+        # Parse exactly the bytes that were bounded, even when the client
+        # omitted or misreported its declared length.
+        env["rack.input"] = StringIO.new(body)
+        env["CONTENT_LENGTH"] = body.bytesize.to_s
+        return @app.call(env)
       end
 
       if READ_PATHS.include?(path) && [ "GET", "HEAD" ].include?(method)
@@ -64,6 +82,11 @@ module TaskPilot
 
     def too_large
       Api::V1::JsonResponse.rack_error(413, "payload_too_large", "The registration body exceeds 16 KiB.")
+    end
+
+    def form_response(status, message)
+      # Downstream middleware (for example Rack::Runtime) may add its own keys.
+      [ status, FORM_HEADERS.dup, [ message ] ]
     end
   end
 end
