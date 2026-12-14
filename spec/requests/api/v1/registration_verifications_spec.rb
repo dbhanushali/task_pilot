@@ -255,6 +255,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
   it "lets the mailbox owner start a fresh signup after cancelling the original attempt" do
     original = signup
     organization = original.organizations.sole
+    organization_name = organization.name
     delivery = RegistrationDelivery.sole
     RegistrationDeliveryJob.perform_now
     message = ActionMailer::Base.deliveries.sole
@@ -266,12 +267,14 @@ RSpec.describe "Registration verification JSON API", type: :request do
     submit("cancellation", { token: cancellation })
     expect(response).to have_http_status(:accepted)
     expect(original.reload).to have_attributes(registration_pending: true, password_digest: nil)
-    expect(original.organizations.sole).to eq(organization)
+    expect(original.registration_retired_at).to be_present
+    expect(Membership.where(user: original)).to be_empty
+    expect(Organization.exists?(organization.id)).to be(false)
     expect(RegistrationPolicyAcceptance.where(user: original).count).to eq(2)
     expect(delivery.reload.revoked_at).to be_present
 
     replacement_password = "different synthetic replacement phrase"
-    attributes = { name: "Mailbox Owner", organization_name: organization.name, email: email,
+    attributes = { name: "Mailbox Owner", organization_name: organization_name, email: email,
       password: replacement_password, password_confirmation: replacement_password, terms_accepted: true,
       privacy_acknowledged: true }
     expect do

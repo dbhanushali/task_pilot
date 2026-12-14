@@ -5,6 +5,8 @@ class User < ApplicationRecord
 
   has_many :memberships, dependent: :restrict_with_exception, inverse_of: :user
   has_many :organizations, through: :memberships
+  has_many :registration_deliveries, dependent: :restrict_with_exception
+  has_many :registration_policy_acceptances, dependent: :restrict_with_exception
 
   normalizes :name, with: ->(name) { name.strip }
   normalizes :email, with: ->(email) { email.strip }
@@ -15,4 +17,18 @@ class User < ApplicationRecord
     length: { maximum: TaskPilot::Identity::EmailAddress::MAX_LENGTH },
     format: { with: TaskPilot::Identity::EmailAddress::FORMAT }
   validates :email, uniqueness: { case_sensitive: false }
+
+  # The pending lifetime is measured from the committed signup, so a resend or
+  # a fresh token never extends how long an unverified claim holds an address.
+  def registration_pending_deadline
+    created_at + Rails.configuration.x.registration.pending_lifetime_seconds.seconds if created_at
+  end
+
+  def registration_pending_expired?(time = Time.current)
+    registration_pending? && created_at.present? && time >= registration_pending_deadline
+  end
+
+  def registration_retired?
+    registration_retired_at.present?
+  end
 end

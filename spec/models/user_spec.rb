@@ -88,4 +88,31 @@ RSpec.describe User do
   it "keeps privilege on memberships rather than on the global identity" do
     expect(User.column_names).not_to include("role", "admin", "password", "password_confirmation")
   end
+
+  describe "pending registration lifetime" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    it "has no deadline before the identity is persisted" do
+      user = build(:user, :pending)
+
+      expect(user.registration_pending_deadline).to be_nil
+      expect(user.registration_pending_expired?).to be(false)
+      expect(user).not_to be_registration_retired
+    end
+
+    it "measures the deadline from the committed signup" do
+      freeze_time do
+        user = create(:user, :pending)
+        expect(user.registration_pending_deadline).to eq(Time.current + 7.days)
+        expect(user.registration_pending_expired?(user.registration_pending_deadline - 1.second)).to be(false)
+        expect(user.registration_pending_expired?(user.registration_pending_deadline)).to be(true)
+      end
+    end
+
+    it "never treats a verified account as expired" do
+      user = create(:user)
+
+      expect(user.registration_pending_expired?(10.years.from_now)).to be(false)
+    end
+  end
 end

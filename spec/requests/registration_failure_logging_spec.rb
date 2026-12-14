@@ -57,7 +57,7 @@ RSpec.describe "Registration failure logging", type: :request do
         failure = RuntimeError.new(secrets.join(" "))
         if action == :cancel
           allow(RegistrationDelivery).to receive(:find_by).and_return(delivery)
-          allow(delivery).to receive(:update!).and_raise(failure)
+          allow_any_instance_of(User).to receive(:update!).and_raise(failure)
         else
           allow(RegistrationDelivery).to receive(:issue!).and_raise(failure)
         end

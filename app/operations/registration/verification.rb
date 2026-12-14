@@ -22,8 +22,13 @@ module Registration
         bind = ActiveRecord::Relation::QueryAttribute.new("email", canonical, User.type_for_attribute("email"))
         user = User.where(Arel.sql(expression).eq(bind)).lock.first
         if user&.registration_pending? && user.password_digest.present?
-          previous = RegistrationDelivery.where(user: user, kind: "verification").last
           now = Time.current
+          # A resend never extends an abandoned claim. Past the deadline the
+          # request stays generic but retires the stale claim instead of
+          # reissuing proof.
+          next Retirement.retire(user, now: now) if user.registration_pending_expired?(now)
+
+          previous = RegistrationDelivery.where(user: user, kind: "verification").last
           if previous.nil? || previous.created_at <= now - COOLDOWN
             previous&.update!(revoked_at: now)
             RegistrationDelivery.issue!(user: user, kind: "verification")
@@ -62,10 +67,11 @@ module Registration
     end
 
     def self.cancel(token:)
-      with_proof(token, :cancel, :accepted) do |user, delivery, now|
-        retired_email = "#{user.id}-#{SecureRandom.hex(16)}@#{User::RETIRED_REGISTRATION_DOMAIN}"
-        user.update!(email: retired_email, password_digest: nil)
-        delivery.update!(revoked_at: now)
+      with_proof(token, :cancel, :accepted) do |user, _delivery, now|
+        # The same retirement as an expired claim: revoke the outstanding proof,
+        # drop the credentials and address, and release the abandoned
+        # organization while keeping policy and delivery evidence.
+        Retirement.retire(user, now: now, expired_only: false)
         :accepted
       end
     end
