@@ -21,7 +21,7 @@ RSpec.describe "Rails registration", type: :request do
     get "/register"
     expect(response).to have_http_status(:ok)
     expect(response.headers["Cache-Control"]).to eq("no-store")
-    expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+    expect(response.headers["Referrer-Policy"]).to eq("same-origin")
     links = Nokogiri::HTML(response.body).css("a").select { |link| link["href"].start_with?("/register/policies/") }
     expect(links.map(&:text)).to include(a_string_including(publication.terms_version), a_string_including(publication.privacy_version))
 
@@ -29,6 +29,7 @@ RSpec.describe "Rails registration", type: :request do
       get "/register/policies/#{kind}/#{publication.id}"
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("text/plain")
+      expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
       expect(response.body).to eq(policy_text)
     end
     get "/register/policies/terms/#{previous_publication.id}"
@@ -61,6 +62,7 @@ RSpec.describe "Rails registration", type: :request do
         terms_accepted: "true", privacy_acknowledged: [ "1" ]))
     end.not_to change(User, :count)
     expect(response).to have_http_status(:unprocessable_content)
+    expect(response.headers["Referrer-Policy"]).to eq("same-origin")
     form = Nokogiri::HTML(response.body)
     expect(form.at_css("#name")["value"]).to eq(" <em>Pilot</em> ")
     expect(form.at_css("#email")["value"]).to eq(attributes[:email])
@@ -81,6 +83,7 @@ RSpec.describe "Rails registration", type: :request do
     [ attributes.except(:policy_revision), attributes.merge(policy_revision: previous_publication.revision) ].each do |values|
       expect { submit(values) }.not_to change(User, :count)
       expect(response).to have_http_status(:precondition_failed)
+      expect(response.headers["Referrer-Policy"]).to eq("same-origin")
       expect(response.body).to include("Review the current terms and privacy notice")
       expect(Nokogiri::HTML(response.body).css("input[type=checkbox][checked]")).to be_empty
     end
@@ -95,6 +98,36 @@ RSpec.describe "Rails registration", type: :request do
     expect(response).to have_http_status(:service_unavailable)
     get "/register/policies/terms/#{publication.id}"
     expect(response).to have_http_status(:service_unavailable)
+  end
+
+  it "rejects query strings before serving or processing a signup form" do
+    get "/register?token=private-value"
+    expect(response).to have_http_status(:bad_request)
+    expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+    expect(response.body).not_to include("private-value")
+    expect(response.body).not_to include("<form")
+    head "/register//?email=private-value"
+    expect(response).to have_http_status(:bad_request)
+    expect { post "/register/?password=private-value", params: attributes }.not_to change(User, :count)
+    expect(response).to have_http_status(:bad_request)
+    expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+  end
+
+  it "requires a trusted origin even with a valid form token" do
+    previous = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    get "/register"
+    token = Nokogiri::HTML(response.body).at_css("form input[name=authenticity_token]")["value"]
+    values = attributes.merge(authenticity_token: token)
+    %w[null https://external.example.test].each do |origin|
+      expect { post "/register", params: values, headers: { "HTTP_ORIGIN" => origin } }.not_to change(User, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+    post "/register", params: values, headers: { "HTTP_ORIGIN" => request.base_url }
+    expect(response).to have_http_status(:see_other)
+  ensure
+    ActionController::Base.allow_forgery_protection = previous
   end
 
   it "rejects a browser POST without an authentic CSRF token when protection is enabled" do

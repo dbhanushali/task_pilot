@@ -60,10 +60,38 @@ RSpec.describe "Registration in a browser" do
     expect(RegistrationDelivery.count).to eq(1)
   end
 
+  it "corrects a validation error and completes native signup without JavaScript" do
+    browser = page.driver.browser
+    browser.execute_cdp("Emulation.setScriptExecutionDisabled", value: true)
+    visit "/register"
+    complete_form("different synthetic passphrase")
+    click_button "Create account"
+    expect(page).to have_css("#password_confirmation-error", text: "Enter the same password again.")
+    expect(User.count).to eq(0)
+    expect(find_field("Email").value).to eq("asha+browser@example.test")
+    expect(find_field("Password", exact: true).value).to be_empty
+    expect(find_field("Confirm password").value).to be_empty
+    expect(page).to have_unchecked_field("I accept the terms")
+    expect(page).to have_unchecked_field("I acknowledge the privacy notice")
+
+    enter_credentials_and_consent("synthetic browser passphrase")
+    click_button "Create account"
+    expect(page).to have_current_path("/register/check-email")
+    expect(User.sole).to be_registration_pending
+    expect(RegistrationPolicyAcceptance.pluck(:kind)).to contain_exactly("terms", "privacy")
+    expect(RegistrationDelivery.count).to eq(1)
+  ensure
+    browser&.execute_cdp("Emulation.setScriptExecutionDisabled", value: false)
+  end
+
   def complete_form(confirmation)
     fill_in "Name", with: "Asha Pilot", exact: true
     fill_in "Organization name", with: "Pilot Workspace"
     fill_in "Email", with: "asha+browser@example.test"
+    enter_credentials_and_consent(confirmation)
+  end
+
+  def enter_credentials_and_consent(confirmation)
     fill_in "Password", with: "synthetic browser passphrase", exact: true
     fill_in "Confirm password", with: confirmation
     check "I accept the terms"

@@ -104,6 +104,7 @@ class RegistrationsController < ApplicationController
     @publication = RegistrationPolicyPublication.current!
     @values ||= {}
     @errors = errors
+    allow_form_referrer
     render :new, formats: [ :html ], status: status
   end
 
