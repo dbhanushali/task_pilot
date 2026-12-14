@@ -32,7 +32,13 @@ env:
     - CACHE_DATABASE_URL
     - QUEUE_DATABASE_URL
     - CABLE_DATABASE_URL
+    - TASK_PILOT_SMTP_USERNAME
+    - TASK_PILOT_SMTP_PASSWORD
   clear:
+    TASK_PILOT_REGISTRATION_ORIGIN: <%= ENV.fetch("TASK_PILOT_REGISTRATION_ORIGIN").to_json %>
+    TASK_PILOT_REGISTRATION_FROM: <%= ENV.fetch("TASK_PILOT_REGISTRATION_FROM").to_json %>
+    TASK_PILOT_SMTP_ADDRESS: <%= ENV.fetch("TASK_PILOT_SMTP_ADDRESS").to_json %>
+    TASK_PILOT_SMTP_PORT: <%= ENV.fetch("TASK_PILOT_SMTP_PORT", "587").to_json %>
     TASK_PILOT_HOST: <%= ENV.fetch("TASK_PILOT_HOST").to_json %>
     TASK_PILOT_MAILER_HOST: <%= ENV.fetch("TASK_PILOT_MAILER_HOST", ENV.fetch("TASK_PILOT_HOST")).to_json %>
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.

@@ -45,6 +45,7 @@ RSpec.configure do |config|
           Verified: object.call(status: { type: :string, enum: [ "verified" ] }),
           Error: object.call(error: {
             type: :object, required: %w[code message], additionalProperties: false,
+            description: "Signup and resend return 503 with code delivery_unavailable while verification mail is unavailable. Retry later.",
             properties: { code: text, message: text, fields: { type: :object, additionalProperties: text } }
           })
         }

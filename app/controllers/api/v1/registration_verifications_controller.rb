@@ -28,6 +28,8 @@ class Api::V1::RegistrationVerificationsController < Api::V1::RegistrationBaseCo
     case Registration::VerificationSubmission.resend(attributes["email"])
     when :invalid
       invalid_input
+    when :delivery_unavailable
+      delivery_unavailable
     when :unavailable
       rate_limit_unavailable
     else

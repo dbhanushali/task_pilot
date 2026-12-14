@@ -31,7 +31,7 @@ class RegistrationsController < ApplicationController
     when :stale_policy
       @notice = "Review the current terms and privacy notice before submitting again."
       render_form(status: :precondition_failed)
-    when :policies_unavailable
+    when :policies_unavailable, :delivery_unavailable
       unavailable
     else
       render_message("Registration could not be completed", "Please try again later.", :internal_server_error)
@@ -47,7 +47,7 @@ class RegistrationsController < ApplicationController
     when :invalid
       @email_error = "Enter a valid email address and try again."
       render_check_email(status: :unprocessable_content)
-    when :unavailable
+    when :unavailable, :delivery_unavailable
       unavailable
     else
       redirect_to registration_check_email_path, status: :see_other
@@ -99,6 +99,8 @@ class RegistrationsController < ApplicationController
   end
 
   def render_form(status: :ok, errors: {})
+    return unavailable unless Registration::Readiness.delivery_ready?
+
     @publication = RegistrationPolicyPublication.current!
     @values ||= {}
     @errors = errors

@@ -12,13 +12,32 @@ class RegistrationMailer < ApplicationMailer
     message.deliver
   end
 
-  def registration_message
-    delivery = params.fetch(:delivery)
+  def self.validate_configuration!
+    raise ConfigurationError, "Registration mail delivery is disabled" unless perform_deliveries
+
     origin = trusted_origin
     sender = Rails.configuration.x.registration.from.to_s
-    unless sender.ascii_only? && TaskPilot::Identity::EmailAddress::FORMAT.match?(sender)
+    unless sender.ascii_only? && sender.bytesize <= TaskPilot::Identity::EmailAddress::MAX_LENGTH &&
+        TaskPilot::Identity::EmailAddress::FORMAT.match?(sender)
       raise ConfigurationError, "Registration mail requires a configured sender"
     end
+    return origin if Rails.env.local? && delivery_method == :test
+
+    smtp = smtp_settings
+    unless delivery_method == :smtp && smtp.values_at(:address, :domain, :user_name, :password).all?(&:present?) &&
+        (1..65535).cover?(smtp[:port]) && smtp[:enable_starttls] == true && smtp[:openssl_verify_mode] == "peer"
+      raise ConfigurationError, "Registration requires authenticated SMTP with verified STARTTLS"
+    end
+    unless origin.host == smtp[:domain] && origin.port == 443
+      raise ConfigurationError, "Registration origin must match the public application host"
+    end
+    origin
+  end
+
+  def registration_message
+    delivery = params.fetch(:delivery)
+    origin = self.class.validate_configuration!
+    sender = Rails.configuration.x.registration.from
 
     if delivery.kind == "verification"
       base = "#{origin.to_s.delete_suffix('/')}/register/verify"
@@ -47,9 +66,7 @@ class RegistrationMailer < ApplicationMailer
     mail(from: sender, to: delivery.email, subject: subject, body: body, content_type: "text/plain")
   end
 
-  private
-
-  def trusted_origin
+  def self.trusted_origin
     origin = URI.parse(Rails.configuration.x.registration.origin.to_s)
     return origin if origin.is_a?(URI::HTTPS) && origin.host.present? && origin.userinfo.nil? &&
       origin.query.nil? && origin.fragment.nil? && [ "", "/" ].include?(origin.path)
@@ -58,4 +75,5 @@ class RegistrationMailer < ApplicationMailer
   rescue URI::InvalidURIError
     raise ConfigurationError, "Registration mail requires a configured HTTPS origin"
   end
+  private_class_method :trusted_origin
 end

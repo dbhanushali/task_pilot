@@ -28,6 +28,12 @@ environment = urls.merge(
   "SECRET_KEY_BASE" => SecureRandom.hex(64),
   "TASK_PILOT_CSP_REPORT_ONLY" => nil,
   "TASK_PILOT_DATABASE_PASSWORD" => nil,
+  "TASK_PILOT_REGISTRATION_ORIGIN" => "https://task-pilot-smoke.example.test",
+  "TASK_PILOT_REGISTRATION_FROM" => "registration@example.test",
+  "TASK_PILOT_SMTP_ADDRESS" => "smtp.example.test",
+  "TASK_PILOT_SMTP_PORT" => "587",
+  "TASK_PILOT_SMTP_USERNAME" => "synthetic",
+  "TASK_PILOT_SMTP_PASSWORD" => SecureRandom.hex(16),
   "TASK_PILOT_HOST" => "task-pilot-smoke.example.test"
 )
 

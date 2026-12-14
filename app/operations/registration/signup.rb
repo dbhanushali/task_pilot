@@ -6,6 +6,8 @@ module Registration
     CANONICAL_EMAIL_INDEX = "index_users_on_canonical_email"
 
     def self.call(attributes, revision:)
+      return Result.new(status: :delivery_unavailable, errors: EMPTY_ERRORS) unless Readiness.delivery_ready?
+
       input = Input.new(attributes)
       return Result.new(status: :invalid, errors: input.errors) unless input.errors.empty?
 

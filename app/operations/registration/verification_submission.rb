@@ -3,11 +3,7 @@ module Registration
     def self.resend(email)
       return :invalid unless Verification.valid_resend_address?(email)
 
-      limit = AbuseLimit.resend_recipient(email)
-      return :unavailable if limit == :unavailable
-      return :accepted if limit
-
-      Verification.resend(email)
+      Verification.resend(email) { AbuseLimit.resend_recipient(email) }
     end
 
     def self.confirm(token:, password:)

@@ -4,9 +4,13 @@ class RegistrationDeliveryJob < ApplicationJob
   RETRY_DELAY = 1.minute
 
   def perform
+    return unless Registration::Readiness.worker_ready?
+
     RegistrationDelivery.ready(Time.current).order(:available_at, :id).limit(BATCH_SIZE).pluck(:id).each do |id|
       dispatch(id)
     end
+  rescue *Registration::Readiness::CONFIGURATION_ERRORS => error
+    Registration::Readiness.configuration_failure(error)
   end
 
   private
@@ -22,20 +26,21 @@ class RegistrationDeliveryJob < ApplicationJob
       return
     end
 
-    delivered = send_message(delivery)
-    if delivered
-      delivery.update!(delivered_at: Time.current)
-    else
+    begin
+      RegistrationMailer.deliver_record!(delivery)
+    rescue *Registration::Readiness::CONFIGURATION_ERRORS
+      raise
+    rescue Net::SMTPFatalError
+      # A permanent message rejection after the sender check is specific to this intent.
+      Rails.logger.error("Registration delivery #{delivery.id} rejected by SMTP, check provider diagnostics")
+      delivery.update!(available_at: delivery.expires_at)
+    rescue StandardError => error
+      # SMTP errors may include mail contents or the recipient.
+      Rails.logger.warn("Registration delivery #{delivery.id} failed (#{error.class.name})")
+      Registration::Readiness.suspend
       delivery.update!(available_at: Time.current + RETRY_DELAY)
+    else
+      delivery.update!(delivered_at: Time.current)
     end
-  end
-
-  def send_message(delivery)
-    RegistrationMailer.deliver_record!(delivery)
-    true
-  rescue StandardError => error
-    # SMTP errors may include mail contents or the recipient.
-    Rails.logger.warn("Registration delivery #{delivery.id} failed (#{error.class.name})")
-    false
   end
 end

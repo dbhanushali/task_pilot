@@ -12,6 +12,13 @@ module Registration
 
     def self.resend(email)
       return :accepted unless valid_resend_address?(email)
+      return :delivery_unavailable unless Readiness.delivery_ready?
+
+      if block_given?
+        limit = yield
+        return :unavailable if limit == :unavailable
+        return :accepted if limit
+      end
 
       User.transaction(requires_new: true) do
         canonical = TaskPilot::Identity::EmailAddress.canonical(email)

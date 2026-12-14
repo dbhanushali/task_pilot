@@ -15,6 +15,8 @@ class Api::V1::RegistrationsController < Api::V1::RegistrationBaseController
       render_error(:precondition_failed, "policy_changed", "Review the current terms and privacy notice.")
     when :policies_unavailable
       policies_unavailable
+    when :delivery_unavailable
+      delivery_unavailable
     else
       raise "Unknown registration result"
     end

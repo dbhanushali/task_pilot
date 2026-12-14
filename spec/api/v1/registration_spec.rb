@@ -16,7 +16,7 @@ RSpec.describe "Registration contract", type: :request do
     RegistrationDelivery.sole
   end
 
-  shared_examples "limited requests" do
+  shared_examples "limited requests" do |requires_delivery: false|
     response "429", "Source or global limit reached. Wait before retrying." do
       header "Retry-After", schema: { type: :integer }, description: "Seconds until the limit resets."
       schema "$ref" => "#/components/schemas/Error"
@@ -24,10 +24,20 @@ RSpec.describe "Registration contract", type: :request do
       run_test! { expect(response.headers["Retry-After"]).to eq("60") }
     end
 
-    response "503", "Required service or policy publication unavailable" do
+    reason = "Required service or policy publication unavailable"
+    reason += ". Code delivery_unavailable means no signup or replacement code was created." if requires_delivery
+    response "503", reason do
       schema "$ref" => "#/components/schemas/Error"
-      before { allow(Registration::AbuseLimit).to receive(:check).and_return(:unavailable) }
-      run_test!
+      context "when throttling is unavailable" do
+        before { allow(Registration::AbuseLimit).to receive(:check).and_return(:unavailable) }
+        run_test!
+      end
+      if requires_delivery
+        context "when delivery is unavailable" do
+          before { allow(RegistrationMailer).to receive(:perform_deliveries).and_return(false) }
+          run_test! { expect(response.parsed_body.dig("error", "code")).to eq("delivery_unavailable") }
+        end
+      end
     end
 
     response "500", "Unexpected internal error" do
@@ -37,8 +47,8 @@ RSpec.describe "Registration contract", type: :request do
     end
   end
 
-  shared_examples "JSON submission" do
-    include_examples "limited requests"
+  shared_examples "JSON submission" do |requires_delivery: false|
+    include_examples "limited requests", requires_delivery: requires_delivery
 
     response "400", "Malformed JSON, non-object body or query parameters" do
       let(:payload) { [] }
@@ -135,7 +145,7 @@ RSpec.describe "Registration contract", type: :request do
         schema "$ref" => "#/components/schemas/Error"
         run_test!
       end
-      include_examples "JSON submission"
+      include_examples "JSON submission", requires_delivery: true
     end
   end
 
@@ -182,7 +192,7 @@ RSpec.describe "Registration contract", type: :request do
         schema "$ref" => "#/components/schemas/Accepted"
         run_test!
       end
-      include_examples "JSON submission"
+      include_examples "JSON submission", requires_delivery: true
     end
   end
 

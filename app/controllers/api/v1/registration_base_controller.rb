@@ -50,6 +50,10 @@ class Api::V1::RegistrationBaseController < Api::V1::BaseController
     render_error(:service_unavailable, "policies_unavailable", "Registration is temporarily unavailable.")
   end
 
+  def delivery_unavailable
+    render_error(:service_unavailable, "delivery_unavailable", "Registration is temporarily unavailable.")
+  end
+
   # Rails publishes the original exception message before invoking rescue_from.
   # Catch failures inside the callback chain, including the request guards.
   def handle_registration_failure

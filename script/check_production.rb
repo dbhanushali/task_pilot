@@ -13,6 +13,10 @@ end
 
 request = Rack::MockRequest.new(Rails.application)
 host = ENV.fetch("TASK_PILOT_HOST")
+RegistrationMailer.validate_configuration!
+abort "Unexpected registration SMTP configuration." unless RegistrationMailer.smtp_settings[:address] == "smtp.example.test"
+abort "Registration accepted a missing worker heartbeat." if Registration::Readiness.delivery_ready?
+puts "Registration SMTP configuration validated and missing worker rejected without sending mail."
 health = request.get("http://internal-container/up")
 abort "The proxy health probe did not return 200." unless health.status == 200
 abort "The health response lacks an enforced CSP." unless health["content-security-policy"]&.include?("script-src 'self' 'nonce-")
