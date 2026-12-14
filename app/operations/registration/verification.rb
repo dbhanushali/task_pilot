@@ -16,7 +16,9 @@ module Registration
       User.transaction(requires_new: true) do
         canonical = TaskPilot::Identity::EmailAddress.canonical(email)
         expression = TaskPilot::Identity::EmailUniqueness::CANONICAL_SQL
-        user = User.where("#{expression} = ?", canonical).lock.first
+        # Name the bind so Rails applies the email filter to SQL debug logs.
+        bind = ActiveRecord::Relation::QueryAttribute.new("email", canonical, User.type_for_attribute("email"))
+        user = User.where(Arel.sql(expression).eq(bind)).lock.first
         if user&.registration_pending? && user.password_digest.present?
           previous = RegistrationDelivery.where(user: user, kind: "verification").last
           now = Time.current

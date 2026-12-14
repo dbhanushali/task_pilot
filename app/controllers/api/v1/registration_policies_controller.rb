@@ -1,6 +1,5 @@
 class Api::V1::RegistrationPoliciesController < Api::V1::RegistrationBaseController
   before_action :load_publication
-  rescue_from RegistrationPolicyPublication::Unavailable, with: :policies_unavailable
 
   def index
     render json: documents
@@ -16,6 +15,8 @@ class Api::V1::RegistrationPoliciesController < Api::V1::RegistrationBaseControl
   def load_publication
     @publication = RegistrationPolicyPublication.current!
     response.set_header("ETag", @publication.revision)
+  rescue RegistrationPolicyPublication::Unavailable
+    policies_unavailable
   end
 
   def documents

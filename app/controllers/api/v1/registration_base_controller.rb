@@ -1,9 +1,8 @@
 class Api::V1::RegistrationBaseController < Api::V1::BaseController
+  around_action :handle_registration_failure
   before_action :require_registration_body, if: -> { request.post? }
   before_action :enforce_registration_limit
   before_action :parse_registration_body, if: -> { request.post? }
-
-  rescue_from StandardError, with: :internal_error
 
   private
 
@@ -51,7 +50,11 @@ class Api::V1::RegistrationBaseController < Api::V1::BaseController
     render_error(:service_unavailable, "policies_unavailable", "Registration is temporarily unavailable.")
   end
 
-  def internal_error(exception)
+  # Rails publishes the original exception message before invoking rescue_from.
+  # Catch failures inside the callback chain, including the request guards.
+  def handle_registration_failure
+    yield
+  rescue StandardError => exception
     Rails.logger.error("Registration API failed (#{exception.class.name})")
     render_error(:internal_server_error, "internal_error", "Registration could not be processed.")
   end
