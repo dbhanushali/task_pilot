@@ -50,7 +50,7 @@ module Registration
           next :failed if limit
         end
 
-        unless password_matches?(user, password)
+        unless PasswordDigest.matches?(user.password_digest, password)
           user.update!(registration_verification_failures: attempts + 1,
             registration_verification_window_at: attempts.zero? ? now : window)
           next :failed
@@ -93,15 +93,5 @@ module Registration
       end
     end
     private_class_method :with_proof
-
-    def self.password_matches?(user, password)
-      password.is_a?(String) && password.valid_encoding? &&
-        (password.encoding == Encoding::UTF_8 || password.ascii_only?) &&
-        password.bytesize.between?(1, BCrypt::Engine::MAX_SECRET_BYTESIZE) && !password.include?("\0") &&
-        BCrypt::Password.new(user.password_digest).is_password?(password)
-    rescue BCrypt::Errors::InvalidHash
-      false
-    end
-    private_class_method :password_matches?
   end
 end

@@ -47,7 +47,7 @@ RSpec.describe "Registration contract", type: :request do
     end
   end
 
-  shared_examples "JSON submission" do |requires_delivery: false|
+  shared_examples "JSON submission" do |requires_delivery: false, signup_errors: false|
     include_examples "limited requests", requires_delivery: requires_delivery
 
     response "400", "Malformed JSON, non-object body or query parameters" do
@@ -73,6 +73,13 @@ RSpec.describe "Registration contract", type: :request do
       let(:payload) { { unexpected: true } }
       schema "$ref" => "#/components/schemas/Error"
       run_test!
+      if signup_errors
+        context "with a predictable password" do
+          let(:password) { "x" * 15 }
+          let(:payload) { signup }
+          run_test! { expect(response.parsed_body.dig("error", "fields")).to eq("password" => "too_common") }
+        end
+      end
     end
   end
 
@@ -145,7 +152,7 @@ RSpec.describe "Registration contract", type: :request do
         schema "$ref" => "#/components/schemas/Error"
         run_test!
       end
-      include_examples "JSON submission", requires_delivery: true
+      include_examples "JSON submission", requires_delivery: true, signup_errors: true
     end
   end
 

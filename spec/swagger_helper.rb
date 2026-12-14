@@ -8,8 +8,9 @@ RSpec.configure do |config|
   name = { type: :string, minLength: 1, maxLength: 100 }
   email = { type: :string, format: :email, maxLength: 254, example: "alex@example.test",
     description: "One ASCII address. Identity matching ignores case and surrounding whitespace." }
-  password = { type: :string, format: :password, writeOnly: true, minLength: 15, maxLength: 72,
-    description: "15 or more characters, at most 72 UTF-8 bytes. Spaces are significant." }
+  password = { type: :string, format: :password, writeOnly: true, minLength: Registration::Input::MIN_PASSWORD_LENGTH,
+    maxLength: Registration::Input::MAX_PASSWORD_LENGTH,
+    description: "15–128 Unicode code points (up to 512 UTF-8 bytes). Spaces are significant. NUL is forbidden." }
   consent = { type: :boolean, enum: [ true ] }
   token = { type: :string, writeOnly: true, pattern: "^[0-9a-f]{48}\\.[0-9a-f]{64}$",
     description: "Copy the matching single-use code from the email. Never put a code in a query string." }
@@ -32,7 +33,8 @@ RSpec.configure do |config|
       paths: {},
       components: {
         schemas: {
-          Signup: object.call(name: name, organization_name: name, email: email, password: password,
+          Signup: object.call(name: name, organization_name: name, email: email,
+            password: password.merge(description: "#{password[:description]} Common or repeated passwords return 422 with password error too_common."),
             password_confirmation: password.merge(description: "Must match the password exactly."),
             terms_accepted: consent, privacy_acknowledged: consent),
           Resend: object.call(email: email),

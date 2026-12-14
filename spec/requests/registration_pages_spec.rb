@@ -73,6 +73,28 @@ RSpec.describe "Rails registration", type: :request do
     end
   end
 
+  it "explains screening and enforces the same Unicode boundaries as JSON" do
+    get "/register"
+    form = Nokogiri::HTML(response.body)
+    expect(form.at_css("#password-policy").text).to include("15 to 128 characters", "512 UTF-8 bytes")
+    expect(form.at_css("#password")["aria-describedby"]).to eq("password-policy")
+    expect(form.at_css("#password")["maxlength"]).to be_nil
+    [ "Qwerty123456789", "é" * 15 ].each do |weak|
+      expect { submit(attributes.merge(password: weak, password_confirmation: weak)) }.not_to change(User, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).not_to include(weak)
+      form = Nokogiri::HTML(response.body)
+      expect(form.at_css("#password-error").text).to include("too common")
+      expect(form.at_css("#password")["aria-describedby"].split).to contain_exactly("password-error", "password-policy")
+    end
+    phrase = "🌿" * 127 + "🌲"
+    submit(attributes.merge(password: phrase + "a", password_confirmation: phrase + "a"))
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).not_to include(phrase)
+    expect { submit(attributes.merge(password: phrase, password_confirmation: phrase)) }.to change(User, :count).by(1)
+    expect(response).to have_http_status(:see_other)
+  end
+
   it "rejects extra fields and malformed names without changing memberships" do
     expect { submit(attributes.merge(role: "owner", name: [ "Synthetic" ])) }.not_to change(Membership, :count)
     expect(response).to have_http_status(:unprocessable_content)

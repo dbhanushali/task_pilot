@@ -2,7 +2,7 @@ module Registration
   class Input
     FIELDS = %w[name organization_name email password password_confirmation terms_accepted privacy_acknowledged].freeze
     MIN_PASSWORD_LENGTH = 15
-    MAX_PASSWORD_BYTES = BCrypt::Engine::MAX_SECRET_BYTESIZE
+    MAX_PASSWORD_LENGTH = 128
 
     attr_reader :name, :organization_name, :email, :errors
 
@@ -13,7 +13,7 @@ module Registration
       else
         @errors[:input] = :invalid_type
       end
-      @password_digest = BCrypt::Password.create(password).to_s.freeze if @errors.empty?
+      @password_digest = PasswordDigest.create(password) if @errors.empty?
       @errors.freeze
     end
 
@@ -47,7 +47,13 @@ module Registration
 
       password = password_value(values[:password], :password)
       confirmation = password_value(values[:password_confirmation], :password_confirmation)
-      @errors[:password] = :too_short if password && password.length < MIN_PASSWORD_LENGTH
+      if password
+        if password.length < MIN_PASSWORD_LENGTH
+          @errors[:password] = :too_short
+        elsif PasswordScreen.common?(password)
+          @errors[:password] = :too_common
+        end
+      end
       @errors[:password_confirmation] = :mismatch if password && confirmation && password != confirmation
 
       %i[terms_accepted privacy_acknowledged].each do |field|
@@ -110,7 +116,7 @@ module Registration
       value = string(value, field)
       return unless value
 
-      if value.bytesize > MAX_PASSWORD_BYTES
+      if value.length > MAX_PASSWORD_LENGTH
         @errors[field] = :too_long
       elsif value.include?("\0")
         @errors[field] = :invalid_format

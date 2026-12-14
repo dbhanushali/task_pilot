@@ -67,6 +67,24 @@ RSpec.describe "Registration JSON API", type: :request do
     expect(original.reload.memberships).to be_empty
   end
 
+  it "screens passwords independently of ownership and accepts the full Unicode limit" do
+    User.create!(name: "Established", email: "existing@example.test")
+    [ "existing@example.test", attributes[:email] ].each do |email|
+      weak = "Qwerty123456789"
+      expect { submit(attributes.merge(email: email, password: weak, password_confirmation: weak).to_json) }
+        .not_to change { row_counts }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(result.dig("error", "fields")).to eq("password" => "too_common")
+      expect(response.body).not_to include(weak)
+    end
+    phrase = "🌿" * 127 + "🌲"
+    submit(attributes.merge(password: phrase + "a", password_confirmation: phrase + "a").to_json)
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(result.dig("error", "fields")).to eq("password" => "too_long", "password_confirmation" => "too_long")
+    expect { submit(attributes.merge(password: phrase, password_confirmation: phrase).to_json) }.to change(User, :count).by(1)
+    expect(response).to have_http_status(:accepted)
+  end
+
   it "returns the same field errors for an existing and a fresh email" do
     User.create!(name: "Established", email: attributes[:email])
     observed = [ attributes[:email], "fresh@example.test" ].map do |email|

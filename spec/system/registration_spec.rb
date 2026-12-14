@@ -84,6 +84,22 @@ RSpec.describe "Registration in a browser" do
     browser&.execute_cdp("Emulation.setScriptExecutionDisabled", value: false)
   end
 
+  it "announces a common password and accepts a long passphrase on retry" do
+    visit "/register"
+    complete_form("passwordpassword")
+    fill_in "Password", with: "passwordpassword", exact: true
+    click_button "Create account"
+    expect(page).to have_css("#password-error", text: "too common")
+    expect(find_field("Password", exact: true)["aria-invalid"]).to eq("true")
+    expect(find_field("Password", exact: true).value).to be_empty
+    expect(User.count).to eq(0)
+    phrase = "a long synthetic passphrase with spaces beyond the previous byte limit".ljust(128, "é")
+    enter_credentials_and_consent(phrase, password: phrase)
+    click_button "Create account"
+    expect(page).to have_current_path("/register/check-email")
+    expect(Registration::PasswordDigest.matches?(User.sole.password_digest, phrase)).to be(true)
+  end
+
   def complete_form(confirmation)
     fill_in "Name", with: "Asha Pilot", exact: true
     fill_in "Organization name", with: "Pilot Workspace"
@@ -91,8 +107,8 @@ RSpec.describe "Registration in a browser" do
     enter_credentials_and_consent(confirmation)
   end
 
-  def enter_credentials_and_consent(confirmation)
-    fill_in "Password", with: "synthetic browser passphrase", exact: true
+  def enter_credentials_and_consent(confirmation, password: "synthetic browser passphrase")
+    fill_in "Password", with: password, exact: true
     fill_in "Confirm password", with: confirmation
     check "I accept the terms"
     check "I acknowledge the privacy notice"

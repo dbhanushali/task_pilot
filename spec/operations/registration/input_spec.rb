@@ -83,16 +83,28 @@ RSpec.describe "Registration input" do
     expect(build_input(attributes.merge(password_confirmation: password.unicode_normalize(:nfd))).errors).to include(password_confirmation: :mismatch)
   end
 
-  it "enforces 15 characters and the bcrypt byte cap separately for both fields" do
+  it "blocks common whole passwords and predictable repeats before hashing" do
+    expect(OpenSSL::KDF).not_to receive(:scrypt)
+    [ "Qwerty123456789", "  1234567890QWERTYUIOP  ", "password123456789", "passwordpassword",
+      "123456789012345", "a" * 15, "a" * 72, "é" * 36, "🌿" * 128 ].each do |weak|
+      input = build_input(attributes.merge(password: weak, password_confirmation: weak))
+      expect(input.errors).to eq(password: :too_common)
+      expect(input.to_json).not_to include(weak)
+      expect { input.password_digest }.to raise_error(ArgumentError)
+    end
+  end
+
+  it "accepts 15 through 128 Unicode code points without truncation" do
     [ "short", "é" * 14 ].each do |too_short|
       expect(build_input(attributes.merge(password: too_short, password_confirmation: too_short)).errors).to include(password: :too_short)
     end
-    [ "a" * 72, "é" * 36 ].each do |within_limit|
+    [ "amber oak river", "a" * 71 + "z", "é" * 35 + "à", "river path " + "x" * 117,
+      "🌿" * 127 + "🌲", "Qwerty123456789 beside a frozen river" ].each do |within_limit|
       accepted = build_input(attributes.merge(password: within_limit, password_confirmation: within_limit))
       expect(accepted.errors).to be_empty
-      expect(BCrypt::Password.new(accepted.password_digest)).to be_is_password(within_limit)
+      expect(Registration::PasswordDigest.matches?(accepted.password_digest, within_limit)).to be(true)
     end
-    [ "a" * 73, "é" * 36 + "a" ].each do |too_long|
+    [ "a" * 129, "é" * 129, "🌿" * 129 ].each do |too_long|
       expect(build_input(attributes.merge(password: too_long, password_confirmation: too_long)).errors).to include(
         password: :too_long, password_confirmation: :too_long
       )
@@ -104,8 +116,10 @@ RSpec.describe "Registration input" do
     input = build_input(attributes)
     digest = input.password_digest
     expect(digest).not_to include(password)
-    expect(BCrypt::Password.new(digest)).to be_is_password(password)
-    expect(BCrypt::Password.new(digest)).not_to be_is_password(password.strip)
+    expect(digest).not_to eq(build_input(attributes).password_digest)
+    expect(Registration::PasswordDigest.matches?(digest, password)).to be(true)
+    expect(Registration::PasswordDigest.matches?(digest, password.strip)).to be(false)
+    expect(Registration::PasswordDigest.matches?(digest, password.unicode_normalize(:nfd))).to be(false)
     expect(input.inspect).not_to include(password)
     expect(input.to_s).not_to include(password)
 
@@ -118,7 +132,7 @@ RSpec.describe "Registration input" do
     supplied = password.dup
     input = build_input(attributes.merge(password: supplied))
     supplied.replace("other value")
-    expect(BCrypt::Password.new(input.password_digest)).to be_is_password(password)
+    expect(Registration::PasswordDigest.matches?(input.password_digest, password)).to be(true)
   end
 
   it "omits credentials from structured logging and JSON serialization" do

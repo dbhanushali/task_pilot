@@ -27,7 +27,11 @@ RSpec.describe "Registration signup" do
 
       user = User.find_by!(email: attributes[:email])
       expect(user).to be_registration_pending
-      expect(BCrypt::Password.new(user.password_digest)).to be_is_password(attributes[:password])
+      algorithm, salt, key = user.password_digest.split("$")
+      expect(algorithm).to eq("scrypt-v1")
+      expect(salt).to match(/\A[0-9a-f]{32}\z/)
+      expected = OpenSSL::KDF.scrypt(attributes[:password], salt: [ salt ].pack("H*"), N: 16_384, r: 8, p: 5, length: 32)
+      expect(key).to eq(expected.unpack1("H*"))
       expect(user.organizations.sole).to have_attributes(name: existing_org.name)
       expect(user.organizations.sole.id).not_to eq(existing_org.id)
       expect(user.memberships.sole.role).to eq("owner")

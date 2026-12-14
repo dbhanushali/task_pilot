@@ -118,6 +118,24 @@ RSpec.describe "Registration verification" do
     expect(ActionMailer::Base.deliveries).to be_empty
   end
 
+  it "checks every byte of a long password at confirmation" do
+    original = "🌿" * 127 + "🌲"
+    Registration::Signup.call(attributes.merge(password: original, password_confirmation: original), revision: publication.revision)
+    token = Registration::Token.for(RegistrationDelivery.sole, :verify)
+    expect(confirm(token, password: "🌿" * 128)).to eq(:failed)
+    expect(confirm(token, password: original + "x")).to eq(:failed)
+    expect(confirm(token, password: original)).to eq(:verified)
+  end
+
+  it "keeps the bcrypt cap for pending registrations predating screening" do
+    signup
+    original = "a" * 72
+    User.sole.update!(password_digest: BCrypt::Password.create(original))
+    token = Registration::Token.for(RegistrationDelivery.sole, :verify)
+    expect(confirm(token, password: original + "x")).to eq(:failed)
+    expect(confirm(token, password: original)).to eq(:verified)
+  end
+
   it "rejects unsupported password encodings and corrupt digests without raising" do
     signup
     delivery = RegistrationDelivery.sole

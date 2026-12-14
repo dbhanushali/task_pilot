@@ -16,7 +16,9 @@
   <% messages = {
     required: "Enter a value.", blank: "Enter a value.", invalid_type: "Enter a single value.",
     invalid_encoding: "Enter valid text.", invalid_format: "Check the format.", too_long: "Enter a shorter value.",
-    too_short: "Use at least 15 characters.", mismatch: "Enter the same password again.", not_accepted: "Select this checkbox to continue."
+    too_short: "Use at least #{Registration::Input::MIN_PASSWORD_LENGTH} characters.",
+    too_common: "This password is too common or repetitive. Choose a different passphrase.",
+    mismatch: "Enter the same password again.", not_accepted: "Select this checkbox to continue."
   } %>
 
   <%= form_with url: registration_path, class: "registration-form" do |form| %>
@@ -34,14 +36,19 @@
         <%= form.label field, label %>
         <%= tag.input id: field, name: field, type: type, autocomplete: autocomplete, maxlength: limit,
           required: true, value: @values[field.to_s],
-          aria: { invalid: ("true" if error), describedby: ("#{field}-error" if error) } %>
+          aria: { invalid: ("true" if error),
+            describedby: token_list(("#{field}-error" if error), ("password-policy" if field == :password)).presence } %>
         <% if error %>
           <p class="registration-field-error" id="<%= field %>-error"><%= messages.fetch(error) %></p>
         <% end %>
       </div>
     <% end %>
 
-    <p class="registration-note">Choose a password of at least 15 characters. You can paste a passphrase.</p>
+    <p class="registration-note" id="password-policy">
+      Use <%= Registration::Input::MIN_PASSWORD_LENGTH %> to <%= Registration::Input::MAX_PASSWORD_LENGTH %> characters
+      (up to <%= Registration::Input::MAX_PASSWORD_LENGTH * 4 %> UTF-8 bytes). Avoid common passwords and repeated patterns.
+      Spaces count. You can paste a passphrase.
+    </p>
 
     <% [
       [:terms_accepted, "I accept the terms", "Read the terms", "terms", @publication.terms_version],
