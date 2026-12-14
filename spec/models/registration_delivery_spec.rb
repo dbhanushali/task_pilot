@@ -47,7 +47,18 @@ RSpec.describe RegistrationDelivery do
     welcome = build(:registration_delivery, :welcome, user: user)
     expect(welcome.current_for?(user, Time.current)).to be(false)
     user.registration_pending = false
+    user.email_verified_at = Time.current
     expect(verification.current_for?(user, Time.current)).to be(false)
+    expect(welcome.current_for?(user, Time.current)).to be(true)
+  end
+
+  it "does not treat a non-pending unverified identity as welcome-eligible" do
+    user = create(:user, registration_pending: false, email_verified_at: nil)
+    welcome = build(:registration_delivery, :welcome, user: user, email: user.email)
+
+    expect(welcome.current_for?(user, Time.current)).to be(false)
+
+    user.update!(email_verified_at: Time.current)
     expect(welcome.current_for?(user, Time.current)).to be(true)
   end
 

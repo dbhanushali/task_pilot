@@ -82,7 +82,7 @@ RSpec.describe "Registration delivery" do
   end
 
   it "delivers a welcome for a confirmed address without a verification link" do
-    user.update!(registration_pending: false)
+    user.update!(registration_pending: false, email_verified_at: Time.current)
     event = RegistrationDelivery.issue!(user: user, kind: "welcome")
     RegistrationDeliveryJob.perform_now
     expect(ActionMailer::Base.deliveries.sole.body.decoded).not_to include("#token=")
