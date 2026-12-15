@@ -130,6 +130,8 @@ RSpec.describe "Registration verification in a browser" do
     expect(page).to have_css("form[action='/register/resend']")
     fill_in "Email", with: email
     click_button "Send a new email"
+    # The acknowledgement is identical before and after Turbo replaces the form.
+    expect(page).to have_field("Email", with: "")
     expect(page).to have_text("If eligible, check your email for next steps.")
     expect(RegistrationDelivery.where(kind: "verification").count).to eq(1)
 
@@ -167,6 +169,7 @@ RSpec.describe "Registration verification in a browser" do
       })()
     JS
     expect(disabled).to be(true)
+    expect(page).to have_no_css("form[action='/register/verify']")
     expect(page).to have_css("main h1", text: "Your email is verified")
     expect(page).to have_text("does not sign you in")
     expect(page).not_to have_field("Verification code")

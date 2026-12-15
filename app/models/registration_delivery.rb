@@ -14,6 +14,6 @@ class RegistrationDelivery < ApplicationRecord
     revoked_at.nil? && expires_at > time && email == account.email &&
       !account.registration_pending_expired?(time) &&
       account.registration_pending? == (kind == "verification") &&
-      (kind != "welcome" || account.email_verified_at.present?)
+      (kind != "welcome" || account.confirmed?)
   end
 end

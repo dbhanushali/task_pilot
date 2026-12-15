@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # Register the Warden mapping without exposing Devise's login or token-only routes.
+  devise_for :users, skip: :all, skip_helpers: true
+
   if Rails.env.development? || Rails.env.test?
     scope "api-docs", controller: "api/v1/documentation", format: false do
       get "/", action: :index, as: :api_docs

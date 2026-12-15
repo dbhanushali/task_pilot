@@ -99,7 +99,7 @@ RSpec.describe "Registration signup" do
 
   [ User, Organization, Membership ].each do |record_class|
     it "rolls back after the #{record_class.name} write raises" do
-      allow(record_class).to receive(:create!).and_wrap_original do |operation, *arguments, **keywords|
+      allow_any_instance_of(record_class).to receive(:save!).and_wrap_original do |operation, *arguments, **keywords|
         operation.call(*arguments, **keywords)
         raise "write failed"
       end
@@ -136,12 +136,12 @@ RSpec.describe "Registration signup" do
   end
 
   it "propagates an unclassified uniqueness exception" do
-    allow(User).to receive(:create!).and_raise(ActiveRecord::RecordNotUnique, "unclassified constraint")
+    allow_any_instance_of(User).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique, "unclassified constraint")
     expect { expect { signup }.to raise_error(ActiveRecord::RecordNotUnique, "unclassified constraint") }.not_to change { row_counts }
   end
 
   it "propagates a PostgreSQL uniqueness exception without constraint diagnostics" do
-    allow(User).to receive(:create!) do
+    allow_any_instance_of(User).to receive(:save!) do
       raise ActiveRecord::RecordNotUnique, "missing diagnostics", cause: PG::UniqueViolation.new
     end
 

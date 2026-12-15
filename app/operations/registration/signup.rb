@@ -15,12 +15,12 @@ module Registration
         # Check before the identity write so stale or missing documents are
         # reported the same way for a new address and an existing one.
         PolicyEvidence.current_publication!(revision)
-        user = User.create!(name: input.name, email: input.email,
-          password_digest: input.password_digest, registration_pending: true)
+        user = input.user
+        user.save!
         organization = Organization.create!(name: input.organization_name)
         Membership.create!(user: user, organization: organization, role: "owner")
         PolicyEvidence.record!(user: user, input: input, revision: revision)
-        RegistrationDelivery.issue!(user: user, kind: "verification")
+        user.send_confirmation_instructions
         ACCEPTED
       end
     rescue PolicyEvidence::StalePublication

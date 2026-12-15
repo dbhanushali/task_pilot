@@ -21,7 +21,7 @@ module Registration
         # Name the bind so Rails applies the email filter to SQL debug logs.
         bind = ActiveRecord::Relation::QueryAttribute.new("email", canonical, User.type_for_attribute("email"))
         user = User.where(Arel.sql(expression).eq(bind)).lock.first
-        if user&.registration_pending? && user.password_digest.present?
+        if user&.registration_pending? && user.encrypted_password.present?
           now = Time.current
           # A resend never extends an abandoned claim. Past the deadline the
           # request stays generic but retires the stale claim instead of
@@ -31,7 +31,7 @@ module Registration
           previous = RegistrationDelivery.where(user: user, kind: "verification").last
           if previous.nil? || previous.created_at <= now - COOLDOWN
             previous&.update!(revoked_at: now)
-            RegistrationDelivery.issue!(user: user, kind: "verification")
+            user.resend_confirmation_instructions
           end
         end
       end
@@ -50,7 +50,7 @@ module Registration
           next :failed if limit
         end
 
-        unless PasswordDigest.matches?(user.password_digest, password)
+        unless user.valid_password?(password)
           user.update!(registration_verification_failures: attempts + 1,
             registration_verification_window_at: attempts.zero? ? now : window)
           next :failed
@@ -58,9 +58,11 @@ module Registration
 
         next :failed unless PolicyEvidence.valid_for_activation?(user: user, time: now)
 
+        user.assign_attributes(registration_pending: false, registration_verification_failures: 0,
+          registration_verification_window_at: nil)
+        next :failed unless user.confirm(ensure_valid: true)
+
         delivery.update!(revoked_at: now)
-        user.update!(registration_pending: false, email_verified_at: now,
-          registration_verification_failures: 0, registration_verification_window_at: nil)
         RegistrationDelivery.issue!(user: user, kind: "welcome")
         :verified
       end
@@ -87,7 +89,7 @@ module Registration
       user.with_lock(requires_new: true) do
         now = Time.current
         delivery.reload
-        next rejected unless delivery.current_for?(user, now) && user.password_digest.present? &&
+        next rejected unless delivery.current_for?(user, now) && user.encrypted_password.present? &&
           ActiveSupport::SecurityUtils.secure_compare(Token.for(delivery, purpose), token)
 
         yield user, delivery, now

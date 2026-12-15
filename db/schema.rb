@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,13 +82,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
     t.string "email", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "password_digest"
+    t.string "encrypted_password"
     t.boolean "registration_pending", default: false, null: false
-    t.datetime "email_verified_at"
+    t.datetime "confirmed_at"
     t.integer "registration_verification_failures", default: 0, null: false
     t.datetime "registration_verification_window_at"
     t.datetime "registration_retired_at"
+    t.string "confirmation_token"
+    t.datetime "confirmation_sent_at"
     t.index "lower(regexp_replace((email)::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))", name: "index_users_on_canonical_email", unique: true
+    t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true, where: "(confirmation_token IS NOT NULL)"
     t.check_constraint "char_length(lower(regexp_replace(email::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))) >= 3 AND char_length(lower(regexp_replace(email::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))) <= 254", name: "users_email_length"
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100 AND name::text ~ '[^[:space:]]'::text", name: "users_name_length"
   end

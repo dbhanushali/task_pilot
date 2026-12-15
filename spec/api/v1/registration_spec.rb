@@ -80,6 +80,11 @@ RSpec.describe "Registration contract", type: :request do
         end
       end
       if email_input == :signup
+        context "below the eight-character minimum" do
+          let(:password) { "River7!" }
+          let(:payload) { signup }
+          run_test! { expect(response.parsed_body.dig("error", "fields")).to eq("password" => "too_short") }
+        end
         context "with a predictable password" do
           let(:password) { "x" * 15 }
           let(:payload) { signup }

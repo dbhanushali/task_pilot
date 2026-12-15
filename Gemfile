@@ -19,7 +19,8 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
-# Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
+# Devise handles account registration and verification. Keep bcrypt for legacy digests.
+gem "devise", "~> 5.0", ">= 5.0.4"
 gem "bcrypt", "~> 3.1", ">= 3.1.22"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem

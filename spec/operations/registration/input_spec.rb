@@ -94,11 +94,11 @@ RSpec.describe "Registration input" do
     end
   end
 
-  it "accepts 15 through 128 Unicode code points without truncation" do
-    [ "short", "é" * 14 ].each do |too_short|
+  it "accepts 8 through 128 Unicode code points without truncation" do
+    [ "short", "é" * 7 ].each do |too_short|
       expect(build_input(attributes.merge(password: too_short, password_confirmation: too_short)).errors).to include(password: :too_short)
     end
-    [ "amber oak river", "a" * 71 + "z", "é" * 35 + "à", "river path " + "x" * 117,
+    [ "River7!x", "amber oak river", "a" * 71 + "z", "é" * 35 + "à", "river path " + "x" * 117,
       "🌿" * 127 + "🌲", "Qwerty123456789 beside a frozen river" ].each do |within_limit|
       accepted = build_input(attributes.merge(password: within_limit, password_confirmation: within_limit))
       expect(accepted.errors).to be_empty

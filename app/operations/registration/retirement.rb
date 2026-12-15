@@ -44,7 +44,7 @@ module Registration
       # Delivery rows stay for audit and retry evidence but no longer carry the
       # submitted address, and every outstanding intent is revoked.
       user.registration_deliveries.update_all(email: retired_email, revoked_at: now, updated_at: now)
-      user.update!(name: RETIRED_NAME, email: retired_email, password_digest: nil, registration_retired_at: now,
+      user.update!(name: RETIRED_NAME, email: retired_email, encrypted_password: nil, registration_retired_at: now,
         registration_verification_failures: 0, registration_verification_window_at: nil)
       retire_organizations(user)
     end

@@ -18,7 +18,7 @@ module Registration
       if (match = FORMAT.match(digest))
         ActiveSupport::SecurityUtils.secure_compare(match[2], derive(password, match[1]))
       else
-        password.bytesize <= BCrypt::Engine::MAX_SECRET_BYTESIZE && BCrypt::Password.new(digest).is_password?(password)
+        password.bytesize <= BCrypt::Engine::MAX_SECRET_BYTESIZE && Devise::Encryptor.compare(User, digest, password)
       end
     rescue BCrypt::Errors::InvalidHash
       false

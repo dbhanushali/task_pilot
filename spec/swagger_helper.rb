@@ -14,7 +14,7 @@ RSpec.configure do |config|
       "Identity matching ignores case and preserves dots and plus tags." }
   password = { type: :string, format: :password, writeOnly: true, minLength: Registration::Input::MIN_PASSWORD_LENGTH,
     maxLength: Registration::Input::MAX_PASSWORD_LENGTH,
-    description: "15–128 Unicode code points (up to 512 UTF-8 bytes). Spaces are significant. NUL is forbidden." }
+    description: "8–128 Unicode code points (up to 512 UTF-8 bytes). Spaces are significant. NUL is forbidden." }
   consent = { type: :boolean, enum: [ true ] }
   token = { type: :string, writeOnly: true, pattern: "^[0-9a-f]{48}\\.[0-9a-f]{64}$",
     description: "Copy the matching single-use code from the email. Never put a code in a query string." }

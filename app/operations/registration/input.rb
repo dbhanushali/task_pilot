@@ -1,10 +1,10 @@
 module Registration
   class Input
     FIELDS = %w[name organization_name email password password_confirmation terms_accepted privacy_acknowledged].freeze
-    MIN_PASSWORD_LENGTH = 15
-    MAX_PASSWORD_LENGTH = 128
+    MIN_PASSWORD_LENGTH = Devise.password_length.min
+    MAX_PASSWORD_LENGTH = Devise.password_length.max
 
-    attr_reader :name, :organization_name, :email, :errors
+    attr_reader :name, :organization_name, :email, :errors, :user
 
     def initialize(attributes)
       @errors = {}
@@ -13,14 +13,17 @@ module Registration
       else
         @errors[:input] = :invalid_type
       end
-      @password_digest = PasswordDigest.create(password) if @errors.empty?
+      if @errors.empty?
+        @user = User.new_with_session({ name: name, email: email, password: password, registration_pending: true }, {})
+        @user.clean_up_passwords
+      end
       @errors.freeze
     end
 
     def password_digest
       raise ArgumentError, "Registration input is invalid" unless errors.empty?
 
-      @password_digest
+      user.encrypted_password
     end
 
     def inspect

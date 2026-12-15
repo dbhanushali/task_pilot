@@ -24,6 +24,23 @@ RSpec.describe "Identity schema constraints" do
     expect(nulls).to include("name" => false, "email" => false)
   end
 
+  it "persists the fields required by the enabled Devise modules without duplicate credentials" do
+    columns = connection.columns(:users).to_h { |column| [ column.name, column.type ] }
+    expect(columns).to include("email" => :string, "encrypted_password" => :string, "confirmed_at" => :datetime,
+      "confirmation_token" => :string, "confirmation_sent_at" => :datetime)
+    expect(columns.keys & %w[password_digest email_verified_at]).to be_empty
+    expect(connection.indexes(:users)).to include(have_attributes(columns: [ "confirmation_token" ], unique: true))
+  end
+
+  it "keeps legacy accessors mapped to the same stored Devise values" do
+    timestamp = Time.current.change(usec: 0)
+    user = create(:user, email_verified_at: timestamp, password_digest: "synthetic digest")
+    expect(user.reload.attributes).to include("confirmed_at" => timestamp, "encrypted_password" => "synthetic digest")
+    expect(user.serializable_hash.keys & %w[password_digest encrypted_password confirmation_token]).to be_empty
+    user.update!(encrypted_password: nil, confirmed_at: nil)
+    expect(user.reload).to have_attributes(password_digest: nil, email_verified_at: nil)
+  end
+
   it "requires a name on organizations" do
     nulls = connection.columns(:organizations).to_h { |column| [ column.name, column.null ] }
 
