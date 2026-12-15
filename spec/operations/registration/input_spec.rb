@@ -94,6 +94,13 @@ RSpec.describe "Registration input" do
     end
   end
 
+  it "screens normalized whole blocklist entries without rejecting partial matches" do
+    weak = "  SpringField  "
+    expect(build_input(attributes.merge(password: weak, password_confirmation: weak)).errors).to eq(password: :too_common)
+    partial = "springfiel"
+    expect(build_input(attributes.merge(password: partial, password_confirmation: partial)).errors).to be_empty
+  end
+
   it "accepts 8 through 128 Unicode code points without truncation" do
     [ "short", "é" * 7 ].each do |too_short|
       expect(build_input(attributes.merge(password: too_short, password_confirmation: too_short)).errors).to include(password: :too_short)

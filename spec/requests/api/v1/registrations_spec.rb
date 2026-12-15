@@ -69,8 +69,7 @@ RSpec.describe "Registration JSON API", type: :request do
 
   it "screens passwords independently of ownership and accepts the full Unicode limit" do
     User.create!(name: "Established", email: "existing@example.test")
-    [ "existing@example.test", attributes[:email] ].each do |email|
-      weak = "Qwerty123456789"
+    [ "existing@example.test", attributes[:email] ].product(%w[Qwerty123456789 SpringField]).each do |email, weak|
       expect { submit(attributes.merge(email: email, password: weak, password_confirmation: weak).to_json) }
         .not_to change { row_counts }
       expect(response).to have_http_status(:unprocessable_content)

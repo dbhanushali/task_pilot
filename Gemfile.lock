@@ -227,6 +227,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
+    password_blocklist (0.5.0)
     pg (1.7.1)
     pg (1.7.1-aarch64-linux)
     pg (1.7.1-x86_64-linux)
@@ -447,6 +448,7 @@ DEPENDENCIES
   importmap-rails
   jbuilder
   kamal
+  password_blocklist (~> 0.5.0)
   pg (~> 1.1)
   propshaft
   puma (>= 5.0)
@@ -550,6 +552,7 @@ CHECKSUMS
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
+  password_blocklist (0.5.0) sha256=8904e381b8f6bb2552da36bd74f2bdcedcb942d773d1b9f9aa214f518b729265
   pg (1.7.1) sha256=e03adf331a67554b3123289a562878089f630d434a00c6980098ef54c2a70f42
   pg (1.7.1-aarch64-linux) sha256=0f948a6a3d9d2efe22bbcd85a41d43b7dc2e576da18f6348c014fece0fed6c5b
   pg (1.7.1-x86_64-linux) sha256=38fb454ea0858eb76585c93807bfc4c7660d8edca7f098cdb422368511ba5c2f

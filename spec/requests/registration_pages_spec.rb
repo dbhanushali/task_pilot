@@ -79,7 +79,7 @@ RSpec.describe "Rails registration", type: :request do
     expect(form.at_css("#password-policy").text).to include("8 to 128 characters", "512 UTF-8 bytes")
     expect(form.at_css("#password")["aria-describedby"]).to eq("password-policy")
     expect(form.at_css("#password")["maxlength"]).to be_nil
-    [ "Qwerty123456789", "é" * 15 ].each do |weak|
+    [ "Qwerty123456789", "é" * 15, "SpringField" ].each do |weak|
       expect { submit(attributes.merge(password: weak, password_confirmation: weak)) }.not_to change(User, :count)
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).not_to include(weak)
