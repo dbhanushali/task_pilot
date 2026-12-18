@@ -21,7 +21,7 @@ RSpec.describe "Devise registration", type: :request do
     expect(user.valid_password?("incorrect")).to be(false)
     expect(ActionMailer::Base.deliveries).to be_empty
     token = Registration::Token.for(RegistrationDelivery.sole, :verify)
-    post "/api/v1/registrations/verification", params: { token: token, password: password }, as: :json
+    post "/api/v1/registrations/verification", params: { token: token }, as: :json
     expect(response).to have_http_status(:ok)
     expect(user.reload).to be_confirmed
     expect(user).to be_active_for_authentication
@@ -52,7 +52,7 @@ RSpec.describe "Devise registration", type: :request do
     delivery = RegistrationDelivery.sole
     allow_any_instance_of(User).to receive(:confirm).with(ensure_valid: true).and_return(false)
     token = Registration::Token.for(delivery, :verify)
-    expect(Registration::Verification.confirm(token: token, password: password)).to eq(:failed)
+    expect(Registration::Verification.confirm(token: token)).to eq(:failed)
     expect(delivery.reload.revoked_at).to be_nil
     expect(delivery.user.reload).to be_registration_pending
     expect(RegistrationDelivery.where(kind: "welcome")).to be_empty
@@ -80,7 +80,7 @@ RSpec.describe "Devise registration", type: :request do
     expect(response).to redirect_to("/register/check-email")
     expect(User.sole).not_to be_active_for_authentication
     token = Registration::Token.for(RegistrationDelivery.sole, :verify)
-    post "/register/verify", params: { token: token, password: password }
+    post "/register/verify", params: { token: token }
     expect(response).to have_http_status(:ok)
     expect(User.sole).to be_confirmed
     expect(request.env.fetch("warden")).not_to be_authenticated(:user)

@@ -9,7 +9,6 @@
   <p><%= @message %></p>
 
   <% if @show_resend %>
-    <p><%= link_to "Enter a code from your email", registration_verification_path, data: { turbo: false } %></p>
     <section class="registration-recovery">
       <h2>Didn’t get the email?</h2>
       <p>Wait at least one minute before requesting another email. Use the codes in the newest email.</p>
@@ -30,10 +29,7 @@
     </section>
   <% end %>
 
-  <% if @show_cancellation_help %>
-    <p>If the code expired, <%= link_to "request a new email", registration_check_email_path %>
-      and use the new cancellation code. You don’t need a password to cancel.</p>
+  <% unless @show_resend %>
+    <%= link_to "Back to registration", registration_path %>
   <% end %>
-
-  <%= link_to "Back to registration", registration_path %>
 </main>

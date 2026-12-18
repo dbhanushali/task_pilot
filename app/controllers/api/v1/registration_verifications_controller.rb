@@ -4,15 +4,15 @@ class Api::V1::RegistrationVerificationsController < Api::V1::RegistrationBaseCo
   def show
     render json: {
       status: "instructions",
-      message: "Use the trusted Task Pilot client to submit the verification code and your original password. " \
-        "If you did not start registration, use the separate cancellation code."
+      message: "Open the verification link sent to your email, or use a trusted Task Pilot client to submit " \
+        "the verification token. Confirming your email does not sign you in."
     }
   end
 
   def create
-    return invalid_input unless attributes.except("token", "password").empty?
+    return invalid_input unless attributes.except("token").empty?
 
-    case Registration::VerificationSubmission.confirm(token: attributes["token"], password: attributes["password"])
+    case Registration::VerificationSubmission.confirm(token: attributes["token"])
     when :verified
       render json: { status: "verified" }
     when :unavailable
@@ -35,13 +35,6 @@ class Api::V1::RegistrationVerificationsController < Api::V1::RegistrationBaseCo
     else
       render_accepted
     end
-  end
-
-  def cancel
-    return invalid_input unless attributes.except("token").empty?
-
-    Registration::Verification.cancel(token: attributes["token"])
-    render json: { status: "accepted", message: "If eligible, the pending registration was cancelled." }, status: :accepted
   end
 
   private

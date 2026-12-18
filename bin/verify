@@ -3,5 +3,6 @@ set -e
 
 cd "$(dirname "$0")/.."
 bin/ci "$@"
+bin/performance
 git diff --check
 git diff --cached --check

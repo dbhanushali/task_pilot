@@ -1,4 +1,7 @@
 require "active_support/core_ext/integer/time"
+require "dotenv"
+
+Dotenv.load(Rails.root.join(".env"))
 
 Rails.application.configure do
   config.after_initialize do
@@ -36,15 +39,12 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Preview locally, without an SMTP connection or a public inbox route.
+  config.action_mailer.delivery_method = :letter_opener
+  config.action_mailer.raise_delivery_errors = true
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
-
-  config.to_prepare do
-    RegistrationMailer.delivery_method = :test
-  end
 
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }

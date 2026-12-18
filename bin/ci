@@ -1,5 +1,6 @@
 #!/usr/bin/env ruby
 Dir.chdir(File.expand_path("..", __dir__))
+abort "Resolve secret scan findings before verification." unless system("bin/secrets", "--all")
 abort "Task Pilot CI needs the locked gems. Run `bundle install` from the repository root, then retry `bin/ci`." unless system("bundle", "check")
 
 require_relative "../config/boot"

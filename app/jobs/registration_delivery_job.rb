@@ -3,8 +3,9 @@ class RegistrationDeliveryJob < ApplicationJob
   LEASE = 5.minutes
   RETRY_DELAY = 1.minute
 
-  def perform
+  def perform(delivery_id = nil)
     return unless Registration::Readiness.worker_ready?
+    return dispatch(delivery_id) if delivery_id
 
     RegistrationDelivery.ready(Time.current).order(:available_at, :id).limit(BATCH_SIZE).pluck(:id).each do |id|
       dispatch(id)

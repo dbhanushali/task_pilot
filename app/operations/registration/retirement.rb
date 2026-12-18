@@ -1,8 +1,8 @@
 module Registration
-  # Retires pending registrations that were cancelled or never reached their
-  # deadline. The identity row, its policy evidence and the delivery history
-  # are retained as audit evidence; the claimed address, the password digest
-  # and the organization created by the abandoned attempt are not.
+  # Retires pending registrations that never reached their deadline. The
+  # identity row, its policy evidence and the delivery history are retained as
+  # audit evidence; the claimed address, the password digest and the
+  # organization created by the abandoned attempt are not.
   #
   # Every caller locks the user row first. Resend and confirmation serialize on
   # the same row, so a retirement cannot race an activation, and a repeated
@@ -25,14 +25,14 @@ module Registration
       expired(now, limit: limit).map { |user| retire(user, now: now) }.tally
     end
 
-    # Cancellation retires immediately; expiry retirement requires the deadline
-    # to have passed. Returns :retired or :skipped and never raises for a stale
-    # candidate that another worker already retired.
-    def self.retire(user, now: Time.current, expired_only: true)
+    # Retirement requires the pending deadline to have passed. Returns :retired
+    # or :skipped and never raises for a stale candidate that another worker
+    # already retired.
+    def self.retire(user, now: Time.current)
       user.with_lock(requires_new: true) do
         user.reload
         next :skipped if user.registration_retired? || !user.registration_pending?
-        next :skipped if expired_only && !user.registration_pending_expired?(now)
+        next :skipped unless user.registration_pending_expired?(now)
 
         retire!(user, now)
         :retired

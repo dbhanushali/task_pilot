@@ -49,3 +49,6 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+/tools/deduplicate/node_modules/
+/tools/performance/node_modules/

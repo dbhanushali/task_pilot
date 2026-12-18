@@ -1,5 +1,6 @@
 RSpec.describe "Registration verification JSON API", type: :request do
   include ActiveSupport::Testing::TimeHelpers
+  include ActiveJob::TestHelper
 
   let(:publication) { create(:registration_policy_publication) }
   let(:prefix) { "/api/v1/registrations" }
@@ -38,8 +39,43 @@ RSpec.describe "Registration verification JSON API", type: :request do
     User.find_by!(email: email)
   end
 
-  def mailed_code
-    ActionMailer::Base.deliveries.last.body.decoded[/#token=([^\s]+)/, 1]
+  def mailed_code(message = ActionMailer::Base.deliveries.last)
+    message.text_part.decoded[/#token=([a-f0-9]{48}\.[a-f0-9]{64})/, 1]
+  end
+
+  it "previews committed development mail and accepts its link token without a password", :committed_db do
+    require "launchy"
+    allow(Launchy).to receive(:open)
+    allow(Rails.env).to receive(:development?).and_return(true)
+    allow(RegistrationMailer).to receive(:delivery_method).and_return(:letter_opener)
+    Rails.configuration.x.registration.origin = "http://localhost:3100"
+    publication
+
+    Dir.mktmpdir do |folder|
+      allow(RegistrationMailer).to receive(:letter_opener_settings).and_return(location: folder)
+      perform_enqueued_jobs do
+        User.transaction do
+          signup
+          expect(Launchy).not_to have_received(:open)
+          raise ActiveRecord::Rollback
+        end
+        expect(Launchy).not_to have_received(:open)
+        user = signup
+        expect(Launchy).to have_received(:open).once
+        preview = Nokogiri::HTML(File.read(Dir[File.join(folder, "*", "rich.html")].sole))
+        body = Nokogiri::HTML.fragment(preview.at_css("iframe")["srcdoc"])
+        token = Registration::Token.for(RegistrationDelivery.sole, :verify)
+        anchor = body.css("a").find { |link| link.text == "Click here to verify" }
+        expect(anchor).to be_present
+        expect(anchor["href"]).to eq("http://localhost:3100/register/verify#token=#{token}")
+        expect(response.body).not_to include(token)
+        expect(user).to be_registration_pending
+        submit("verification", { token: token })
+        expect(result).to eq("status" => "verified")
+        expect(user.reload).to be_confirmed
+        expect(Launchy).to have_received(:open).twice
+      end
+    end
   end
 
   it "runs signup, test mail, resend, superseded rejection, confirmation and one welcome" do
@@ -53,6 +89,8 @@ RSpec.describe "Registration verification JSON API", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.headers["cache-control"]).to eq("no-store")
       expect(response.headers["referrer-policy"]).to eq("no-referrer")
+      expect(result.fetch("message")).to include("verification link")
+      expect(result.fetch("message")).not_to include("password", "cancellation")
       expect(user.reload).to be_registration_pending
 
       travel 60.seconds
@@ -62,18 +100,18 @@ RSpec.describe "Registration verification JSON API", type: :request do
       second = mailed_code
       expect(second).not_to eq(first)
 
-      submit("verification", { token: first, password: password })
+      submit("verification", { token: first })
       expect(response).to have_http_status(:unprocessable_content)
       failure = response.body
-      submit("verification", { token: second })
-      expect(response.body).to eq(failure)
+      submit("verification", { token: second, password: password })
+      expect(response).to have_http_status(:unprocessable_content)
 
-      submit("verification", { token: second, password: password }, "HTTP_COOKIE" => "old=opaque")
+      submit("verification", { token: second }, "HTTP_COOKIE" => "old=opaque")
       expect(response).to have_http_status(:ok)
       expect(result).to eq("status" => "verified")
       expect(response.headers["Set-Cookie"]).to be_nil
       expect(user.reload).not_to be_registration_pending
-      submit("verification", { token: second, password: password })
+      submit("verification", { token: second })
       expect(response.body).to eq(failure)
       expect(RegistrationDelivery.where(user: user, kind: "welcome").count).to eq(1)
       RegistrationDeliveryJob.perform_now
@@ -86,10 +124,10 @@ RSpec.describe "Registration verification JSON API", type: :request do
     user = signup
     original = RegistrationDelivery.sole
     token = Registration::Token.for(original, :verify)
-    get "#{prefix}/verification", params: { token: token, password: password }
+    get "#{prefix}/verification", params: { token: token }
 
     expect(response).to have_http_status(:bad_request)
-    expect(response.body).not_to include(token, password)
+    expect(response.body).not_to include(token)
     expect(response.headers["referrer-policy"]).to eq("no-referrer")
     expect(user.reload).to be_registration_pending
     expect(original.reload.revoked_at).to be_nil
@@ -98,24 +136,24 @@ RSpec.describe "Registration verification JSON API", type: :request do
     expect(response.headers["cache-control"]).to eq("no-store")
   end
 
-  it "returns the same generic failure for unknown, tampered, expired and changed-email credentials" do
+  it "returns the same generic failure for unknown, tampered, expired and changed-email tokens" do
     freeze_time do
       user = signup
       delivery = RegistrationDelivery.sole
       token = Registration::Token.for(delivery, :verify)
       body = nil
       [ "invalid", "#{token[0...-1]}z" ].each do |invalid|
-        submit("verification", { token: invalid, password: password })
+        submit("verification", { token: invalid })
         expect(response).to have_http_status(:unprocessable_content)
         expect(result.dig("error", "code")).to eq("verification_failed")
         body = response.body
       end
       user.update!(email: "change@example.test")
-      submit("verification", { token: token, password: password })
+      submit("verification", { token: token })
       expect(response.body).to eq(body)
       user.update!(email: email)
       travel_to(delivery.expires_at)
-      submit("verification", { token: token, password: password })
+      submit("verification", { token: token })
       expect(response.body).to eq(body)
       expect(user.reload).to be_registration_pending
     end
@@ -179,17 +217,18 @@ RSpec.describe "Registration verification JSON API", type: :request do
     freeze_time do
       user = signup
       token = Registration::Token.for(RegistrationDelivery.sole, :verify)
-      submit("verification", { token: token, password: "wrong" }, "REMOTE_ADDR" => "198.51.100.31")
+      Registration::AbuseLimit.confirm_recipient(email)
+      submit("verification", { token: token }, "REMOTE_ADDR" => "198.51.100.31")
       expect(response).to have_http_status(:unprocessable_content)
       failure = response.body
 
-      submit("verification", { token: token, password: password }, "REMOTE_ADDR" => "198.51.100.32")
+      submit("verification", { token: token }, "REMOTE_ADDR" => "198.51.100.32")
       expect(response.body).to eq(failure)
       expect(response.headers["Retry-After"]).to be_nil
       expect(user.reload).to be_registration_pending
 
       travel 15.minutes
-      submit("verification", { token: token, password: password }, "REMOTE_ADDR" => "198.51.100.32")
+      submit("verification", { token: token }, "REMOTE_ADDR" => "198.51.100.32")
       expect(response).to have_http_status(:ok)
     end
   end
@@ -199,7 +238,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
     user = signup
     token = Registration::Token.for(RegistrationDelivery.sole, :verify)
     allow(RegistrationDelivery).to receive(:issue!).and_raise("private #{token} #{password}")
-    expect { submit("verification", { token: token, password: password }) }.not_to change(RegistrationDelivery, :count)
+    expect { submit("verification", { token: token }) }.not_to change(RegistrationDelivery, :count)
     expect(response).to have_http_status(:internal_server_error)
     expect(response.body).not_to include(token, password, email)
     expect(response.headers.to_h.values.join).not_to include(token, password, email)
@@ -217,7 +256,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
 
     submit("resend", { email: email })
     expect(response).to have_http_status(:service_unavailable)
-    submit("verification", { token: token, password: password })
+    submit("verification", { token: token })
     expect(response).to have_http_status(:service_unavailable)
     expect(User.sole).to be_registration_pending
   end
@@ -227,9 +266,9 @@ RSpec.describe "Registration verification JSON API", type: :request do
     token = Registration::Token.for(RegistrationDelivery.sole, :verify)
     [
       [ "verification", { token: token, password: password, verified: true } ],
+      [ "verification", { token: token, password: password } ],
       [ "resend", { email: email, user_id: User.sole.id } ],
-      [ "resend", { email: [ email ] } ],
-      [ "cancellation", { token: token, force: true } ]
+      [ "resend", { email: [ email ] } ]
     ].each do |action, body|
       submit(action, body)
       expect(response).to have_http_status(:unprocessable_content)
@@ -237,68 +276,6 @@ RSpec.describe "Registration verification JSON API", type: :request do
     post "#{prefix}/verification", params: "token=#{token}", headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
     expect(response).to have_http_status(:unsupported_media_type)
     expect(User.sole).to be_registration_pending
-  end
-
-  it "uses only the cancellation-purpose token to invalidate an unrequested signup" do
-    user = signup
-    delivery = RegistrationDelivery.sole
-    submit("cancellation", { token: Registration::Token.for(delivery, :verify) })
-    expect(response).to have_http_status(:accepted)
-    expect(user.reload.password_digest).to be_present
-    submit("cancellation", { token: Registration::Token.for(delivery, :cancel) })
-    expect(response).to have_http_status(:accepted)
-    expect(user.reload.password_digest).to be_nil
-    expect(user).to be_registration_pending
-    expect(delivery.reload.revoked_at).to be_present
-  end
-
-  it "lets the mailbox owner start a fresh signup after cancelling the original attempt" do
-    original = signup
-    organization = original.organizations.sole
-    organization_name = organization.name
-    delivery = RegistrationDelivery.sole
-    RegistrationDeliveryJob.perform_now
-    message = ActionMailer::Base.deliveries.sole
-    cancellation = message.body.decoded[/#cancel=([^\s]+)/, 1]
-    original_code = mailed_code
-    expect(cancellation).to be_present
-    expect(original_code).to be_present
-
-    submit("cancellation", { token: cancellation })
-    expect(response).to have_http_status(:accepted)
-    expect(original.reload).to have_attributes(registration_pending: true, password_digest: nil)
-    expect(original.registration_retired_at).to be_present
-    expect(Membership.where(user: original)).to be_empty
-    expect(Organization.exists?(organization.id)).to be(false)
-    expect(RegistrationPolicyAcceptance.where(user: original).count).to eq(2)
-    expect(delivery.reload.revoked_at).to be_present
-
-    replacement_password = "different synthetic replacement phrase"
-    attributes = { name: "Mailbox Owner", organization_name: organization_name, email: email,
-      password: replacement_password, password_confirmation: replacement_password, terms_accepted: true,
-      privacy_acknowledged: true }
-    expect do
-      post prefix, params: attributes.to_json, headers: headers.merge("HTTP_IF_MATCH" => publication.revision)
-      expect(response).to have_http_status(:accepted)
-    end.to change(User, :count).by(1).and change(Organization, :count).by(1).and change(RegistrationDelivery, :count).by(1)
-    replacement = User.find_by!(email: email)
-    expect(replacement).not_to eq(original)
-    expect(replacement.organizations.sole).not_to eq(organization)
-    expect(RegistrationPolicyAcceptance.where(user: replacement).count).to eq(2)
-
-    submit("cancellation", { token: cancellation })
-    expect(response).to have_http_status(:accepted)
-    submit("verification", { token: original_code, password: password })
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(replacement.reload).to be_registration_pending
-
-    RegistrationDeliveryJob.perform_now
-    expect(ActionMailer::Base.deliveries.last.to).to eq([ email ])
-    submit("verification", { token: mailed_code, password: replacement_password })
-    expect(response).to have_http_status(:ok)
-    expect(replacement.reload).not_to be_registration_pending
-    expect(original.reload).to be_registration_pending
-    expect(RegistrationDelivery.where(kind: "welcome").sole.user).to eq(replacement)
   end
 
   it "rejects public signup addresses in the internal retirement domain" do
@@ -317,7 +294,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
     freeze_time do
       user = signup
       token = Registration::Token.for(RegistrationDelivery.sole, :verify)
-      submit("verification", { token: token, password: password })
+      submit("verification", { token: token })
       expect(response).to have_http_status(:ok)
       allow(RegistrationMailer).to receive(:deliver_record!).and_raise("transport unavailable")
       RegistrationDeliveryJob.perform_now
@@ -344,7 +321,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
       expect(response.body).not_to include("outbox unavailable", email, token)
       expect(original.reload.revoked_at).to be_nil
       allow(RegistrationDelivery).to receive(:issue!).and_call_original
-      submit("verification", { token: token, password: password })
+      submit("verification", { token: token })
       expect(response).to have_http_status(:ok)
     end
   end

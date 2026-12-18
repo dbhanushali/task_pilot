@@ -4,8 +4,8 @@ module Registration
       Verification.resend(email, invalid: :invalid) { |address| AbuseLimit.resend_recipient(address) }
     end
 
-    def self.confirm(token:, password:)
-      Verification.confirm(token: token, password: password) { |email| AbuseLimit.confirm_recipient(email) }
+    def self.confirm(token:)
+      Verification.confirm(token: token) { |email| AbuseLimit.confirm_recipient(email) }
     end
   end
 end

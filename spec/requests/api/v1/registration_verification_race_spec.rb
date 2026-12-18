@@ -50,7 +50,7 @@ RSpec.describe "Concurrent verification JSON API requests", :committed_db, type:
   end
 
   it "confirms once and writes one welcome across concurrent confirmations" do
-    outcomes = parallel("verification", { token: Registration::Token.for(@delivery, :verify), password: password })
+    outcomes = parallel("verification", { token: Registration::Token.for(@delivery, :verify) })
     expect(outcomes.map(&:first)).to contain_exactly(200, 422)
     expect(RegistrationDelivery.where(user: @user, kind: "welcome").count).to eq(1)
     expect(@user.reload).not_to be_registration_pending

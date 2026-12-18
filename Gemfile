@@ -45,6 +45,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 2.3"
 gem "ruby-vips", "~> 2.3"
 group :development, :test do
+  gem "letter_opener", "~> 1.10"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
@@ -65,6 +66,9 @@ group :development, :test do
 end
 
 group :development do
+  gem "dotenv", "~> 3.2", require: false
+  # Pretty-print Ruby objects in the Rails console and logs
+  gem "awesome_print", "~> 1.9"
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end

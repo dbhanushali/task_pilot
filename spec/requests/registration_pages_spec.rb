@@ -17,6 +17,23 @@ RSpec.describe "Rails registration", type: :request do
     post "/register", params: values
   end
 
+  it "queues only the committed development preview on signup and eligible resend", :committed_db do
+    allow(Rails.env).to receive(:development?).and_return(true)
+    allow(RegistrationDeliveryJob).to receive(:perform_later)
+    submit
+    expect(response).to have_http_status(:see_other)
+    first = RegistrationDelivery.sole
+    expect(RegistrationDeliveryJob).to have_received(:perform_later).with(first.id).once
+    submit
+    post "/register/resend", params: { email: attributes[:email] }
+    expect(RegistrationDeliveryJob).to have_received(:perform_later).once
+    travel 61.seconds do
+      post "/register/resend", params: { email: attributes[:email] }
+      expect(first.reload.revoked_at).to be_present
+      expect(RegistrationDeliveryJob).to have_received(:perform_later).with(RegistrationDelivery.last.id).once
+    end
+  end
+
   it "links separately to the exact approved policies and refuses a replaced publication" do
     get "/register"
     expect(response).to have_http_status(:ok)
@@ -42,7 +59,7 @@ RSpec.describe "Rails registration", type: :request do
     expect(response.headers["Set-Cookie"]).to be_nil
     location = response.location
     follow_redirect!
-    expect(response.body).to include("Check your email")
+    expect(response.body).to include("Verification email sent")
     expect(response.body).not_to include(attributes[:email], password)
     message = Nokogiri::HTML(response.body).at_css("main").to_html
 

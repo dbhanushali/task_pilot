@@ -3,11 +3,10 @@ module TaskPilot
     PATH = "/api/v1/registrations"
     VERIFICATION_PATH = "#{PATH}/verification"
     RESEND_PATH = "#{PATH}/resend"
-    CANCELLATION_PATH = "#{PATH}/cancellation"
     POLICIES_PATH = "#{PATH}/policies"
     READ_PATHS = [ VERIFICATION_PATH, POLICIES_PATH, "#{POLICIES_PATH}/terms", "#{POLICIES_PATH}/privacy" ].freeze
-    POST_PATHS = [ PATH, VERIFICATION_PATH, RESEND_PATH, CANCELLATION_PATH ].freeze
-    FORM_PATHS = %w[/register /register/verify /register/resend /register/cancel /register/check-email].freeze
+    POST_PATHS = [ PATH, VERIFICATION_PATH, RESEND_PATH ].freeze
+    FORM_PATHS = %w[/register /register/verify /register/resend /register/check-email].freeze
     BODY = "task_pilot.registration.body"
     MAX_BYTES = 16 * 1024
     FORM_HEADERS = {

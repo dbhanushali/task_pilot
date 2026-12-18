@@ -2,12 +2,12 @@ class RegistrationsController < ApplicationController
   DISPLAY_FIELDS = %w[name organization_name].freeze
   CONSENT_FIELDS = %w[terms_accepted privacy_acknowledged].freeze
 
-  VERIFICATION_FAILURE = "Verification could not be completed. Check the code and your original password, " \
-    "or send a new email."
+  VERIFICATION_FAILURE = "Verification could not be completed. The link may have expired or already been used. " \
+    "Request a new email to try again."
 
   prepend_before_action :private_response
-  before_action :enforce_registration_limit, only: %i[create resend_email confirm_verification cancel_registration]
-  around_action :handle_verification_failure, only: %i[resend_email confirm_verification cancel_registration]
+  before_action :enforce_registration_limit, only: %i[create resend_email confirm_verification]
+  around_action :handle_verification_failure, only: %i[resend_email confirm_verification]
 
   rescue_from RegistrationPolicyPublication::Unavailable, with: :unavailable
   rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
@@ -54,28 +54,19 @@ class RegistrationsController < ApplicationController
   end
 
   def verify
-    render_verification_form
+    render_verification
   end
 
   def confirm_verification
-    token = submitted("token")
-    case Registration::VerificationSubmission.confirm(token: token, password: submitted("password"))
+    case Registration::VerificationSubmission.confirm(token: submitted("token"))
     when :verified
       render :verified, formats: [ :html ]
     when :unavailable
       unavailable
     else
       @error = VERIFICATION_FAILURE
-      render_verification_form(status: :unprocessable_content)
+      render_verification(status: :unprocessable_content)
     end
-  end
-
-  def cancel_registration
-    Registration::Verification.cancel(token: submitted("token"))
-    @heading = "Cancellation request received"
-    @message = "If eligible, the pending registration was cancelled. You can now start a fresh registration."
-    @show_cancellation_help = true
-    render :message, formats: [ :html ]
   end
 
   def policy
@@ -113,15 +104,16 @@ class RegistrationsController < ApplicationController
     value.is_a?(String) ? value : nil
   end
 
-  def render_verification_form(status: :ok)
+  def render_verification(status: :ok)
     allow_form_referrer
     render :verify, formats: [ :html ], status: status
   end
 
   def render_check_email(status: :ok)
     allow_form_referrer
-    @heading = "Check your email"
-    @message = "If eligible, check your email for next steps."
+    @heading = "Verification email sent"
+    @message = "A verification confirmation email has been sent to your registered email address. " \
+      "Open it and follow the instructions to confirm your registration."
     @show_resend = true
     render :message, formats: [ :html ], status: status
   end

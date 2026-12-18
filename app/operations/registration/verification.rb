@@ -1,8 +1,6 @@
 module Registration
   module Verification
     COOLDOWN = 60.seconds
-    PASSWORD_ATTEMPTS = 5
-    PASSWORD_WINDOW = 15.minutes
 
     def self.resend(email, invalid: :accepted)
       address = TaskPilot::Identity::EmailAddress.parse(email).address
@@ -38,22 +36,12 @@ module Registration
       :accepted
     end
 
-    def self.confirm(token:, password:)
+    def self.confirm(token:)
       with_proof(token, :verify, :failed) do |user, delivery, now|
-        window = user.registration_verification_window_at
-        attempts = window && window > now - PASSWORD_WINDOW ? user.registration_verification_failures : 0
-        next :failed if attempts >= PASSWORD_ATTEMPTS
-
         if block_given?
           limit = yield user.email
           next :unavailable if limit == :unavailable
           next :failed if limit
-        end
-
-        unless user.valid_password?(password)
-          user.update!(registration_verification_failures: attempts + 1,
-            registration_verification_window_at: attempts.zero? ? now : window)
-          next :failed
         end
 
         next :failed unless PolicyEvidence.valid_for_activation?(user: user, time: now)
@@ -65,16 +53,6 @@ module Registration
         delivery.update!(revoked_at: now)
         RegistrationDelivery.issue!(user: user, kind: "welcome")
         :verified
-      end
-    end
-
-    def self.cancel(token:)
-      with_proof(token, :cancel, :accepted) do |user, _delivery, now|
-        # The same retirement as an expired claim: revoke the outstanding proof,
-        # drop the credentials and address, and release the abandoned
-        # organization while keeping policy and delivery evidence.
-        Retirement.retire(user, now: now, expired_only: false)
-        :accepted
       end
     end
 

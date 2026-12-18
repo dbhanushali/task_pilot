@@ -180,15 +180,15 @@ RSpec.describe "Registration contract", type: :request do
 
     post "Confirm an email address" do
       tags "Verification"
-      description "Requires the latest verification code and original password. Codes expire after 24 hours by default. " \
-        "Five failed password attempts block confirmation for 15 minutes, including across resends."
+      description "Requires the latest single-use verification token from the email link or trusted client. " \
+        "Tokens expire after 24 hours by default. Confirmation does not sign the account in."
       consumes "application/json"
       produces "application/json"
       parameter name: :payload, in: :body, required: true, schema: { "$ref" => "#/components/schemas/Confirmation" }
       let(:payload) { {} }
 
       response "200", "Verified without creating a session" do
-        let(:payload) { { token: Registration::Token.for(delivery, :verify), password: password } }
+        let(:payload) { { token: Registration::Token.for(delivery, :verify) } }
         schema "$ref" => "#/components/schemas/Verified"
         run_test! { expect(response.headers["Set-Cookie"]).to be_nil }
       end
@@ -211,25 +211,6 @@ RSpec.describe "Registration contract", type: :request do
         run_test!
       end
       include_examples "JSON submission", requires_delivery: true, email_input: :resend
-    end
-  end
-
-  path "/api/v1/registrations/cancellation" do
-    post "Cancel a registration you did not start" do
-      tags "Verification"
-      description "Use the separate cancellation code without a password. Valid cancellation revokes the pending " \
-        "credential and releases the address for a fresh signup. Established accounts are unchanged."
-      consumes "application/json"
-      produces "application/json"
-      parameter name: :payload, in: :body, required: true, schema: { "$ref" => "#/components/schemas/Cancellation" }
-      let(:payload) { {} }
-
-      response "202", "Generic acknowledgement even for an invalid or expired code" do
-        let(:payload) { { token: Registration::Token.for(delivery, :cancel) } }
-        schema "$ref" => "#/components/schemas/Accepted"
-        run_test! { expect(delivery.user.reload.password_digest).to be_nil }
-      end
-      include_examples "JSON submission"
     end
   end
 end

@@ -19,7 +19,7 @@ RSpec.describe "Registration delivery" do
     ActionMailer::Base.deliveries.clear
   end
 
-  it "sends only through the test transport, with a fragment and manual code and no sensitive delivery notification" do
+  it "sends only through the test transport with a one-click anchor and no cancellation or sensitive notification" do
     delivery = RegistrationDelivery.issue!(user: user, kind: "verification")
     token = Registration::Token.for(delivery, :verify)
     observed = []
@@ -31,9 +31,13 @@ RSpec.describe "Registration delivery" do
 
     message = ActionMailer::Base.deliveries.sole
     expect(message.to).to eq([ user.email ])
-    expect(message.body.decoded).to include("https://accounts.example.test/register/verify#token=#{token}", token,
-      "https://accounts.example.test/register/verify#cancel=#{Registration::Token.for(delivery, :cancel)}")
-    expect(message.body.decoded).not_to include("?token=")
+    expect(message.text_part.decoded).to include("https://accounts.example.test/register/verify#token=#{token}")
+    html = Nokogiri::HTML(message.html_part.decoded)
+    anchor = html.at_css("a")
+    expect(anchor.text).to eq("Click here to verify")
+    expect(anchor["href"]).to eq("https://accounts.example.test/register/verify#token=#{token}")
+    expect([ message.text_part.decoded, message.html_part.decoded ].join).not_to include(
+      "?token=", "#cancel=", "cancellation", "original password")
     expect(observed).to be_empty
     expect(delivery.reload.delivered_at).to be_present
   end
@@ -120,5 +124,17 @@ RSpec.describe "Registration delivery" do
     settings.from = "spoof@example.test,second@example.test"
     expect { RegistrationMailer.deliver_record!(record) }.to raise_error(RegistrationMailer::ConfigurationError)
     expect(ActionMailer::Base.deliveries).to be_empty
+  end
+
+  it "restricts loopback HTTP links and the preview transport to development" do
+    settings.origin = "http://127.0.0.1:3000"
+    allow(RegistrationMailer).to receive(:delivery_method).and_return(:letter_opener)
+    expect { RegistrationMailer.validate_configuration! }.to raise_error(RegistrationMailer::ConfigurationError)
+    allow(Rails.env).to receive(:development?).and_return(true)
+    expect(RegistrationMailer.validate_configuration!.host).to eq("127.0.0.1")
+    %w[http://localhost.attacker.test http://localhost:3000/path http://user@localhost http://localhost:0].each do |origin|
+      settings.origin = origin
+      expect { RegistrationMailer.validate_configuration! }.to raise_error(RegistrationMailer::ConfigurationError)
+    end
   end
 end

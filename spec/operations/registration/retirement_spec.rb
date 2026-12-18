@@ -76,7 +76,7 @@ RSpec.describe "Registration retirement" do
     expect(ActionMailer::Base.deliveries).to be_empty
     expect(delivery.reload.revoked_at).to be_present
     expect(delivery.delivered_at).to be_nil
-    expect(Registration::Verification.confirm(token: token, password: password)).to eq(:failed)
+    expect(Registration::Verification.confirm(token: token)).to eq(:failed)
   end
 
   it "retires one stale claim once and never revisits a retired row" do
@@ -96,7 +96,7 @@ RSpec.describe "Registration retirement" do
   it "leaves verified accounts, their organization and their evidence untouched" do
     user = signup
     delivery = RegistrationDelivery.sole
-    Registration::Verification.confirm(token: Registration::Token.for(delivery, :verify), password: password)
+    Registration::Verification.confirm(token: Registration::Token.for(delivery, :verify))
     verified_at = user.reload.email_verified_at
     deadline = user.registration_pending_deadline
 
@@ -132,13 +132,11 @@ RSpec.describe "Registration retirement" do
     user = signup
     delivery = RegistrationDelivery.sole
     token = Registration::Token.for(delivery, :verify)
-    cancellation = Registration::Token.for(delivery, :cancel)
     deadline = user.registration_pending_deadline
 
     travel_to(deadline, with_usec: true) { Registration::Retirement.retire(user) }
 
-    expect(Registration::Verification.confirm(token: token, password: password)).to eq(:failed)
-    expect(Registration::Verification.cancel(token: cancellation)).to eq(:accepted)
+    expect(Registration::Verification.confirm(token: token)).to eq(:failed)
     expect(user.reload).to be_registration_retired
     expect(user.email_verified_at).to be_nil
     expect(RegistrationDelivery.where(kind: "welcome")).to be_empty
@@ -152,7 +150,7 @@ RSpec.describe "Registration retirement" do
     deadline = user.registration_pending_deadline
 
     travel_to(deadline + 1.second, with_usec: true) do
-      expect(Registration::Verification.confirm(token: token, password: password)).to eq(:failed)
+      expect(Registration::Verification.confirm(token: token)).to eq(:failed)
       expect { expect(Registration::Verification.resend(email)).to eq(:accepted) }
         .not_to change { RegistrationDelivery.count }
     end
@@ -225,7 +223,7 @@ RSpec.describe "Concurrent registration retirement", :committed_db do
     token = Registration::Token.for(delivery, :verify)
 
     outcomes = race do |index|
-      next Registration::Verification.confirm(token: token, password: password) if index.zero?
+      next Registration::Verification.confirm(token: token) if index.zero?
 
       Registration::Retirement.retire(user)
     end

@@ -47,7 +47,7 @@ RSpec.describe "Registration infrastructure" do
     expect(RegistrationDelivery.ready(2.minutes.from_now)).to be_empty
   end
 
-  it "opens only after a worker check and delivers a usable cancellation code via test mail", type: :request do
+  it "opens only after a worker check and delivers a usable verification link via test mail", type: :request do
     allow(RegistrationMailer).to receive(:delivery_methods).and_return({ smtp: Mail::TestMailer })
     password = "synthetic integration phrase"
     fields = { name: "Test", organization_name: "Workspace", email: "mailbox@example.test",
@@ -62,12 +62,17 @@ RSpec.describe "Registration infrastructure" do
     RegistrationDeliveryJob.perform_now
     message = ActionMailer::Base.deliveries.sole
     expect(message.to).to eq([ fields[:email] ])
-    code = message.body.decoded[%r{https://accounts.example.test/register/verify#cancel=(\S+)}, 1]
+    html = Nokogiri::HTML(message.html_part.decoded)
+    anchor = html.at_css("a")
+    expect(anchor.text).to eq("Click here to verify")
+    code = anchor["href"][/#token=([a-f0-9]{48}\.[a-f0-9]{64})/, 1]
     expect(code).to be_present
-    post "/api/v1/registrations/cancellation", params: { token: code }, as: :json
-    expect(response).to have_http_status(:accepted)
-    expect(User.sole.password_digest).to be_nil
-    expect(RegistrationDelivery.sole.revoked_at).to be_present
+    delivery = RegistrationDelivery.sole
+    post "/api/v1/registrations/verification", params: { token: code }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(User.sole).not_to be_registration_pending
+    expect(delivery.reload.revoked_at).to be_present
+    expect(RegistrationDelivery.where(kind: "welcome").count).to eq(1)
   end
 
   it "requires current policies and a recent successful scheduled transport check for this configuration" do

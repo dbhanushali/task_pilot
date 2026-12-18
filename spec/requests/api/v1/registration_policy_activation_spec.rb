@@ -16,7 +16,7 @@ RSpec.describe "Registration policy evidence at verification", type: :request do
 
   def confirm(delivery)
     post "/api/v1/registrations/verification",
-      params: { token: Registration::Token.for(delivery, :verify), password: password }.to_json, headers: headers
+      params: { token: Registration::Token.for(delivery, :verify) }.to_json, headers: headers
   end
 
   it "blocks activation after the accepted policy is withdrawn" do

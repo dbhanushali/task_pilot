@@ -22,6 +22,7 @@ class RegistrationMailer < ApplicationMailer
       raise ConfigurationError, "Registration mail requires a configured sender"
     end
     return origin if Rails.env.local? && delivery_method == :test
+    return origin if development_preview?
 
     smtp = smtp_settings
     unless delivery_method == :smtp && smtp.values_at(:address, :domain, :user_name, :password).all?(&:present?) &&
@@ -39,35 +40,36 @@ class RegistrationMailer < ApplicationMailer
     origin = self.class.validate_configuration!
     sender = Rails.configuration.x.registration.from
 
+    headers["Message-ID"] = "<registration-#{delivery.nonce}@#{origin.host}>"
+
     if delivery.kind == "verification"
       base = "#{origin.to_s.delete_suffix('/')}/register/verify"
       confirmation = Registration::Token.for(delivery, :verify)
-      cancellation = Registration::Token.for(delivery, :cancel)
+      @verification_url = "#{base}#token=#{confirmation}"
       subject = "Verify your Task Pilot registration"
-      body = <<~TEXT
-        If you started this registration, open:
-        #{base}#token=#{confirmation}
-
-        Enter the original password to confirm. If the link does not work, open
-        #{base} and enter this verification code:
-        #{confirmation}
-
-        If you did not start this registration, do not enter a password.
-        Use #{base}#cancel=#{cancellation}
-        or enter this cancellation code on the same page:
-        #{cancellation}
-      TEXT
+      mail(from: sender, to: delivery.email, subject: subject) do |format|
+        format.text
+        format.html
+      end
     else
       subject = "Welcome to Task Pilot"
       body = "Your email has been verified and your Task Pilot registration is complete."
+      mail(from: sender, to: delivery.email, subject: subject, body: body, content_type: "text/plain")
     end
+  end
 
-    headers["Message-ID"] = "<registration-#{delivery.nonce}@#{origin.host}>"
-    mail(from: sender, to: delivery.email, subject: subject, body: body, content_type: "text/plain")
+  def self.development_preview?
+    Rails.env.development? && delivery_method == :letter_opener
   end
 
   def self.trusted_origin
     origin = URI.parse(Rails.configuration.x.registration.origin.to_s)
+    if development_preview?
+      unless origin.to_s.match?(%r{\Ahttps?://(?:localhost|127\.0\.0\.1)(?::\d+)?/?\z}) && (1..65535).cover?(origin.port)
+        raise ConfigurationError, "Registration preview requires a loopback origin"
+      end
+      return origin
+    end
     return origin if origin.is_a?(URI::HTTPS) && origin.host.present? && origin.userinfo.nil? &&
       origin.query.nil? && origin.fragment.nil? && [ "", "/" ].include?(origin.path)
 

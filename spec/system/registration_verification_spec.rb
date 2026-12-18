@@ -27,152 +27,40 @@ RSpec.describe "Registration verification in a browser" do
     ActionController::Base.allow_forgery_protection = @forgery_protection
   end
 
-  it "lets a keyboard user enter the emailed code with JavaScript disabled" do
-    code = verification_mail.body.decoded[/enter this verification code:\s*(\S+)/, 1]
-    expect(code).to be_present
-    browser = page.driver.browser
-    browser.execute_cdp("Emulation.setScriptExecutionDisabled", value: true)
-    visit "/register/check-email"
-    click_link "Enter a code from your email"
-    expect(page).to have_text("JavaScript is turned off")
-    fill_in "Verification code", with: code
-    find_field("Your registration password").send_keys(password, :enter)
-    expect(page).to have_css("main h1", text: "Your email is verified")
-    expect(page).to have_text("does not sign you in")
-    expect(User.sole).not_to be_registration_pending
-    expect(RegistrationDelivery.where(kind: "welcome").count).to eq(1)
-  ensure
-    browser&.execute_cdp("Emulation.setScriptExecutionDisabled", value: false)
-  end
-
-  it "removes the emailed fragment before deferred JavaScript runs, even if the application bundle is blocked" do
-    message = verification_mail
-    link = message.body.decoded[%r{https://accounts\.example\.test/register/verify#token=\S+}]
-    browser = page.driver.browser
-    browser.execute_cdp("Network.enable")
-    browser.execute_cdp("Network.setBlockedURLs", urls: [ "*/assets/*.js*" ])
-    visit relative(link)
-    expect(page).to have_css("main h1", text: "Verify your email")
-    expect(page.evaluate_script("location.hash.length")).to eq(0)
-    expect(page.evaluate_script("typeof window.Stimulus")).to eq("undefined")
-    expect(page).to have_field("Verification code", with: URI(link).fragment.delete_prefix("token="))
-    expect(User.sole).to be_registration_pending
-    expect(RegistrationDelivery.sole.revoked_at).to be_nil
-    fill_in "Your registration password", with: password
-    page.execute_script("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
-    expect(page).to have_field("Verification code", with: "")
-    expect(page).to have_field("Your registration password", with: "")
-  ensure
-    browser&.execute_cdp("Network.setBlockedURLs", urls: [])
-    browser&.execute_cdp("Network.disable")
-  end
-
-  it "clears the previous proof and password when a second email link opens in the same document" do
-    message = verification_mail
-    token = message.body.decoded[/#token=(\S+)/, 1]
-    cancellation = message.body.decoded[/#cancel=(\S+)/, 1]
-    visit "/register/verify#token=#{token}"
-    expect(page).to have_field("Verification code", with: token)
-    fill_in "Your registration password", with: password
-    page.execute_script("location.hash = arguments[0]", "cancel=#{cancellation}")
-    expect(page).to have_field("Cancellation code", with: cancellation)
-    expect(page).to have_field("Verification code", with: "", visible: :hidden)
-    expect(page).to have_field("Your registration password", with: "", visible: :hidden)
-    expect(page.evaluate_script("location.hash.length")).to eq(0)
-    expect(User.sole).to be_registration_pending
-  end
-
-  it "shows only password-free recovery for a cancellation link until a verification link opens" do
-    message = verification_mail.body.decoded
-    link = message[%r{https://accounts\.example\.test/register/verify#cancel=\S+}]
-    visit relative(link)
-    expect(page).to have_field("Cancellation code", with: URI(link).fragment.delete_prefix("cancel="))
-    expect(page).to have_no_field("Your registration password")
-    expect(page).to have_no_button("Confirm email")
-    expect(page).to have_css("h1", text: "Cancel pending registration")
-    expect(page).to have_text("Do not enter a password")
-    expect(page.evaluate_script("document.activeElement.id")).to eq("cancellation_code")
-    expect(User.sole.password_digest).to be_present
-    expect(RegistrationDelivery.sole.revoked_at).to be_nil
-
-    token = message[/#token=(\S+)/, 1]
-    page.execute_script("location.hash = arguments[0]", "token=#{token}")
-    expect(page).to have_field("Verification code", with: token)
-    expect(page).to have_field("Your registration password", with: "")
-    expect(page).to have_css("h1", text: "Verify your email")
-    expect(page).to have_field("Cancellation code", with: "", visible: :hidden)
-    expect(page.evaluate_script("location.hash")).to eq("")
-    expect(User.sole).to be_registration_pending
-  end
-
-  it "discards ambiguous fragments and clears both forms before a Turbo snapshot" do
-    code = mailed_token
-    visit "/register/verify#token=#{code}&cancel=#{code}"
-    expect(page).to have_current_path("/register/verify", ignore_query: false)
-    expect(page.evaluate_script("location.hash.length")).to eq(0)
-    expect(page).to have_field("Verification code", with: "")
-    expect(page).to have_no_css("details[open]")
-    fill_in "Verification code", with: code
-    fill_in "Your registration password", with: password
-    find("summary").click
-    fill_in "Cancellation code", with: "manual cancellation"
-    page.execute_script("document.dispatchEvent(new Event('turbo:before-cache'))")
-    expect(page).to have_field("Verification code", with: "")
-    expect(page).to have_field("Your registration password", with: "")
-    expect(page).to have_field("Cancellation code", with: "")
-    expect(User.sole).to be_registration_pending
-  end
-
-  it "confirms from the emailed fragment link with the original password and delivers one welcome" do
+  it "verifies in one click from the emailed link without a password and delivers one welcome" do
     register
     expect(page).to have_current_path("/register/check-email")
-    expect(page).to have_css("main h1", text: "Check your email")
+    expect(page).to have_css("main h1", text: "Verification email sent")
+    expect(page).to have_text("A verification confirmation email has been sent to your registered email address.")
+    expect(page).to have_no_link("Enter a code from your email")
+    expect(page).to have_no_link("Back to registration")
     expect(page).to have_css("form[action='/register/resend']")
     fill_in "Email", with: email
     click_button "Send a new email"
     # The acknowledgement is identical before and after Turbo replaces the form.
     expect(page).to have_field("Email", with: "")
-    expect(page).to have_text("If eligible, check your email for next steps.")
+    expect(page).to have_text("A verification confirmation email has been sent to your registered email address.")
     expect(RegistrationDelivery.where(kind: "verification").count).to eq(1)
 
     RegistrationDeliveryJob.perform_now
     message = ActionMailer::Base.deliveries.last
-    link = message.body.decoded[%r{https://accounts\.example\.test/register/verify#token=\S+}]
-    expect(link).to be_present
+    link = verification_link(message)
     token = link[/#token=(.+)\z/, 1]
 
+    cookies = page.driver.browser.manage.all_cookies.pluck(:name)
     visit relative(link)
-    expect(page).to have_css("main h1", text: "Verify your email")
-    expect(page).to have_field("Verification code", with: token)
+    expect(page).to have_title("Your email is verified · Task Pilot")
+    expect(page).to have_css("main h1", text: "Your email is verified")
+    expect(page).to have_text("does not sign you in")
     # The fragment is removed from history and never becomes part of the document URL.
+    expect(page).to have_current_path("/register/verify", ignore_query: false)
     expect(page.evaluate_script("window.location.hash")).to eq("")
     expect(page.evaluate_script("window.location.href")).not_to include(token)
     expect(page.evaluate_script("JSON.stringify([localStorage, sessionStorage])")).not_to include(token)
-    expect(page.evaluate_script("innerWidth")).to be >= 1000
-    # No third-party assets are loaded while a credential is present.
-    external = page.evaluate_script(<<~JS)
-      Array.from(document.querySelectorAll("script[src], link[href], img[src]"))
-        .map((element) => element.src || element.href)
-        .filter((url) => new URL(url, window.location.href).origin !== window.location.origin)
-    JS
-    expect(external).to eq([])
-
-    cookies = page.driver.browser.manage.all_cookies.pluck(:name)
-    fill_in "Your registration password", with: password
-    disabled = page.evaluate_script(<<~JS)
-      (() => {
-        const button = document.querySelector('form[action="/register/verify"] input[type=submit]')
-        button.click()
-        const disabled = button.disabled
-        button.click()
-        return disabled
-      })()
-    JS
-    expect(disabled).to be(true)
-    expect(page).to have_no_css("form[action='/register/verify']")
-    expect(page).to have_css("main h1", text: "Your email is verified")
-    expect(page).to have_text("does not sign you in")
     expect(page).not_to have_field("Verification code")
+    expect(page).not_to have_field("Your registration password")
+    expect(page).not_to have_button("Confirm email")
+    expect(page).not_to have_button("Cancel this registration")
     expect(page.driver.browser.manage.all_cookies.pluck(:name)).to eq(cookies)
     expect(User.sole).not_to be_registration_pending
 
@@ -180,64 +68,73 @@ RSpec.describe "Registration verification in a browser" do
     expect(ActionMailer::Base.deliveries.count { |mail| mail.subject == "Welcome to Task Pilot" }).to eq(1)
   end
 
-  it "shows one generic failure for a wrong password without activating the account" do
-    token = mailed_token
-    visit "/register/verify#token=#{token}"
-    expect(page).to have_field("Verification code", with: token)
+  it "auto-verifies from the fragment even when the deferred application bundle is blocked" do
+    message = verification_mail
+    link = verification_link(message)
+    token = link[/#token=(.+)\z/, 1]
+    browser = page.driver.browser
+    browser.execute_cdp("Network.enable")
+    browser.execute_cdp("Network.setBlockedURLs", urls: [ "*/assets/*.js*" ])
+    visit relative(link)
 
-    fill_in "Your registration password", with: "wrong synthetic password"
-    click_button "Confirm email"
+    expect(page).to have_css("main h1", text: "Your email is verified")
+    expect(page).to have_current_path("/register/verify", ignore_query: false)
+    expect(page.evaluate_script("location.hash.length")).to eq(0)
+    expect(page.evaluate_script("window.location.href")).not_to include(token)
+    expect(User.sole).not_to be_registration_pending
+    expect(RegistrationDelivery.where(kind: "welcome").count).to eq(1)
+  ensure
+    browser&.execute_cdp("Network.setBlockedURLs", urls: [])
+    browser&.execute_cdp("Network.disable")
+  end
+
+  it "shows one generic failure for an invalid token link and requests a new email" do
+    register
+    expect(page).to have_current_path("/register/check-email")
+    invalid = "#{'a' * 48}.#{'b' * 64}"
+    visit "/register/verify#token=#{invalid}"
+
     expect(page).to have_css("#verification-errors[role=alert]")
     expect(page).to have_text("Verification could not be completed.")
+    expect(page).to have_link("Request a new email")
     expect(page.evaluate_script("document.activeElement.id")).to eq("verification-errors")
-    expect(page).not_to have_field("Your registration password", with: "wrong synthetic password")
-    expect(page.body).not_to include("wrong synthetic password")
+    expect(page.evaluate_script("window.location.hash")).to eq("")
+    expect(page.body).not_to include(invalid)
     expect(User.sole).to be_registration_pending
     expect(RegistrationDelivery.where(kind: "welcome")).to be_empty
   end
 
-  it "cancels a signup the recipient did not start from the separate cancellation fragment" do
-    message = verification_mail
-    delivery = RegistrationDelivery.where(kind: "verification").sole
-    link = message.body.decoded[%r{https://accounts\.example\.test/register/verify#cancel=\S+}]
-    cancellation = URI.parse(link).fragment.delete_prefix("cancel=")
+  it "scrubs malformed or ambiguous fragments and shows no credential fields or cancellation" do
+    token = mailed_token
+    visit "/register/verify#token=#{token}&extra=1"
 
-    visit relative(link)
-    expect(page).to have_css("details[open]")
-    expect(page).to have_field("Cancellation code", with: cancellation)
-    expect(page.evaluate_script("window.location.hash")).to eq("")
-
-    cookies = page.driver.browser.manage.all_cookies.pluck(:name)
-    click_button "Cancel this registration"
-    expect(page).to have_css("main h1", text: "Cancellation request received")
-    user = User.sole
-    expect(user.email).to end_with("@registration-retired.invalid")
-    expect(user.password_digest).to be_nil
-    expect(user).to be_registration_pending
-    expect(delivery.reload.revoked_at).to be_present
-    expect(page.driver.browser.manage.all_cookies.pluck(:name)).to eq(cookies)
+    expect(page).to have_css("main h1", text: "Verify your email")
+    expect(page).to have_current_path("/register/verify", ignore_query: false)
+    expect(page.evaluate_script("window.location.hash.length")).to eq(0)
+    expect(page).to have_no_field("Verification code")
+    expect(page).to have_no_field("Your registration password")
+    expect(page).to have_no_button("Confirm email")
+    expect(page).to have_no_text("Cancel")
+    expect(page).to have_link("Request a new email")
+    expect(User.sole).to be_registration_pending
+    expect(RegistrationDelivery.sole.revoked_at).to be_nil
   end
 
-  it "offers labelled, keyboard-reachable fields in a narrow layout" do
-    token = mailed_token
+  it "renders a usable narrow layout without credential controls" do
+    register
     browser = page.driver.browser
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 840, deviceScaleFactor: 1, mobile: true)
-    visit "/register/verify#token=#{token}"
+    visit "/register/verify"
+    expect(page).to have_css("main h1", text: "Verify your email")
     expect(page.evaluate_script("innerWidth")).to eq(390)
     expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
-    expect(find_field("Verification code")["autocomplete"]).to eq("off")
-    expect(find_field("Your registration password")["autocomplete"]).to eq("current-password")
-
-    find_field("Verification code").send_keys(:tab)
-    expect(page.evaluate_script("document.activeElement.id")).to eq("registration_password")
-
-    fill_in "Your registration password", with: password
+    expect(page).to have_no_field("Verification code")
+    expect(page).to have_no_field("Your registration password")
+    expect(page).to have_no_button("Confirm email")
     click_link "Request a new email"
     expect(page).to have_current_path("/register/check-email")
     page.go_back
     expect(page).to have_current_path("/register/verify")
-    expect(page).to have_field("Verification code", with: "")
-    expect(page).to have_field("Your registration password", with: "")
     expect(User.sole).to be_registration_pending
   ensure
     browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
@@ -256,12 +153,22 @@ RSpec.describe "Registration verification in a browser" do
   end
 
   def mailed_token
-    verification_mail.body.decoded[/#token=(\S+)/, 1]
+    message = verification_mail
+    verification_link(message)[/#token=(.+)\z/, 1]
+  end
+
+  def verification_link(message)
+    html = Nokogiri::HTML(message.html_part.decoded)
+    anchor = html.at_css("a")
+    expect(anchor).to be_present
+    expect(anchor.text).to eq("Click here to verify")
+    anchor["href"]
   end
 
   def verification_mail
     register
-    expect(page).to have_css("main h1", text: "Check your email")
+    expect(page).to have_current_path("/register/check-email")
+    expect(page).to have_css("main h1", text: "Verification email sent")
     RegistrationDeliveryJob.perform_now
     ActionMailer::Base.deliveries.sole
   end

@@ -1,6 +1,9 @@
 class RegistrationDelivery < ApplicationRecord
   belongs_to :user
 
+  # Production drains the outbox on a schedule. Development has no scheduler.
+  after_create_commit -> { RegistrationDeliveryJob.perform_later(id) }, if: -> { Rails.env.development? }
+
   scope :ready, ->(time) { where(delivered_at: nil, revoked_at: nil, available_at: ..time).where("expires_at > ?", time) }
 
   def self.issue!(user:, kind:)

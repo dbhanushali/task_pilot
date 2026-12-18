@@ -54,7 +54,7 @@ RSpec.describe "Registration in a browser" do
       form.requestSubmit()
     JS
     expect(page).to have_current_path("/register/check-email")
-    expect(page).to have_css("main h1", text: "Check your email")
+    expect(page).to have_css("main h1", text: "Verification email sent")
     expect(page.evaluate_script("window.registrationSubmittedWithTurbo")).to be(true)
     expect(User.count).to eq(1)
     expect(RegistrationDelivery.count).to eq(1)

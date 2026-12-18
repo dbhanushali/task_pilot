@@ -6,6 +6,7 @@ ENV["RUBOCOP_CACHE_ROOT"] ||= "tmp/rubocop"
 CI.run do
   step "Style: Ruby and Rails", "bin/rubocop"
   step "Security: Gem audit", "bin/bundler-audit check --update --database tmp/ruby-advisory-db"
+  step "Security: Cleanup dependencies", "bin/bundler-audit check --gemfile-lock tools/cleanup/Gemfile.lock --database tmp/ruby-advisory-db"
   step "Security: Importmap vulnerability audit", "bin/importmap audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
   step "Rails: Zeitwerk", "bin/rails zeitwerk:check"

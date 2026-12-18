@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+Dir.chdir(File.expand_path("..", __dir__))
+require "fileutils"
+
+ENV["RAILS_ENV"] = "test"
+ENV["TEST_DATABASE_URL"] ||= "postgresql:///task_pilot_performance_test"
+ENV["VERIFY_MIGRATIONS"] = "1"
+FileUtils.mkdir_p("tmp/reports/performance")
+File.open("tmp/performance.lock", "w") do |lock|
+  abort "Performance check already running" unless lock.flock(File::LOCK_EX | File::LOCK_NB)
+  require_relative "../tools/performance/setup"
+  system("bin/rails", "db:create", exception: true)
+  system("bin/rails", "runner", "tools/performance/run.rb", exception: true)
+end

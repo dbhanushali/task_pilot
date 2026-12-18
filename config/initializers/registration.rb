@@ -1,6 +1,9 @@
 require "ipaddr"
 
-if Rails.env.local?
+if Rails.env.development?
+  Rails.configuration.x.registration.origin = ENV["TASK_PILOT_REGISTRATION_ORIGIN"].presence || "http://localhost:3000"
+  Rails.configuration.x.registration.from = ENV["TASK_PILOT_REGISTRATION_FROM"].presence || "registration@example.test"
+elsif Rails.env.test?
   Rails.configuration.x.registration.origin = "https://accounts.example.test"
   Rails.configuration.x.registration.from = "registration@example.test"
 else

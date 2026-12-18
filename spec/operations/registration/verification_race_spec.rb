@@ -50,7 +50,7 @@ RSpec.describe "Concurrent registration verification", :committed_db do
     delivery = RegistrationDelivery.issue!(user: pending_user, kind: "verification")
     token = Registration::Token.for(delivery, :verify)
 
-    expect(race { Registration::Verification.confirm(token: token, password: password) }).to contain_exactly(:verified, :failed)
+    expect(race { Registration::Verification.confirm(token: token) }).to contain_exactly(:verified, :failed)
     expect(RegistrationDelivery.where(user: delivery.user, kind: "welcome").count).to eq(1)
     expect(delivery.user.reload).not_to be_registration_pending
   end

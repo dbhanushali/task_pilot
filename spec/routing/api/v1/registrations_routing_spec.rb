@@ -13,11 +13,11 @@ RSpec.describe "Registration API v1 routing", type: :routing do
     expect(get: "#{path}/policies/other").not_to be_routable
   end
 
-  it "keeps the read-only landing separate from verification, resend and cancellation" do
+  it "keeps the read-only landing separate from verification and resend" do
     expect(get: "#{path}/verification").to route_to("api/v1/registration_verifications#show")
     expect(post: "#{path}/verification").to route_to("api/v1/registration_verifications#create")
     expect(post: "#{path}/resend").to route_to("api/v1/registration_verifications#resend")
-    expect(post: "#{path}/cancellation").to route_to("api/v1/registration_verifications#cancel")
+    expect(post: "#{path}/cancellation").not_to be_routable
     expect(get: "#{path}/cancellation").not_to be_routable
   end
 end

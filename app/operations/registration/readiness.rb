@@ -16,7 +16,7 @@ module Registration
 
     def self.delivery_ready?
       RegistrationMailer.validate_configuration!
-      return true if RegistrationMailer.delivery_method == :test
+      return true unless RegistrationMailer.delivery_method == :smtp
 
       Rails.cache.read(heartbeat_key) == true &&
         SolidQueue::RecurringTask.exists?(key: "dispatch_registration_deliveries")
@@ -28,7 +28,7 @@ module Registration
     # Only the scheduled job opens an SMTP session. Authenticate without sending mail.
     def self.worker_ready?
       RegistrationMailer.validate_configuration!
-      return true if RegistrationMailer.delivery_method == :test
+      return true unless RegistrationMailer.delivery_method == :smtp
 
       options = RegistrationMailer.smtp_settings
       smtp = Net::SMTP.new(options[:address], options[:port], starttls: :always, tls_verify: true)

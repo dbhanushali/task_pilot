@@ -3,104 +3,63 @@
   <meta name="turbo-cache-control" content="no-cache">
   <meta name="turbo-visit-control" content="reload">
   <meta name="robots" content="noindex">
-  <%# Scrub the URL before the import map, Turbo or any deferred scripts run. %>
+  <%# Scrub the token before deferred scripts run, then submit it by POST. %>
   <%= javascript_tag nonce: true do %>
     (() => {
-      function readFragment() {
+      function readToken() {
         const fragment = location.hash
         if (fragment) history.replaceState(history.state, "", location.pathname)
-        return /^#(token|cancel)=([a-f0-9]{48}\.[a-f0-9]{64})$/.exec(fragment)
+        const match = /^#token=([a-f0-9]{48}\.[a-f0-9]{64})$/.exec(fragment)
+        return match?.[1] || null
       }
 
-      function fillCode(match) {
-        const cancel = match?.[1] === "cancel"
-        document.getElementById("confirmation").hidden = cancel
-        document.getElementById("cancel-heading").hidden = !cancel
-        document.title = cancel ? "Cancel pending registration · Task Pilot" : "Verify your email · Task Pilot"
-        if (!match) return
-        const field = document.getElementById(cancel ? "cancellation_code" : "verification_code")
-        if (cancel) field.closest("details").open = true
-        field.value = match[2]
-        field.focus()
+      function clearToken() {
+        const field = document.getElementById("verification_token")
+        if (field) field.value = ""
       }
 
-      // Keep credential cleanup independent of the deferred application bundle.
-      function clearForms() {
-        document.querySelectorAll("#verification form").forEach(form => form.reset())
+      function submitToken(token) {
+        const field = document.getElementById("verification_token")
+        const form = document.getElementById("verification-form")
+        if (!token || !field || !form) return
+        field.value = token
+        form.requestSubmit()
       }
 
-      let initial = readFragment()
+      let initialToken = readToken()
       document.addEventListener("DOMContentLoaded", () => {
-        fillCode(initial)
-        initial = null
+        const token = initialToken
+        initialToken = null
+        submitToken(token)
       }, { once: true })
-      window.addEventListener("pagehide", clearForms)
+      window.addEventListener("pagehide", clearToken)
       window.addEventListener("hashchange", () => {
-        const match = readFragment()
-        clearForms()
-        document.getElementById("cancellation_code").closest("details").open = false
-        fillCode(match)
+        const token = readToken()
+        clearToken()
+        submitToken(token)
       })
     })()
   <% end %>
 <% end %>
 
-<main id="verification" class="registration-page" data-controller="verification-link" data-turbo="false"
-  data-action="pagehide@window->verification-link#clear turbo:before-cache@document->verification-link#clear">
-  <h1 id="cancel-heading" hidden>Cancel pending registration</h1>
-  <div id="confirmation">
-    <h1>Verify your email</h1>
-    <p>Enter the verification code from the email and the password you chose when you registered. Confirming does not sign you in.</p>
+<main id="verification" class="registration-page" data-turbo="false">
+  <h1>Verify your email</h1>
 
+  <% if @error %>
+    <div class="registration-alert" id="verification-errors" role="alert" tabindex="-1" data-controller="registration-focus">
+      <p><%= @error %></p>
+    </div>
+  <% else %>
+    <p>Open the verification link from your email to confirm your email address. The link verifies you automatically.</p>
     <noscript>
-      <p class="registration-note">JavaScript is turned off. Copy the verification code from the email into the field below.</p>
+      <p class="registration-note">JavaScript is turned off. Open the verification link in a browser with JavaScript enabled, or request a new email.</p>
     </noscript>
+  <% end %>
 
-    <% if @error %>
-      <div class="registration-alert" id="verification-errors" role="alert" tabindex="-1" data-controller="registration-focus">
-        <p><%= @error %></p>
-      </div>
-    <% end %>
-
-    <%= form_with url: registration_verification_path, class: "registration-form",
-      data: { turbo: false, action: "submit->verification-link#submitOnce" } do |form| %>
-      <div class="registration-field">
-        <%= form.label :token, "Verification code", for: "verification_code" %>
-        <%= form.text_field :token, id: "verification_code", autocomplete: "off",
-          spellcheck: false, autocapitalize: "off", required: true,
-          data: { verification_link_target: "token" } %>
-      </div>
-
-      <div class="registration-field">
-        <%= form.label :password, "Your registration password", for: "registration_password" %>
-        <%= form.password_field :password, id: "registration_password", autocomplete: "current-password",
-          required: true, data: { verification_link_target: "password" } %>
-      </div>
-
-      <%= form.submit "Confirm email", name: nil, class: "registration-submit" %>
-    <% end %>
-  </div>
+  <%= form_with url: registration_verification_path, id: "verification-form", html: { hidden: true },
+    data: { turbo: false } do %>
+    <%= hidden_field_tag :token, "", id: "verification_token", autocomplete: "off" %>
+  <% end %>
 
   <p><%= link_to "Request a new email", registration_check_email_path %></p>
-
-  <section class="registration-recovery">
-    <h2>Didn’t start this registration?</h2>
-    <p>Do not enter a password. Use the separate cancellation code from the email to cancel the pending registration.</p>
-
-    <details>
-      <summary>Use a cancellation code</summary>
-      <%= form_with url: registration_cancellation_path, class: "registration-form",
-        data: { turbo: false, action: "submit->verification-link#submitOnce" } do |form| %>
-        <div class="registration-field">
-          <%= form.label :token, "Cancellation code", for: "cancellation_code" %>
-          <%= form.text_field :token, id: "cancellation_code", autocomplete: "off", spellcheck: false,
-            autocapitalize: "off", required: true, data: { verification_link_target: "cancellationCode" } %>
-        </div>
-
-        <%= form.submit "Cancel this registration", name: nil, class: "registration-submit" %>
-      <% end %>
-    </details>
-
-    <p>If the code is unavailable, contact Task Pilot support through a channel you trust. Never send your password.</p>
-  </section>
 </main>

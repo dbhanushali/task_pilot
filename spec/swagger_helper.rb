@@ -17,7 +17,7 @@ RSpec.configure do |config|
     description: "8–128 Unicode code points (up to 512 UTF-8 bytes). Spaces are significant. NUL is forbidden." }
   consent = { type: :boolean, enum: [ true ] }
   token = { type: :string, writeOnly: true, pattern: "^[0-9a-f]{48}\\.[0-9a-f]{64}$",
-    description: "Copy the matching single-use code from the email. Never put a code in a query string." }
+    description: "Matching single-use verification token from the email link or trusted client. Never put a token in a query string." }
   text = { type: :string }
   document = { version: text, text: text }
   object = lambda do |**properties|
@@ -42,8 +42,7 @@ RSpec.configure do |config|
             password_confirmation: password.merge(description: "Must match the password exactly."),
             terms_accepted: consent, privacy_acknowledged: consent),
           Resend: object.call(email: email),
-          Confirmation: object.call(token: token, password: password),
-          Cancellation: object.call(token: token),
+          Confirmation: object.call(token: token),
           Policies: object.call(terms: linked_document, privacy: linked_document),
           Policy: object.call(**document, kind: { type: :string, enum: %w[terms privacy] }),
           Accepted: object.call(status: { type: :string, enum: [ "accepted" ] }, message: text),

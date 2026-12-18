@@ -8,7 +8,6 @@ RSpec.describe "Registration failure logging", type: :request do
   end
   let(:delivery) { RegistrationDelivery.sole }
   let(:verification) { Registration::Token.for(delivery, :verify) }
-  let(:cancellation) { Registration::Token.for(delivery, :cancel) }
 
   before { allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new) }
 
@@ -24,11 +23,11 @@ RSpec.describe "Registration failure logging", type: :request do
 
   def submit(adapter, action, fields)
     if adapter == :api
-      suffix = { signup: "", resend: "/resend", confirm: "/verification", cancel: "/cancellation" }
+      suffix = { signup: "", resend: "/resend", confirm: "/verification" }
       post "/api/v1/registrations#{suffix.fetch(action)}", params: fields.to_json,
         headers: { "CONTENT_TYPE" => "application/json", "HTTP_IF_MATCH" => publication.revision }
     else
-      suffix = { signup: "", resend: "/resend", confirm: "/verify", cancel: "/cancel" }
+      suffix = { signup: "", resend: "/resend", confirm: "/verify" }
       post "/register#{suffix.fetch(action)}", params: fields
     end
   end
@@ -40,27 +39,21 @@ RSpec.describe "Registration failure logging", type: :request do
   end
 
   %i[api html].each do |adapter|
-    %i[signup resend confirm cancel].each do |action|
+    %i[signup resend confirm].each do |action|
       it "rolls back #{adapter} #{action} without leaking credentials at any log level" do
         if action == :signup
           fields = adapter == :api ? signup : signup.merge(terms_accepted: "1", privacy_acknowledged: "1",
             policy_revision: publication.revision)
-          secrets = [ email, password, "synthetic verification marker", "synthetic cancellation marker" ]
+          secrets = [ email, password, "synthetic verification marker" ]
         else
           Registration::Signup.call(signup, revision: publication.revision)
           delivery.update!(created_at: 2.minutes.ago)
-          fields = { resend: { email: email }, confirm: { token: verification, password: password },
-                     cancel: { token: cancellation } }.fetch(action)
-          secrets = [ email, password, verification, cancellation ]
+          fields = { resend: { email: email }, confirm: { token: verification } }.fetch(action)
+          secrets = [ email, password, verification ]
         end
 
         failure = RuntimeError.new(secrets.join(" "))
-        if action == :cancel
-          allow(RegistrationDelivery).to receive(:find_by).and_return(delivery)
-          allow_any_instance_of(User).to receive(:update!).and_raise(failure)
-        else
-          allow(RegistrationDelivery).to receive(:issue!).and_raise(failure)
-        end
+        allow(RegistrationDelivery).to receive(:issue!).and_raise(failure)
 
         original = state
         log = capture_logs { submit(adapter, action, fields) }

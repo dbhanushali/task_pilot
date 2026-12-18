@@ -64,13 +64,13 @@ RSpec.describe "Registration readiness", type: :request do
     expect(User.count).to eq(0)
   end
 
-  it "preserves existing codes during an outage and allows mailbox cancellation without a password" do
+  it "preserves existing verification proof during an outage" do
     submit
     expect(response).to have_http_status(:accepted)
     RegistrationDeliveryJob.perform_now
     message = ActionMailer::Base.deliveries.sole
     expect(message.to).to eq([ email ])
-    code = message.body.decoded[%r{https://accounts.example.test/register/verify#cancel=(\S+)}, 1]
+    code = message.text_part.decoded[/#token=([a-f0-9]{48}\.[a-f0-9]{64})/, 1]
     expect(code).to be_present
     original = RegistrationDelivery.sole
     original.update!(created_at: 2.minutes.ago)
@@ -79,9 +79,9 @@ RSpec.describe "Registration readiness", type: :request do
     expect(response).to have_http_status(:service_unavailable)
     expect(response.parsed_body.dig("error", "code")).to eq("delivery_unavailable")
     expect(RegistrationDelivery.sole.reload.revoked_at).to be_nil
-    post "/api/v1/registrations/cancellation", params: { token: code }, as: :json
-    expect(response).to have_http_status(:accepted)
-    expect(User.sole.password_digest).to be_nil
+    post "/api/v1/registrations/verification", params: { token: code }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(User.sole).not_to be_registration_pending
     expect(original.reload.revoked_at).to be_present
   end
 
