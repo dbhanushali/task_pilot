@@ -62,6 +62,40 @@
   font: inherit;
 }
 
+.authentication-password {
+  position: relative;
+}
+
+.authentication-password input {
+  padding-right: 2.75rem;
+}
+
+.authentication-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: transparent;
+  color: #5b6573;
+  cursor: pointer;
+  padding: 0;
+}
+
+.authentication-password-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.authentication-password-icon[hidden] {
+  display: none;
+}
+
 .authentication-alert {
   padding: 0.75rem;
   border: 1px solid #a12928;

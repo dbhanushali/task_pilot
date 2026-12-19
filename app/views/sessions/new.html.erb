@@ -18,7 +18,23 @@
 
     <div class="authentication-field">
       <%= form.label :password, "Password" %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 128 %>
+      <div class="authentication-password">
+        <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 128, data: { login_target: "password" } %>
+        <button type="button" class="authentication-password-toggle"
+          data-action="click->login#togglePassword"
+          data-login-target="passwordToggle"
+          aria-label="Show password" aria-pressed="false">
+          <svg class="authentication-password-icon authentication-password-icon--show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <svg class="authentication-password-icon authentication-password-icon--hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 3 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div class="authentication-field authentication-checkbox">

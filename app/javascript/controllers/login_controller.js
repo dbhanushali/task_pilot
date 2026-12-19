@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["submit", "error"]
+  static targets = ["submit", "error", "password", "passwordToggle"]
 
   async submit(event) {
     event.preventDefault()
@@ -39,6 +39,28 @@ export default class extends Controller {
       this.showError("Sign in could not be completed. Try again.")
     } finally {
       this.submitTarget.disabled = false
+    }
+  }
+
+  togglePassword() {
+    const input = this.passwordTarget
+    const button = this.passwordToggleTarget
+    const show = input.type === "password"
+
+    input.type = show ? "text" : "password"
+    button.setAttribute("aria-label", show ? "Hide password" : "Show password")
+    button.setAttribute("aria-pressed", String(show))
+
+    const showIcon = button.querySelector(".authentication-password-icon--show")
+    const hideIcon = button.querySelector(".authentication-password-icon--hide")
+    if (showIcon && hideIcon) {
+      if (show) {
+        showIcon.setAttribute("hidden", "")
+        hideIcon.removeAttribute("hidden")
+      } else {
+        showIcon.removeAttribute("hidden")
+        hideIcon.setAttribute("hidden", "")
+      }
     }
   }
 
