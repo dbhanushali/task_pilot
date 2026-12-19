@@ -2,7 +2,8 @@ RSpec.describe "Swagger UI", type: :system do
   it "loads the local contract and expands the signup request without submitting it" do
     visit "/api-docs"
     expect(page).to have_title("Task Pilot API")
-    expect(page).to have_css(".opblock", count: 6)
+    expect(page).to have_css(".opblock", count: 7)
+    expect(page).to have_css(".opblock-summary", text: "Sign in with email and password")
     find(".opblock-summary", text: "Register a new organization").click
     expect(page).to have_text("If-Match")
     expect(page).to have_text("password_confirmation")

@@ -18,6 +18,7 @@ Rails.application.routes.draw do
 
   namespace :api, format: false do
     namespace :v1 do
+      post "sessions", to: "sessions#create"
       post "registrations", to: "registrations#create"
       scope "registrations", as: :registration do
         get "policies", to: "registration_policies#index"
@@ -38,6 +39,10 @@ Rails.application.routes.draw do
     constraints: { token: %r{[^/]{1,256}} }, format: false
   get "/register/policies/:kind/:publication_id", to: "registrations#policy", as: :registration_policy,
     constraints: { kind: /terms|privacy/, publication_id: /\d+/ }, format: false
+
+  get "/login", to: "sessions#new", as: :login, format: false
+  delete "/logout", to: "sessions#destroy", as: :logout, format: false
+  get "/dashboard", to: "dashboard#index", as: :dashboard, format: false
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

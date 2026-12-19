@@ -1,0 +1,78 @@
+class Api::V1::SessionsController < Api::V1::BaseController
+  include Devise::Controllers::Helpers
+  include ActionController::RequestForgeryProtection
+
+  protect_from_forgery with: :exception
+  rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
+
+  around_action :handle_failure
+  before_action :require_session_body
+  before_action :parse_session_body
+
+  def create
+    limit = Authentication::RateLimit.check(request.env, @attributes["email"])
+    return render_rate_limit_unavailable if limit == :unavailable
+    if limit
+      response.set_header("Retry-After", limit.to_s)
+      return render_error(:too_many_requests, "rate_limited", "Too many attempts. Try again later.")
+    end
+
+    result = Authentication::SignIn.call(@attributes)
+    case result.status
+    when :authenticated
+      reset_session
+      sign_in(:user, result.user)
+      render json: { status: "authenticated", user: { name: result.user.name } }, status: :ok
+    when :invalid_input
+      render_error(:unprocessable_content, "invalid_input", "Enter a valid email and password.", fields: result.errors)
+    when :invalid_credentials
+      render_error(:unauthorized, "invalid_credentials", "Invalid username or password")
+    when :unconfirmed
+      render_error(:forbidden, "email_not_verified", "Your email is not verified. Check your inbox and verify your account, then sign in again.")
+    else
+      raise "Unknown authentication result"
+    end
+  end
+
+  private
+
+  # Browser session sign-in keeps CSRF protection. Test configuration can disable
+  # it in the same way as the existing Rails controllers.
+  def protect_against_forgery?
+    super && ActionController::Base.allow_forgery_protection
+  end
+
+  def require_session_body
+    @raw_body = request.delete_header(TaskPilot::SessionTransport::BODY)
+    invalid_json unless @raw_body
+  end
+
+  def parse_session_body
+    text = @raw_body.dup.force_encoding(Encoding::UTF_8)
+    return invalid_json unless text.valid_encoding?
+
+    @attributes = JSON.parse(text, max_nesting: 8, allow_duplicate_key: false)
+    invalid_json unless @attributes.is_a?(Hash)
+  rescue JSON::ParserError
+    invalid_json
+  end
+
+  def invalid_json
+    render_error(:bad_request, "invalid_json", "Send a valid JSON object.")
+  end
+
+  def invalid_authenticity_token
+    render_error(:unprocessable_content, "invalid_authenticity_token", "Refresh the page and try again.")
+  end
+
+  def render_rate_limit_unavailable
+    render_error(:service_unavailable, "rate_limit_unavailable", "Sign in is temporarily unavailable.")
+  end
+
+  def handle_failure
+    yield
+  rescue StandardError => exception
+    Rails.logger.error("Authentication API failed (#{exception.class.name})")
+    render_error(:internal_server_error, "internal_error", "Sign in could not be processed.")
+  end
+end

@@ -30,9 +30,10 @@ RSpec.configure do |config|
       openapi: "3.0.3",
       info: {
         title: "Task Pilot API", version: "v1",
-        description: "Anonymous registration. Use synthetic data only. Try it out sends real requests to this server. " \
+        description: "Registration and password sign-in. Use synthetic data only. Try it out sends real requests to this server. " \
           "Read both policies before signup. POSTs require uncompressed JSON objects of at most 16 KiB. " \
-          "Query parameters are rejected. Public limits apply to policy reads and writes. No operation signs you in."
+          "Query parameters are rejected. Public limits apply to policy reads and writes. " \
+          "Registration operations do not sign you in; POST /api/v1/sessions creates a rotated session cookie."
       },
       paths: {},
       components: {
@@ -42,6 +43,9 @@ RSpec.configure do |config|
             password_confirmation: password.merge(description: "Must match the password exactly."),
             terms_accepted: consent, privacy_acknowledged: consent),
           Resend: object.call(email: email),
+          Credentials: object.call(email: email, password: password.merge(description: "Existing account password.")),
+          Session: object.call(status: { type: :string, enum: [ "authenticated" ] },
+            user: object.call(name: name)),
           Confirmation: object.call(token: token),
           Policies: object.call(terms: linked_document, privacy: linked_document),
           Policy: object.call(**document, kind: { type: :string, enum: %w[terms privacy] }),
@@ -50,7 +54,8 @@ RSpec.configure do |config|
           Verified: object.call(status: { type: :string, enum: [ "verified" ] }),
           Error: object.call(error: {
             type: :object, required: %w[code message], additionalProperties: false,
-            description: "Signup and resend return 503 with code delivery_unavailable while verification mail is unavailable. Retry later.",
+            description: "Signup and resend return 503 with code delivery_unavailable while verification mail is unavailable. " \
+              "Sign-in returns 401 invalid_credentials uniformly for wrong, unknown and inactive accounts. Retry limited requests.",
             properties: { code: text, message: text, fields: { type: :object, additionalProperties: text } }
           })
         }

@@ -1,0 +1,10 @@
+<% content_for :title, "Dashboard · Task Pilot" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <meta name="robots" content="noindex">
+<% end %>
+
+<main class="authentication-page">
+  <h1>Welcome, <%= current_user.name %></h1>
+  <%= link_to "Log out", logout_path, data: { turbo_method: :delete }, class: "authentication-logout" %>
+</main>
