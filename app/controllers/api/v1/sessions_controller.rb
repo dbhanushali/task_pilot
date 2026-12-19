@@ -21,6 +21,7 @@ class Api::V1::SessionsController < Api::V1::BaseController
     case result.status
     when :authenticated
       reset_session
+      result.user.remember_me = Authentication::Input.new(@attributes).remember_me
       sign_in(:user, result.user)
       render json: { status: "authenticated", user: { name: result.user.name } }, status: :ok
     when :invalid_input

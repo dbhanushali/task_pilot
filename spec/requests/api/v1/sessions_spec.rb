@@ -202,4 +202,18 @@ RSpec.describe "Authentication JSON API", type: :request do
     expect(response).to have_http_status(:internal_server_error)
     expect(result.dig("error", "code")).to eq("internal_error")
   end
+
+  it "accepts a boolean remember_me flag and rejects invalid values" do
+    login(credentials.merge(remember_me: true))
+    expect(response).to have_http_status(:ok)
+    expect(response.headers["Set-Cookie"].to_s).to include("remember_user_token=")
+
+    login(credentials.merge(remember_me: false))
+    expect(response).to have_http_status(:ok)
+
+    login(credentials.merge(remember_me: "yes"))
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(result.dig("error", "code")).to eq("invalid_input")
+    expect(result.dig("error", "fields")).to have_key("remember_me")
+  end
 end

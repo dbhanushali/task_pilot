@@ -21,6 +21,11 @@
       <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 128 %>
     </div>
 
+    <div class="authentication-field authentication-checkbox">
+      <%= form.check_box :remember_me %>
+      <%= form.label :remember_me, "Remember me" %>
+    </div>
+
     <%= form.submit "Sign in", name: nil, class: "authentication-submit", data: { login_target: "submit" } %>
   <% end %>
 </main>

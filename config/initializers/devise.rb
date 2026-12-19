@@ -7,6 +7,9 @@ Devise.setup do |config|
   config.allow_unconfirmed_access_for = 0.days
   config.reconfirmable = false
   config.password_length = 8..128
+  config.remember_for = 2.weeks
+  config.extend_remember_period = false
+  config.rememberable_options = { same_site: :lax }
 
   # Keep delivery case. EmailAddress and the unique index own identity matching.
   config.case_insensitive_keys = []

@@ -1,12 +1,20 @@
 module Authentication
   class Input
-    FIELDS = %w[email password].freeze
+    REQUIRED_FIELDS = %w[email password].freeze
+    OPTIONAL_FIELDS = %w[remember_me].freeze
+    FIELDS = (REQUIRED_FIELDS + OPTIONAL_FIELDS).freeze
 
-    attr_reader :email, :password, :errors
+    attr_reader :email, :password, :remember_me, :errors
 
     def initialize(attributes)
       @errors = {}
-      unless attributes.is_a?(Hash) && attributes.keys.map(&:to_s).sort == FIELDS.sort
+      unless attributes.is_a?(Hash)
+        @errors[:input] = :invalid_keys
+        return
+      end
+
+      keys = attributes.keys.map(&:to_s)
+      unless (REQUIRED_FIELDS - keys).empty? && (keys - FIELDS).empty? && keys.size == keys.uniq.size
         @errors[:input] = :invalid_keys
         return
       end
@@ -14,6 +22,7 @@ module Authentication
       values = attributes.transform_keys(&:to_s)
       @email = email_address(values["email"])
       @password = password_value(values["password"])
+      @remember_me = remember_me_value(values["remember_me"]) if keys.include?("remember_me")
     end
 
     def valid?
@@ -45,6 +54,16 @@ module Authentication
         return value
       end
       nil
+    end
+
+    def remember_me_value(value)
+      case value
+      when true, "true", "1", 1 then true
+      when false, "false", "0", 0, nil then false
+      else
+        @errors[:remember_me] = :invalid_format
+        nil
+      end
     end
   end
 end
