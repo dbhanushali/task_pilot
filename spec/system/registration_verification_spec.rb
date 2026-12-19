@@ -142,9 +142,9 @@ RSpec.describe "Registration verification in a browser" do
     fill_in "Organization name", with: "Pilot Workspace"
     fill_in "Email", with: email
     fill_in "Password", with: password, exact: true
-    fill_in "Confirm password", with: password
+    fill_in "Password Confirmation", with: password
     check "I accept the terms"
-    check "I acknowledge the privacy notice"
+    check "I acknowledge the Privacy Policy"
     click_button "Create account"
   end
 

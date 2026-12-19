@@ -39,6 +39,8 @@ Rails.application.routes.draw do
     constraints: { token: %r{[^/]{1,256}} }, format: false
   get "/register/policies/:kind/:publication_id", to: "registrations#policy", as: :registration_policy,
     constraints: { kind: /terms|privacy/, publication_id: /\d+/ }, format: false
+  get "/terms", to: "registrations#policy", defaults: { kind: "terms" }, as: :terms, format: false
+  get "/privacy", to: "registrations#policy", defaults: { kind: "privacy" }, as: :policies, format: false
 
   get "/login", to: "sessions#new", as: :login, format: false
   delete "/logout", to: "sessions#destroy", as: :logout, format: false

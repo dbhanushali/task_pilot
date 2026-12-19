@@ -22,9 +22,9 @@ RSpec.describe "Registration in a browser" do
     expect(find_field("Organization name")["autocomplete"]).to eq("organization")
     expect(find_field("Email")["autocomplete"]).to eq("email")
     expect(find_field("Password", exact: true)["autocomplete"]).to eq("new-password")
-    expect(find_field("Confirm password")["autocomplete"]).to eq("new-password")
+    expect(find_field("Password Confirmation")["autocomplete"]).to eq("new-password")
     expect(page).to have_unchecked_field("I accept the terms")
-    expect(page).to have_unchecked_field("I acknowledge the privacy notice")
+    expect(page).to have_unchecked_field("I acknowledge the Privacy Policy")
     expect(page.evaluate_script("innerWidth")).to eq(390)
     expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
     expect(page.evaluate_script("getComputedStyle(document.querySelector('.registration-form')).display")).to eq("grid")
@@ -35,7 +35,7 @@ RSpec.describe "Registration in a browser" do
     click_button "Create account"
     expect(page).to have_css("#registration-errors[role=alert]")
     expect(page.evaluate_script("document.activeElement.id")).to eq("registration-errors")
-    expect(find_field("Confirm password")["aria-describedby"]).to eq("password_confirmation-error")
+    expect(find_field("Password Confirmation")["aria-describedby"]).to eq("password_confirmation-error")
     expect(find_field("Name").value).to eq("Asha Pilot")
     expect(find_field("Password", exact: true).value).to be_empty
     expect(User.count).to eq(0)
@@ -70,9 +70,9 @@ RSpec.describe "Registration in a browser" do
     expect(User.count).to eq(0)
     expect(find_field("Email").value).to eq("asha+browser@example.test")
     expect(find_field("Password", exact: true).value).to be_empty
-    expect(find_field("Confirm password").value).to be_empty
+    expect(find_field("Password Confirmation").value).to be_empty
     expect(page).to have_unchecked_field("I accept the terms")
-    expect(page).to have_unchecked_field("I acknowledge the privacy notice")
+    expect(page).to have_unchecked_field("I acknowledge the Privacy Policy")
 
     enter_credentials_and_consent("synthetic browser passphrase")
     click_button "Create account"
@@ -109,8 +109,8 @@ RSpec.describe "Registration in a browser" do
 
   def enter_credentials_and_consent(confirmation, password: "synthetic browser passphrase")
     fill_in "Password", with: password, exact: true
-    fill_in "Confirm password", with: confirmation
+    fill_in "Password Confirmation", with: confirmation
     check "I accept the terms"
-    check "I acknowledge the privacy notice"
+    check "I acknowledge the Privacy Policy"
   end
 end

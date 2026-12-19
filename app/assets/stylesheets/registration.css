@@ -86,6 +86,40 @@
   border-color: #a12928;
 }
 
+.registration-password {
+  position: relative;
+}
+
+.registration-password input {
+  padding-right: 2.75rem;
+}
+
+.registration-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: transparent;
+  color: #5b6573;
+  cursor: pointer;
+  padding: 0;
+}
+
+.registration-password-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.password-toggle-icon[hidden] {
+  display: none;
+}
+
 .registration-submit {
   min-height: 2.75rem;
   padding: 0.625rem 1rem;

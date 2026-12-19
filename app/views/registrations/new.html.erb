@@ -29,15 +29,39 @@
       [:organization_name, "Organization name", "text", "organization", 100],
       [:email, "Email", "email", "email", nil],
       [:password, "Password", "password", "new-password", nil],
-      [:password_confirmation, "Confirm password", "password", "new-password", nil]
+      [:password_confirmation, "Password Confirmation", "password", "new-password", nil]
     ].each do |field, label, type, autocomplete, limit| %>
       <% error = @errors[field] %>
       <div class="registration-field">
         <%= form.label field, label %>
-        <%= tag.input id: field, name: field, type: type, autocomplete: autocomplete, maxlength: limit,
-          required: true, value: @values[field.to_s],
-          aria: { invalid: ("true" if error),
-            describedby: token_list(("#{field}-error" if error), ("password-policy" if field == :password)).presence } %>
+        <% if type == "password" && field == :password %>
+          <div class="registration-password" data-controller="visibility-toggle">
+            <%= tag.input id: field, name: field, type: type, autocomplete: autocomplete, maxlength: limit,
+              required: true, value: @values[field.to_s],
+              data: { visibility_toggle_target: "input" },
+              aria: { invalid: ("true" if error),
+                describedby: token_list(("#{field}-error" if error), ("password-policy" if field == :password)).presence } %>
+            <button type="button" class="registration-password-toggle"
+              data-action="click->visibility-toggle#toggle"
+              data-visibility-toggle-target="toggle"
+              aria-label="Show password" aria-pressed="false">
+              <svg class="password-toggle-icon password-toggle-icon--show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <svg class="password-toggle-icon password-toggle-icon--hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M3 3 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        <% else %>
+          <%= tag.input id: field, name: field, type: type, autocomplete: autocomplete, maxlength: limit,
+            required: true, value: @values[field.to_s],
+            aria: { invalid: ("true" if error),
+              describedby: token_list(("#{field}-error" if error), ("password-policy" if field == :password)).presence } %>
+        <% end %>
         <% if error %>
           <p class="registration-field-error" id="<%= field %>-error"><%= messages.fetch(error) %></p>
         <% end %>
@@ -51,19 +75,23 @@
     </p>
 
     <% [
-      [:terms_accepted, "I accept the terms", "Read the terms", "terms", @publication.terms_version],
-      [:privacy_acknowledged, "I acknowledge the privacy notice", "Read the privacy notice", "privacy", @publication.privacy_version]
-    ].each do |field, label, link_label, kind, version| %>
+      [:terms_accepted, "I accept the terms", "terms", @publication.terms_version],
+      [:privacy_acknowledged, "I acknowledge the Privacy Policy", "privacy", @publication.privacy_version]
+    ].each do |field, label, kind, version| %>
       <% error = @errors[field] %>
       <div class="registration-consent">
         <div class="registration-consent-input">
           <%= form.check_box field, { required: true, include_hidden: false,
             aria: { invalid: ("true" if error), describedby: ("#{field}-error" if error) } } %>
-          <%= form.label field, label %>
+          <%= form.label field do %>
+            <% if kind == "terms" %>
+              I accept the <%= link_to "terms", terms_path, target: "_blank", rel: "noopener noreferrer" %>
+            <% else %>
+              I acknowledge the <%= link_to "Privacy Policy", policies_path, target: "_blank", rel: "noopener noreferrer" %>
+            <% end %>
+          <% end %>
         </div>
-        <%= link_to "#{link_label} (#{version}, opens in a new tab)",
-          registration_policy_path(kind: kind, publication_id: @publication.id),
-          target: "_blank", rel: "noopener noreferrer" %>
+
         <% if error %>
           <p class="registration-field-error" id="<%= field %>-error">Select this checkbox to continue.</p>
         <% end %>

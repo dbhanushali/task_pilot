@@ -51,8 +51,8 @@ RSpec.describe "Rails registration", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.headers["Cache-Control"]).to eq("no-store")
     expect(response.headers["Referrer-Policy"]).to eq("same-origin")
-    links = Nokogiri::HTML(response.body).css("a").select { |link| link["href"].start_with?("/register/policies/") }
-    expect(links.map(&:text)).to include(a_string_including(publication.terms_version), a_string_including(publication.privacy_version))
+    links = Nokogiri::HTML(response.body).css("a").select { |link| %w[/terms /privacy].include?(link["href"]) }
+    expect(links.map(&:text)).to include("terms", "Privacy Policy")
 
     %w[terms privacy].zip([ publication.terms_text, publication.privacy_text ]).each do |kind, policy_text|
       get "/register/policies/#{kind}/#{publication.id}"

@@ -76,11 +76,13 @@ class RegistrationsController < ApplicationController
 
   def policy
     publication = RegistrationPolicyPublication.current!
-    unless request.path_parameters.fetch(:publication_id) == publication.id.to_s
+    publication_id = params[:publication_id]
+    if publication_id.present? && publication_id != publication.id.to_s
       return render_message("Policy updated", "Open the registration form to review the current documents.", :precondition_failed)
     end
 
-    text = request.path_parameters.fetch(:kind) == "terms" ? publication.terms_text : publication.privacy_text
+    kind = params[:kind]
+    text = kind == "terms" ? publication.terms_text : publication.privacy_text
     render plain: text
   end
 
