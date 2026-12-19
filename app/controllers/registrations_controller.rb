@@ -6,8 +6,8 @@ class RegistrationsController < ApplicationController
     "Request a new email to try again."
 
   prepend_before_action :private_response
-  before_action :enforce_registration_limit, only: %i[create resend_email confirm_verification]
-  around_action :handle_verification_failure, only: %i[resend_email confirm_verification]
+  before_action :enforce_registration_limit, only: %i[create resend_email verify_token]
+  around_action :handle_verification_failure, only: %i[resend_email verify_token]
 
   rescue_from RegistrationPolicyPublication::Unavailable, with: :unavailable
   rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
@@ -57,8 +57,11 @@ class RegistrationsController < ApplicationController
     render_verification
   end
 
-  def confirm_verification
-    case Registration::VerificationSubmission.confirm(token: submitted("token"))
+  def verify_token
+    return head :ok if request.head? || prefetch_request?
+
+    # The browser link and the JSON API create action share one verification operation.
+    case Registration::VerificationSubmission.confirm(token: params[:token])
     when :verified
       render :verified, formats: [ :html ]
     when :unavailable
@@ -116,6 +119,10 @@ class RegistrationsController < ApplicationController
       "Open it and follow the instructions to confirm your registration."
     @show_resend = true
     render :message, formats: [ :html ], status: status
+  end
+
+  def prefetch_request?
+    [ request.headers["Sec-Purpose"], request.headers["Purpose"] ].any? { |value| value.to_s.downcase.include?("prefetch") }
   end
 
   def allow_form_referrer

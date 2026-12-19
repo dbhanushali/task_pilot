@@ -45,7 +45,7 @@ class RegistrationMailer < ApplicationMailer
     if delivery.kind == "verification"
       base = "#{origin.to_s.delete_suffix('/')}/register/verify"
       confirmation = Registration::Token.for(delivery, :verify)
-      @verification_url = "#{base}#token=#{confirmation}"
+      @verification_url = "#{base}/#{confirmation}"
       subject = "Verify your Task Pilot registration"
       mail(from: sender, to: delivery.email, subject: subject) do |format|
         format.text

@@ -31,13 +31,13 @@ RSpec.describe "Registration delivery" do
 
     message = ActionMailer::Base.deliveries.sole
     expect(message.to).to eq([ user.email ])
-    expect(message.text_part.decoded).to include("https://accounts.example.test/register/verify#token=#{token}")
+    expect(message.text_part.decoded).to include("https://accounts.example.test/register/verify/#{token}")
     html = Nokogiri::HTML(message.html_part.decoded)
     anchor = html.at_css("a")
     expect(anchor.text).to eq("Click here to verify")
-    expect(anchor["href"]).to eq("https://accounts.example.test/register/verify#token=#{token}")
+    expect(anchor["href"]).to eq("https://accounts.example.test/register/verify/#{token}")
     expect([ message.text_part.decoded, message.html_part.decoded ].join).not_to include(
-      "?token=", "#cancel=", "cancellation", "original password")
+      "?token=", "#token=", "#cancel=", "cancellation", "original password")
     expect(observed).to be_empty
     expect(delivery.reload.delivered_at).to be_present
   end
@@ -89,7 +89,7 @@ RSpec.describe "Registration delivery" do
     user.update!(registration_pending: false, email_verified_at: Time.current)
     event = RegistrationDelivery.issue!(user: user, kind: "welcome")
     RegistrationDeliveryJob.perform_now
-    expect(ActionMailer::Base.deliveries.sole.body.decoded).not_to include("#token=")
+    expect(ActionMailer::Base.deliveries.sole.body.decoded).not_to include("/register/verify/")
     expect(ActionMailer::Base.deliveries.sole.body.decoded).not_to include("sign in")
     expect(event.reload.delivered_at).to be_present
   end

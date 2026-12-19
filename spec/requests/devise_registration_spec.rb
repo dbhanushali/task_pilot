@@ -80,7 +80,7 @@ RSpec.describe "Devise registration", type: :request do
     expect(response).to redirect_to("/register/check-email")
     expect(User.sole).not_to be_active_for_authentication
     token = Registration::Token.for(RegistrationDelivery.sole, :verify)
-    post "/register/verify", params: { token: token }
+    get "/register/verify/#{token}"
     expect(response).to have_http_status(:ok)
     expect(User.sole).to be_confirmed
     expect(request.env.fetch("warden")).not_to be_authenticated(:user)

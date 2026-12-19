@@ -70,7 +70,7 @@ RSpec.describe "Registration readiness", type: :request do
     RegistrationDeliveryJob.perform_now
     message = ActionMailer::Base.deliveries.sole
     expect(message.to).to eq([ email ])
-    code = message.text_part.decoded[/#token=([a-f0-9]{48}\.[a-f0-9]{64})/, 1]
+    code = message.text_part.decoded[%r{/register/verify/([a-f0-9]{48}\.[a-f0-9]{64})}, 1]
     expect(code).to be_present
     original = RegistrationDelivery.sole
     original.update!(created_at: 2.minutes.ago)

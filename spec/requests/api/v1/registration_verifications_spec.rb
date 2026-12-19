@@ -40,7 +40,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
   end
 
   def mailed_code(message = ActionMailer::Base.deliveries.last)
-    message.text_part.decoded[/#token=([a-f0-9]{48}\.[a-f0-9]{64})/, 1]
+    message.text_part.decoded[%r{/register/verify/([a-f0-9]{48}\.[a-f0-9]{64})}, 1]
   end
 
   it "previews committed development mail and accepts its link token without a password", :committed_db do
@@ -67,7 +67,7 @@ RSpec.describe "Registration verification JSON API", type: :request do
         token = Registration::Token.for(RegistrationDelivery.sole, :verify)
         anchor = body.css("a").find { |link| link.text == "Click here to verify" }
         expect(anchor).to be_present
-        expect(anchor["href"]).to eq("http://localhost:3100/register/verify#token=#{token}")
+        expect(anchor["href"]).to eq("http://localhost:3100/register/verify/#{token}")
         expect(response.body).not_to include(token)
         expect(user).to be_registration_pending
         submit("verification", { token: token })

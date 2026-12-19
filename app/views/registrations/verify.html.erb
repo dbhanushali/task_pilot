@@ -1,48 +1,10 @@
 <% content_for :title, "Verify your email · Task Pilot" %>
 <% content_for :head do %>
   <meta name="turbo-cache-control" content="no-cache">
-  <meta name="turbo-visit-control" content="reload">
   <meta name="robots" content="noindex">
-  <%# Scrub the token before deferred scripts run, then submit it by POST. %>
-  <%= javascript_tag nonce: true do %>
-    (() => {
-      function readToken() {
-        const fragment = location.hash
-        if (fragment) history.replaceState(history.state, "", location.pathname)
-        const match = /^#token=([a-f0-9]{48}\.[a-f0-9]{64})$/.exec(fragment)
-        return match?.[1] || null
-      }
-
-      function clearToken() {
-        const field = document.getElementById("verification_token")
-        if (field) field.value = ""
-      }
-
-      function submitToken(token) {
-        const field = document.getElementById("verification_token")
-        const form = document.getElementById("verification-form")
-        if (!token || !field || !form) return
-        field.value = token
-        form.requestSubmit()
-      }
-
-      let initialToken = readToken()
-      document.addEventListener("DOMContentLoaded", () => {
-        const token = initialToken
-        initialToken = null
-        submitToken(token)
-      }, { once: true })
-      window.addEventListener("pagehide", clearToken)
-      window.addEventListener("hashchange", () => {
-        const token = readToken()
-        clearToken()
-        submitToken(token)
-      })
-    })()
-  <% end %>
 <% end %>
 
-<main id="verification" class="registration-page" data-turbo="false">
+<main id="verification" class="registration-page">
   <h1>Verify your email</h1>
 
   <% if @error %>
@@ -51,14 +13,6 @@
     </div>
   <% else %>
     <p>Open the verification link from your email to confirm your email address. The link verifies you automatically.</p>
-    <noscript>
-      <p class="registration-note">JavaScript is turned off. Open the verification link in a browser with JavaScript enabled, or request a new email.</p>
-    </noscript>
-  <% end %>
-
-  <%= form_with url: registration_verification_path, id: "verification-form", html: { hidden: true },
-    data: { turbo: false } do %>
-    <%= hidden_field_tag :token, "", id: "verification_token", autocomplete: "off" %>
   <% end %>
 
   <p><%= link_to "Request a new email", registration_check_email_path %></p>

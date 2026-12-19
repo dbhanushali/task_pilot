@@ -40,11 +40,11 @@ RSpec.describe "Rails registration verification pages", type: :request do
   end
 
   def submit_verification(token)
-    post "/register/verify", params: { token: token }
+    get "/register/verify/#{token}"
   end
 
   def mailed_token(message = ActionMailer::Base.deliveries.last)
-    message.text_part.decoded[/#token=([a-f0-9]{48}\.[a-f0-9]{64})/, 1]
+    message.text_part.decoded[%r{/register/verify/([a-f0-9]{48}\.[a-f0-9]{64})}, 1]
   end
 
   def failure_message
@@ -73,6 +73,14 @@ RSpec.describe "Rails registration verification pages", type: :request do
     expect(page.at_css("##{field['aria-describedby']}").text).to include("Enter a valid email address")
     expect(response.body).not_to include("private invalid address")
     expect(response.headers["Referrer-Policy"]).to eq("same-origin")
+  end
+
+  it "ignores non-string resend values without account work" do
+    expect(Registration::VerificationSubmission).to receive(:resend).with(nil).and_call_original
+    post "/register/resend", params: { email: { "address" => email } }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Enter a valid email address")
+    expect(response.body).not_to include(email)
   end
 
   it "rejects oversized confirmation and resend forms before parsing" do
@@ -117,8 +125,25 @@ RSpec.describe "Rails registration verification pages", type: :request do
     expect(user.reload).to be_registration_pending
   end
 
-  it "confirms through a CSRF-protected token-only POST, rejects replay, and creates no session" do
-    previous = ActionController::Base.allow_forgery_protection
+  it "does not consume the token on HEAD or prefetch token links" do
+    user = signup
+    token = verification_token
+
+    head "/register/verify/#{token}"
+    expect(response).to have_http_status(:ok)
+    expect(user.reload).to be_registration_pending
+
+    get "/register/verify/#{token}", headers: { "Sec-Purpose" => "prefetch" }
+    expect(response).to have_http_status(:ok)
+    expect(user.reload).to be_registration_pending
+    expect(verification_delivery.reload.revoked_at).to be_nil
+
+    submit_verification(token)
+    expect(response).to have_http_status(:ok)
+    expect(user.reload).not_to be_registration_pending
+  end
+
+  it "confirms through a direct Rails GET link, rejects replay, and creates no session" do
     user = signup
     RegistrationDeliveryJob.perform_now
     message = ActionMailer::Base.deliveries.sole
@@ -127,22 +152,16 @@ RSpec.describe "Rails registration verification pages", type: :request do
     html = Nokogiri::HTML(message.html_part.decoded)
     anchor = html.at_css("a")
     expect(anchor.text).to eq("Click here to verify")
-    expect(anchor["href"]).to eq("https://accounts.example.test/register/verify#token=#{token}")
-    expect(message.text_part.decoded).to include("https://accounts.example.test/register/verify#token=#{token}")
+    expect(anchor["href"]).to eq("https://accounts.example.test/register/verify/#{token}")
+    expect(message.text_part.decoded).to include("https://accounts.example.test/register/verify/#{token}")
     expect([ message.text_part.decoded, message.html_part.decoded ].join).not_to include(
-      "#cancel=", "cancellation", "original password")
-    ActionController::Base.allow_forgery_protection = true
+      "?token=", "#token=", "#cancel=", "cancellation", "original password")
     get "/register/verify"
-    form = Nokogiri::HTML(response.body).at_css("form[action='/register/verify']")
-    csrf = form.at_css("[name=authenticity_token]")["value"]
-    headers = { "HTTP_ORIGIN" => "http://www.example.com" }
-    parameters = { token: token, authenticity_token: csrf }
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css("form[action='/register/verify']")).to be_nil
+    expect(page.at_css("#verification-form")).to be_nil
 
-    post "/register/verify", params: parameters, headers: { "HTTP_ORIGIN" => "https://other.example.test" }
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(user.reload).to be_registration_pending
-
-    post "/register/verify", params: parameters, headers: headers
+    submit_verification(token)
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Your email is verified", "does not sign you in")
     expect(response.body).not_to include(token, password)
@@ -150,29 +169,30 @@ RSpec.describe "Rails registration verification pages", type: :request do
     expect(user.reload).not_to be_registration_pending
     expect(RegistrationDelivery.where(kind: "welcome").count).to eq(1)
 
-    post "/register/verify", params: parameters, headers: headers
+    submit_verification(token)
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Verification could not be completed.")
     expect(response.body).not_to include(password, token)
     expect(response.headers["Location"]).to be_nil
-  ensure
-    ActionController::Base.allow_forgery_protection = previous
   end
 
-  it "returns one generic failure for missing, tampered, wrong-purpose and expired tokens" do
+  it "returns one generic failure for tampered, wrong-purpose and expired tokens" do
     freeze_time do
       user = signup
       delivery = verification_delivery
       token = verification_token
 
-      submit_verification(nil)
+      get "/register/verify"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Verify your email")
+      expect(response.body).to include("Request a new email")
+      expect(response.body).not_to include(token)
+
+      submit_verification(Registration::Token.for(delivery, :other))
       expect(response).to have_http_status(:unprocessable_content)
       failure = failure_message
       expect(failure).to include("Verification could not be completed.")
       expect(response.body).not_to include(token)
-
-      submit_verification(Registration::Token.for(delivery, :other))
-      expect(failure_message).to eq(failure)
       submit_verification("#{token[0...-1]}z")
       expect(failure_message).to eq(failure)
       travel_to(delivery.expires_at)
@@ -183,17 +203,17 @@ RSpec.describe "Rails registration verification pages", type: :request do
     end
   end
 
-  it "keeps browser CSRF protection on confirmation and resend" do
+  it "verifies via GET without a CSRF token and keeps browser CSRF protection on resend" do
     user = signup
     token = verification_token
     previous = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
 
     submit_verification(token)
-    expect(response).to have_http_status(:unprocessable_content)
+    expect(response).to have_http_status(:ok)
     expect(response.headers["Cache-Control"]).to eq("no-store")
     expect(response.body).not_to include(token, password)
-    expect(user.reload).to be_registration_pending
+    expect(user.reload).not_to be_registration_pending
 
     post "/register/resend", params: { email: email }
     expect(response).to have_http_status(:unprocessable_content)
@@ -335,7 +355,7 @@ RSpec.describe "Rails registration verification pages", type: :request do
       expect(response).to have_http_status(:too_many_requests)
       expect(response.headers.fetch("Retry-After").to_i).to be_positive
 
-      post "/register/verify", params: { token: "invalid" }
+      get "/register/verify/invalid"
       expect(response).to have_http_status(:too_many_requests)
       post "/api/v1/registrations/resend", params: { email: email }, as: :json
       expect(response).to have_http_status(:too_many_requests)

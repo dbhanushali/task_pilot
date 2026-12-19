@@ -65,7 +65,7 @@ RSpec.describe "Registration infrastructure" do
     html = Nokogiri::HTML(message.html_part.decoded)
     anchor = html.at_css("a")
     expect(anchor.text).to eq("Click here to verify")
-    code = anchor["href"][/#token=([a-f0-9]{48}\.[a-f0-9]{64})/, 1]
+    code = anchor["href"][%r{/register/verify/([a-f0-9]{48}\.[a-f0-9]{64})}, 1]
     expect(code).to be_present
     delivery = RegistrationDelivery.sole
     post "/api/v1/registrations/verification", params: { token: code }, as: :json

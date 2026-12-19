@@ -26,8 +26,10 @@ RSpec.describe "Registration failure logging", type: :request do
       suffix = { signup: "", resend: "/resend", confirm: "/verification" }
       post "/api/v1/registrations#{suffix.fetch(action)}", params: fields.to_json,
         headers: { "CONTENT_TYPE" => "application/json", "HTTP_IF_MATCH" => publication.revision }
+    elsif action == :confirm
+      get "/register/verify/#{fields.fetch(:token)}"
     else
-      suffix = { signup: "", resend: "/resend", confirm: "/verify" }
+      suffix = { signup: "", resend: "/resend" }
       post "/register#{suffix.fetch(action)}", params: fields
     end
   end

@@ -27,7 +27,7 @@ RSpec.describe "Registration verification in a browser" do
     ActionController::Base.allow_forgery_protection = @forgery_protection
   end
 
-  it "verifies in one click from the emailed link without a password and delivers one welcome" do
+  it "verifies in one click from the emailed link without JavaScript, a password, or a session" do
     register
     expect(page).to have_current_path("/register/check-email")
     expect(page).to have_css("main h1", text: "Verification email sent")
@@ -45,17 +45,14 @@ RSpec.describe "Registration verification in a browser" do
     RegistrationDeliveryJob.perform_now
     message = ActionMailer::Base.deliveries.last
     link = verification_link(message)
-    token = link[/#token=(.+)\z/, 1]
+    token = link[%r{/register/verify/([a-f0-9]{48}\.[a-f0-9]{64})\z}, 1]
 
     cookies = page.driver.browser.manage.all_cookies.pluck(:name)
     visit relative(link)
     expect(page).to have_title("Your email is verified · Task Pilot")
     expect(page).to have_css("main h1", text: "Your email is verified")
     expect(page).to have_text("does not sign you in")
-    # The fragment is removed from history and never becomes part of the document URL.
-    expect(page).to have_current_path("/register/verify", ignore_query: false)
-    expect(page.evaluate_script("window.location.hash")).to eq("")
-    expect(page.evaluate_script("window.location.href")).not_to include(token)
+    expect(page).to have_current_path("/register/verify/#{token}", ignore_query: false)
     expect(page.evaluate_script("JSON.stringify([localStorage, sessionStorage])")).not_to include(token)
     expect(page).not_to have_field("Verification code")
     expect(page).not_to have_field("Your registration password")
@@ -68,19 +65,17 @@ RSpec.describe "Registration verification in a browser" do
     expect(ActionMailer::Base.deliveries.count { |mail| mail.subject == "Welcome to Task Pilot" }).to eq(1)
   end
 
-  it "auto-verifies from the fragment even when the deferred application bundle is blocked" do
+  it "verifies without JavaScript even when the deferred application bundle is blocked" do
     message = verification_mail
     link = verification_link(message)
-    token = link[/#token=(.+)\z/, 1]
+    token = link[%r{/register/verify/([a-f0-9]{48}\.[a-f0-9]{64})\z}, 1]
     browser = page.driver.browser
     browser.execute_cdp("Network.enable")
     browser.execute_cdp("Network.setBlockedURLs", urls: [ "*/assets/*.js*" ])
     visit relative(link)
 
     expect(page).to have_css("main h1", text: "Your email is verified")
-    expect(page).to have_current_path("/register/verify", ignore_query: false)
-    expect(page.evaluate_script("location.hash.length")).to eq(0)
-    expect(page.evaluate_script("window.location.href")).not_to include(token)
+    expect(page).to have_current_path("/register/verify/#{token}", ignore_query: false)
     expect(User.sole).not_to be_registration_pending
     expect(RegistrationDelivery.where(kind: "welcome").count).to eq(1)
   ensure
@@ -92,25 +87,26 @@ RSpec.describe "Registration verification in a browser" do
     register
     expect(page).to have_current_path("/register/check-email")
     invalid = "#{'a' * 48}.#{'b' * 64}"
-    visit "/register/verify#token=#{invalid}"
+    visit "/register/verify/#{invalid}"
 
     expect(page).to have_css("#verification-errors[role=alert]")
     expect(page).to have_text("Verification could not be completed.")
     expect(page).to have_link("Request a new email")
     expect(page.evaluate_script("document.activeElement.id")).to eq("verification-errors")
-    expect(page.evaluate_script("window.location.hash")).to eq("")
     expect(page.body).not_to include(invalid)
     expect(User.sole).to be_registration_pending
     expect(RegistrationDelivery.where(kind: "welcome")).to be_empty
   end
 
-  it "scrubs malformed or ambiguous fragments and shows no credential fields or cancellation" do
+  it "serves a static landing page without a verification form or script" do
     token = mailed_token
-    visit "/register/verify#token=#{token}&extra=1"
+    visit "/register/verify"
 
     expect(page).to have_css("main h1", text: "Verify your email")
     expect(page).to have_current_path("/register/verify", ignore_query: false)
-    expect(page.evaluate_script("window.location.hash.length")).to eq(0)
+    expect(page).to have_no_css("#verification-form")
+    expect(page).to have_no_css("#verification input[type=hidden]")
+    expect(page.body).not_to include(token)
     expect(page).to have_no_field("Verification code")
     expect(page).to have_no_field("Your registration password")
     expect(page).to have_no_button("Confirm email")
@@ -154,7 +150,7 @@ RSpec.describe "Registration verification in a browser" do
 
   def mailed_token
     message = verification_mail
-    verification_link(message)[/#token=(.+)\z/, 1]
+    verification_link(message)[%r{/register/verify/([a-f0-9]{48}\.[a-f0-9]{64})\z}, 1]
   end
 
   def verification_link(message)
@@ -174,7 +170,6 @@ RSpec.describe "Registration verification in a browser" do
   end
 
   def relative(link)
-    uri = URI.parse(link)
-    "#{uri.path}##{uri.fragment}"
+    URI.parse(link).path
   end
 end
