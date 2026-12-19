@@ -2,6 +2,8 @@
 ENV["RAILS_ENV"] = "test"
 ENV["VERIFY_MIGRATIONS"] = "1"
 ENV["RUBOCOP_CACHE_ROOT"] ||= "tmp/rubocop"
+# Match hosted CI: allow repository-only builds while still enforcing every changed Ruby file.
+ENV["COVERAGE_PREFLIGHT"] ||= "1"
 
 CI.run do
   step "Style: Ruby and Rails", "bin/rubocop"
