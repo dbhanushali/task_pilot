@@ -13,6 +13,8 @@ class RegistrationsController < ApplicationController
   rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
 
   def new
+    return redirect_to dashboard_path, status: :see_other if user_signed_in?
+
     render_form
   end
 

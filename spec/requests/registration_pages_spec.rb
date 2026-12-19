@@ -13,6 +13,18 @@ RSpec.describe "Rails registration", type: :request do
 
   before { allow(Rails).to receive(:cache).and_return(cache) }
 
+  it "redirects an authenticated visitor from registration to the dashboard" do
+    user = User.create!(name: "Asha Pilot", email: "asha+authenticated@example.test", password: password,
+      confirmed_at: Time.current)
+    post "/api/v1/sessions", params: { email: user.email, password: password }.to_json,
+      headers: { "CONTENT_TYPE" => "application/json" }
+    expect(response).to have_http_status(:ok)
+
+    get "/register"
+    expect(response).to redirect_to("/dashboard")
+    expect(response).to have_http_status(:see_other)
+  end
+
   def submit(values = attributes)
     post "/register", params: values
   end
