@@ -52,7 +52,7 @@ RSpec.describe "Rails account pages", type: :request do
   it "redirects anonymous dashboard requests to login without exposing data" do
     get "/dashboard"
 
-    expect(response).to redirect_to("/login")
+    expect(response).to redirect_to("/login?redirect_to=%2Fdashboard")
     expect(response).to have_http_status(:see_other)
     expect(response.headers["Cache-Control"]).to eq("no-store")
     expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
@@ -85,7 +85,7 @@ RSpec.describe "Rails account pages", type: :request do
     expect(response.headers["Cache-Control"]).to eq("no-store")
 
     get "/dashboard"
-    expect(response).to redirect_to("/login")
+    expect(response).to redirect_to("/login?redirect_to=%2Fdashboard")
   end
 
   it "rejects logout without a valid CSRF token and keeps the session active" do
@@ -103,7 +103,7 @@ RSpec.describe "Rails account pages", type: :request do
     delete "/logout", headers: { "X-CSRF-Token" => dashboard_token }
     expect(response).to redirect_to("/login")
     get "/dashboard"
-    expect(response).to redirect_to("/login")
+    expect(response).to redirect_to("/login?redirect_to=%2Fdashboard")
   ensure
     ActionController::Base.allow_forgery_protection = previous
   end

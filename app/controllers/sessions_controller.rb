@@ -4,7 +4,12 @@ class SessionsController < ApplicationController
   rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
 
   def new
-    redirect_to dashboard_path, status: :see_other if user_signed_in?
+    if user_signed_in?
+      redirect_to safe_redirect_path(requested_redirect_path) || dashboard_path, status: :see_other
+      return
+    end
+
+    @redirect_to = safe_redirect_path(requested_redirect_path)
   end
 
   def destroy
@@ -14,6 +19,10 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  def requested_redirect_path
+    params[:redirect_to] || params[:return_to] || params[:next]
+  end
 
   def invalid_authenticity_token
     head :unprocessable_content

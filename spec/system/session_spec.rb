@@ -35,6 +35,6 @@ RSpec.describe "Account login in a browser" do
     click_link "Log out"
     expect(page).to have_current_path("/login")
     visit "/dashboard"
-    expect(page).to have_current_path("/login")
+    expect(page).to have_current_path("/login?redirect_to=%2Fdashboard")
   end
 end

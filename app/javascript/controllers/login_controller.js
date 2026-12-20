@@ -29,7 +29,13 @@ export default class extends Controller {
       })
 
       if (response.ok) {
-        window.location.assign("/dashboard")
+        const redirectTarget = this.safeRedirectPath(
+          this.element.dataset.redirectTo ||
+            new URLSearchParams(window.location.search).get("redirect_to") ||
+            new URLSearchParams(window.location.search).get("return_to") ||
+            new URLSearchParams(window.location.search).get("next")
+        )
+        window.location.assign(redirectTarget || "/dashboard")
         return
       }
 
@@ -39,6 +45,19 @@ export default class extends Controller {
       this.showError("Sign in could not be completed. Try again.")
     } finally {
       this.submitTarget.disabled = false
+    }
+  }
+
+  safeRedirectPath(value) {
+    if (typeof value !== "string" || value.trim() === "") return null
+    try {
+      const url = new URL(value, window.location.origin)
+      if (url.origin !== window.location.origin) return null
+      if (!url.pathname.startsWith("/")) return null
+      if (url.pathname.startsWith("//")) return null
+      return url.pathname + url.search + url.hash
+    } catch (_error) {
+      return null
     }
   }
 

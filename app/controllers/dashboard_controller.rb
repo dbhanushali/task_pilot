@@ -10,7 +10,7 @@ class DashboardController < ApplicationController
   def require_authentication
     return if current_user
 
-    redirect_to login_path, status: :see_other
+    redirect_to login_path(redirect_to: request.fullpath), status: :see_other
   end
 
   def private_response
