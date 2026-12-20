@@ -365,3 +365,50 @@ These rules are mandatory for all future sessions in this repository, even after
    Do not start frontend work before the corresponding API and domain behavior are implemented and verified.
 
 3. Keep these rules active across sessions. If a new session starts, re-read this section and follow it before coding.
+
+## Installed Skills Inventory
+
+The following skill collections are installed under `.agents/skills/` and must be used wherever their expertise is relevant, not merely stored:
+
+- awesome-claude-code / awesome-copilot / awesome-claude-skills collections
+- agents-related skills
+- claude-code-templates collection
+- task master / prd-taskmaster skills
+- ui-ux-pro-max
+- superpowers collection
+- Any other skill present in `.agents/skills/`
+
+Before starting work, inspect `.agents/skills/` and load the relevant skill(s) with the `skill` tool. Use all applicable installed skills whenever required.
+
+## Installed Agent Tooling
+
+The following tools and skills are installed and should be used wherever relevant:
+
+- Claude Code, Codex CLI
+- claude-mem, omniroute, ccusage, headroom, claude-code-setup, agent-reach
+- task-observer, token-efficiency, elephant-goldfish, ponytail
+- Skills in `.agents/skills/`, mirrored to `.claude/skills/` and `.codex/skills/`
+
+Always inspect and use relevant installed skills/tools before coding.
+
+## Cursor and Additional Tooling
+
+- Cursor rules are in `.cursor/rules/`; Cursor skills are symlinked at `.cursor/skills/`.
+- Installed additional tools/skills: gstack, codex-claude-companion, context7, claude-skills, financial-services, claude-for-legal, marketingskills, gstack skills.
+- Use relevant skills/tools whenever needed.
+
+## Freebuff Tooling
+
+- Freebuff CLI is installed.
+- Freebuff skills are in `.freebuff/skills` (symlink to `.agents/skills`).
+- Freebuff persistent rules are in `.freebuff/AGENTS.md`.
+- Use relevant skills/tools whenever needed.
+
+## Additional Skills Installed (Latest Request)
+
+- graphify, understand-anything, bmad-method
+- ui-ux-pro-max, taste, archify, impeccable
+- ppt-master, diagram-design
+- gsd, karpathy-guidelines, andrej-karpathy skills
+
+All are in `.agents/skills/` and mirrored to Claude, Codex, Cursor, and Freebuff skill directories.

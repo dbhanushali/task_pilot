@@ -1,0 +1,64 @@
+# Taskmaster
+.taskmaster/state.json
+.taskmaster/tasks/*.json
+
+# macOS
+.DS_Store
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+
+# Temporary files
+*.tmp
+*.bak
+
+# Publishing/Development files (not needed in public repo)
+YOUR_NEXT_STEPS.md
+PUBLISHING_GUIDE.md
+DEVELOPER_README.md
+DISCUSSION_WELCOME.md
+SHARING_TEMPLATES.md
+
+# local engine state (dogfood/users)
+.taskmaster/
+.atlas-ai/
+
+# walkthrough RAG runlog store — local-only by owner decision (2026-06-17)
+.i-walkthroughs/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dev-debug.log
+# Dependency directories
+node_modules/
+# Environment variables
+.env
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# OS specific
+
+.claude/
+.env
+.env.example
+
+# Task files
+# tasks.json
+# tasks/ 

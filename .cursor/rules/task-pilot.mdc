@@ -1,0 +1,7 @@
+---
+description: Task Pilot persistent agent rules
+globs:
+alwaysApply: true
+---
+
+Follow AGENTS.md. Use installed skills from .agents/skills. Build API first, functionality second, frontend last. Preserve tests and security.

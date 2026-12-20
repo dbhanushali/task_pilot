@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "atlas-prd-taskmaster",
+  "description": "Marketplace manifest for the prd plugin (the Atlas engine). Add with: /plugin marketplace add anombyte93/prd-taskmaster",
+  "owner": {
+    "name": "Atlas-X-AI"
+  },
+  "plugins": [
+    {
+      "name": "prd",
+      "description": "Zero-config goal-to-tasks engine for Claude Code, plugin-native rebuild with CDD-verified execution",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

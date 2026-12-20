@@ -1,69 +1,72 @@
 ---
 name: requesting-code-review
-description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
+description: Use before declaring work finished. A severity-ranked self-review of your own diff against the request, covering correctness, tests, error handling, security, performance, and unrequested changes.
+license: MIT
+metadata:
+  category: quality
+  pack: freebuff-superpowers
 ---
 
 # Requesting Code Review
 
-Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history.
+## The rule
 
-**Core principle:** Review early, review often.
+Review your own diff before anyone else has to. Not the code you remember writing — the
+diff you actually produced.
 
-## When to Request Review
+## Steps
 
-**Mandatory:**
-- After completing major feature
-- Before merge to main
+### 1. Get the diff
 
-**Optional but valuable:**
-- When stuck (fresh perspective)
-- Before refactoring (baseline check)
-- After fixing complex bug
+`git diff` for unstaged work, `git diff --staged` for staged, `git diff main...HEAD` for a
+branch. Read it top to bottom as if a colleague wrote it and you are deciding whether to
+approve.
 
-**Executing a plan?** superpowers:subagent-driven-development reviews each task with its own task reviewer, and both it and superpowers:executing-plans end with one whole-branch review using [code-reviewer.md](code-reviewer.md). Follow their review steps; don't add a review of your own after each task.
+### 2. Review against the request, not against your intentions
 
-## How to Request
+Answer these explicitly:
 
-**1. Get git SHAs:**
-```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or: git merge-base origin/main HEAD
-HEAD_SHA=$(git rev-parse HEAD)
-```
+- **Correctness** — Does it do what was asked, including the edge cases the request named?
+  What happens on empty input, missing keys, null, zero, duplicate calls, concurrent calls?
+- **Tests** — Is there a test that fails if this breaks? Did you see it fail first? Does the
+  suite still pass?
+- **Errors** — Are failures surfaced with enough context to debug? Does anything swallow an
+  error, catch broadly, or retry forever?
+- **Security** — Any secret, token, or credential in code, logs, or commits? Any user input
+  reaching a shell, SQL string, HTML, or file path unvalidated? Any widened permission?
+- **Performance** — Anything quadratic, N+1, unbounded, or synchronous in a hot path?
+- **Surface area** — Any change the user did not ask for: renamed exports, reformatted
+  files, new dependencies, refactors, "improvements"?
+- **Residue** — Debug logs, commented-out code, TODOs, placeholder text, temp files,
+  skipped tests, suppressed lint/type errors?
 
-**2. Dispatch code reviewer subagent:**
+### 3. Report by severity
 
-Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
+Classify what you find, with file and line:
 
-**Placeholders:**
-- `[DESCRIPTION]` - Brief summary of what you built
-- `[PLAN_OR_REQUIREMENTS]` - What it should do
-- `[BASE_SHA]` - Starting commit
-- `[HEAD_SHA]` - Ending commit
+- **Critical** — wrong behavior, data loss, security hole, broken build. Blocks completion;
+  fix it now.
+- **Major** — missing test coverage for the change, unclear failure mode, fragile edge case.
+  Fix or explicitly raise it.
+- **Minor** — naming, duplication, small readability. Fix if cheap; otherwise mention it.
 
-**3. Act on feedback:**
-- Fix Critical issues immediately
-- Fix Important issues before proceeding
-- Note Minor issues for later
-- Push back if reviewer is wrong (with reasoning)
+Include what you checked and found clean. "No issues" is only credible with the list.
 
-## Common Rationalizations
+### 4. Separate your diff from other people's
 
-| Excuse | Reality |
-|--------|---------|
-| "I'll just review the diff myself instead of dispatching a reviewer" | You're the coordinator — reviewing the diff inline burns the context window you need to keep driving the work. Dispatch a reviewer subagent: the diff and the evaluation live in its context, and only the findings come back to you. |
-| "The reviewer needs my whole session history to understand the change" | Hand it precisely crafted context, never your session's history. That keeps the reviewer on the work product, not your thought process. |
+If the working tree contains changes you did not make, do not review, reformat, or revert
+them. Call them out as untouched and review only your own hunks.
 
-## Red Flags
+## Optional: independent review
 
-**Never:**
-- Skip review because "it's simple"
-- Ignore Critical issues
-- Proceed with unfixed Important issues
-- Argue with valid technical feedback
+If the environment offers a read-only reviewer or research agent, hand it the diff and the
+original request, and ask for issues by severity. Treat its output as a checklist to
+verify, not as findings to paste: an agent that cannot run the code invents plausible
+problems.
 
-**If reviewer wrong:**
-- Push back with technical reasoning
-- Show code/tests that prove it works
-- Request clarification
+## Red flags
 
-See template at: [code-reviewer.md](code-reviewer.md)
+- Reviewing after the user asks "is this right?" — the review was due before that.
+- "LGTM" with no list of what you checked.
+- Fixing a minor style issue while leaving a critical correctness bug noted but unfixed.
+- Silencing a check (type, lint, test) to make the review pass.

@@ -1,120 +1,64 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+description: Use before saying anything is done or fixed. Defines what counts as evidence, requires re-running checks after the final edit, and forbids claiming a check you did not run.
+license: MIT
+metadata:
+  category: quality
+  pack: freebuff-superpowers
 ---
 
 # Verification Before Completion
 
-## Overview
+## The rule
 
-**Core principle:** Evidence before claims, always.
+Done means you ran the thing and read the result. Not "should work", not "the code looks
+right", not "the tests passed earlier".
 
-**Violating the letter of this rule is violating the spirit of this rule.**
+## What counts as evidence
 
-## The Iron Law
+For each claim, there must be a command, request, or interaction whose output you
+inspected:
 
-```
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
-```
+| Claim | Evidence |
+| --- | --- |
+| Tests pass | The test command's exit status 0 and its summary line |
+| Build works | The build command completes, artifacts exist where expected |
+| Bug is fixed | The reproduction no longer reproduces, and a regression test covers it |
+| Feature works | The behavior exercised the way the user will use it: request/response, CLI run, DOM state |
+| Types are sound | The project's typecheck command, not an editor squiggle |
+| Data changed correctly | The actual read-back, not the write's HTTP 200 |
 
-If you haven't run the verification command in this message, you cannot claim it passes.
+A green exit code alone is not evidence that the feature works. Exercise it.
 
-## The Gate Function
+## Steps
 
-```
-BEFORE claiming any status or expressing satisfaction:
+1. **Re-run after the last edit.** An earlier pass does not cover a later change. If you
+   touched the code after verifying, verify again.
+2. **Exercise the delivered behavior.** Drive the app the way the user will: send the
+   request, run the CLI, click through the route, assert on the DOM. Inspect the response,
+   not just the status.
+3. **Preserve exit status in pipelines.** Use `set -o pipefail`, or capture `$?`, whenever
+   you filter output through `head`, `tail`, `grep`, or `jq`.
+4. **Read the failure, do not summarise past it.** If a check fails, that is the finding.
+5. **Account for every check you claimed.** If you listed a check and did not run it, say
+   so plainly.
 
-1. IDENTIFY: What command proves this claim?
-2. RUN: Execute the FULL command (fresh, complete)
-3. READ: Full output, check exit code, count failures
-4. VERIFY: Does output confirm the claim?
-   - If NO: State actual status with evidence
-   - If YES: State claim WITH evidence
-5. ONLY THEN: Make the claim
+## Reporting
 
-Skip any step = lying, not verifying
-```
+End with a short, specific statement:
 
-## Common Failures
+- What changed, in one or two lines per area.
+- What you ran to prove it: exact commands and what they output.
+- What failed, or could not run, and why. A blocked check reported honestly is fine; a
+  blocked check reported as a pass is not.
+- What the user must still do: credentials, a migration, a manual review, a deploy.
 
-| Claim | Requires | Not Sufficient |
-|-------|----------|----------------|
-| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
-| Linter clean | Linter output: 0 errors | Partial check, extrapolation |
-| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
-| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
-| Regression test works | Red-green cycle verified | Test passes once |
-| Agent completed | VCS diff shows changes | Agent reports "success" |
-| Requirements met | Line-by-line checklist | Tests passing |
+## Red flags
 
-## Red Flags - STOP
-
-- Using "should", "probably", "seems to"
-- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
-- About to commit/push/PR without verification
-- Trusting agent success reports
-- Relying on partial verification
-- Thinking "just this once"
-- Tired and wanting work over
-- **ANY wording implying success without having run verification**
-
-## Rationalization Prevention
-
-| Excuse | Reality |
-|--------|---------|
-| "Should work now" | RUN the verification |
-| "I'm confident" | Confidence ≠ evidence |
-| "Just this once" | No exceptions |
-| "Linter passed" | Linter ≠ compiler |
-| "Agent said success" | Verify independently |
-| "I'm tired" | Exhaustion ≠ excuse |
-| "Partial check is enough" | Partial proves nothing |
-| "Different words so rule doesn't apply" | Spirit over letter |
-
-## Key Patterns
-
-**Tests:**
-```
-✅ [Run test command] [See: 34/34 pass] "All tests pass"
-❌ "Should pass now" / "Looks correct"
-```
-
-**Regression tests (TDD Red-Green):**
-```
-✅ Write → Run (pass) → Revert fix → Run (MUST FAIL) → Restore → Run (pass)
-❌ "I've written a regression test" (without red-green verification)
-```
-
-**Build:**
-```
-✅ [Run build] [See: exit 0] "Build passes"
-❌ "Linter passed" (linter doesn't check compilation)
-```
-
-**Requirements:**
-```
-✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
-❌ "Tests pass, phase complete"
-```
-
-**Agent delegation:**
-```
-✅ Agent reports success → Check VCS diff → Verify changes → Report actual state
-❌ Trust agent report
-```
-
-## When To Apply
-
-**ALWAYS before:**
-- ANY variation of success/completion claims
-- ANY expression of satisfaction
-- ANY positive statement about work state
-- Committing, PR creation, task completion
-- Moving to next task
-- Delegating to agents
-
-**Rule applies to:**
-- Exact phrases
-- Paraphrases and synonyms
-- Implications of success
-- ANY communication suggesting completion/correctness
+- "All tests pass" with no test command in the transcript.
+- "The build is clean" when the build was never run after the last edit.
+- A failing check explained away as flaky without evidence.
+- Weakening an assertion, skipping a test, or adding a suppression to reach green.
+- Editing files after the final verification and not re-running anything.
+- Claiming a UI change is correct without exercising it, or a performance win without a
+  measurement.

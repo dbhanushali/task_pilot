@@ -1,65 +1,76 @@
 ---
 name: using-superpowers
-description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
+description: Use at the start of any non-trivial request. Routes to the right workflow skill (brainstorming, planning, execution, TDD, debugging, review, verification) and enforces that a matching workflow is a mandate, not a suggestion.
+license: MIT
+metadata:
+  category: meta
+  pack: freebuff-superpowers
 ---
 
-<SUBAGENT-STOP>
-If you were dispatched as a subagent to execute a specific task, ignore this skill.
-</SUBAGENT-STOP>
+# Using Superpowers
 
-<EXTREMELY-IMPORTANT>
-If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
+## The rule
 
-IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
+Before you answer, edit, or run anything, check the routing table. If a row matches, open
+that skill's `SKILL.md` from this pack and follow it.
 
-This is not negotiable. You cannot rationalize your way out of this.
-</EXTREMELY-IMPORTANT>
+A matching skill is a mandate, not a suggestion. If you notice you are already writing
+code when a skill says to plan first, stop and plan.
 
-## The Rule
+## Routing table
 
-**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+| Situation | Skill |
+| --- | --- |
+| Goal is vague, the request has several readings, or it is a new app/feature | `brainstorming` |
+| Change spans more than one file, or more than one step, and the approach is settled | `writing-plans` |
+| You have an approved plan and are about to change files | `executing-plans` |
+| You are adding or changing observable behavior | `test-driven-development` |
+| Something is broken, failing, or behaving inexplicably | `systematic-debugging` |
+| The work looks finished and you are about to say so | `requesting-code-review` then `verification-before-completion` |
+| You are writing or editing a skill | `writing-skills` |
 
-**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
+## Order of operations
 
-Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
+1. Understand the problem (`brainstorming`).
+2. Agree the approach and the plan (`writing-plans`).
+3. Execute one task at a time, verifying each (`executing-plans`, `test-driven-development`).
+4. Diagnose surprises instead of patching them (`systematic-debugging`).
+5. Review the diff, then prove it works (`requesting-code-review`, `verification-before-completion`).
 
-## Skill Priority
+## Proportionate process
 
-When multiple skills apply, process skills come first — they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process skills, but the rule holds for any of them.
+This pack exists to stop careless work, not to turn a typo fix into a project kickoff.
 
-- "Let's build X" → superpowers:brainstorming first, then implementation skills.
-- "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
+- **One-line fix, obvious cause:** skip brainstorming and planning. Still verify.
+- **Single clear task, 2-5 edits:** skip the design doc. Use `writing-plans` loosely as a
+  checklist, then `executing-plans`.
+- **Multiple readings of the goal, or a feature:** run the full order of operations.
 
-## Red Flags
+When in doubt, ask one question rather than guessing and building the wrong thing.
 
-These thoughts mean STOP—you're rationalizing:
+## Freebuff specifics
 
-| Thought | Reality |
-|---------|---------|
-| "This is just a simple question" | Questions are tasks. Check for skills. |
-| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
-| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-| "Let me gather information first" | Skills tell you HOW to gather information. |
-| "This doesn't need a formal skill" | If a skill exists, use it. |
-| "I remember this skill" | Skills evolve. Read current version. |
-| "This doesn't count as a task" | Action = task. Check for skills. |
-| "The skill is overkill" | Simple things become complex. Use it. |
-| "I'll just do this one thing first" | Check BEFORE doing anything. |
-| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+You are running in Freebuff, which differs from Claude Code in ways that matter here:
 
-## Platform Adaptation
+- **Skills are files, not tools.** Read the `SKILL.md` with your file-reading tool when a
+  skill is selected. The user can also force one with `/skill:name`.
+- **No SessionStart hook.** The bootstrap that makes you check skills lives in the
+  project's `AGENTS.md`. Re-read it after a context compaction; long sessions are where
+  the bootstrap decays.
+- **No general-purpose subagent dispatch.** You cannot hand a task to a fresh agent and
+  review its work. Implement inline and execute the plan yourself. Specialized agents
+  (file finding, research, browser) are for read-only investigation, not for edits.
+- **You do have a todo list.** Use `write_todos` as the live plan. Mark each item
+  complete as you finish it, before starting the next.
+- **You do have structured questions.** Use `ask_questions` when a decision is genuinely
+  the user's, and plain chat for everything else.
 
-If your harness appears here, read its reference file for special instructions:
+## Red flags
 
-- Claude Code: `references/claude-code-tools.md`
-- Codex: `references/codex-tools.md`
-- Pi: `references/pi-tools.md`
-- Antigravity: `references/antigravity-tools.md`
-- Hermes Agent: `references/hermes-tools.md`
-- Muse: `references/muse-tools.md`
+If you catch yourself doing any of these, stop and route:
 
-## User Instructions
-
-User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.
+- Writing implementation code before you can state the goal in one sentence.
+- Making a second speculative fix to the same bug without a root-cause hypothesis.
+- Saying "done" without naming the command that proved it.
+- Expanding scope because the change was easy to make while you were there.
+- Reading a skill and then following only the parts that suited you.
