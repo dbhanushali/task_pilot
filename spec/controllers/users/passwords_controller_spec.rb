@@ -18,7 +18,7 @@ RSpec.describe Users::PasswordsController, type: :controller do
   it "renders the change form when the update fails" do
     patch :update_password, params: { user: { current_password: "current", password: "new-password", password_confirmation: "new-password" } }
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 
   it "rotates sessions after a successful password change" do

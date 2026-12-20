@@ -14,17 +14,17 @@ class Users::PasswordsController < Devise::PasswordsController
 
     unless current_user.valid_password?(current_password)
       flash.now[:alert] = "Current password is incorrect."
-      render :change, status: :unprocessable_entity and return
+      render :change, status: :unprocessable_content and return
     end
 
     if TaskPilot::CompromisedPassword.compromised?(new_password)
       flash.now[:alert] = "This password is too common or compromised."
-      render :change, status: :unprocessable_entity and return
+      render :change, status: :unprocessable_content and return
     end
 
     if new_password != confirmation
       flash.now[:alert] = "Password confirmation does not match."
-      render :change, status: :unprocessable_entity and return
+      render :change, status: :unprocessable_content and return
     end
 
     if current_user.update(password: new_password, password_confirmation: confirmation)
@@ -32,7 +32,7 @@ class Users::PasswordsController < Devise::PasswordsController
       redirect_to dashboard_path, notice: "Your password was changed."
     else
       flash.now[:alert] = current_user.errors.full_messages.to_sentence
-      render :change, status: :unprocessable_entity
+      render :change, status: :unprocessable_content
     end
   end
 

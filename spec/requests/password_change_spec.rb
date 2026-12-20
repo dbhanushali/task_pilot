@@ -36,20 +36,20 @@ RSpec.describe "Password change", type: :request do
   it "rejects an incorrect current password" do
     sign_in
     patch "/account/password", params: { user: { current_password: "wrong", password: "new synthetic passphrase", password_confirmation: "new synthetic passphrase" } }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Current password is incorrect")
   end
 
   it "rejects a compromised password" do
     sign_in
     patch "/account/password", params: { user: { current_password: password, password: "password", password_confirmation: "password" } }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("too common or compromised")
   end
 
   it "rejects a mismatched confirmation" do
     sign_in
     patch "/account/password", params: { user: { current_password: password, password: "new synthetic passphrase", password_confirmation: "different" } }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 end
