@@ -88,6 +88,8 @@ Document material deviations and their justification.
 - Handle failure scenarios.
 - Prevent unnecessary database queries.
 - Write meaningful automated tests.
+- Run `bin/verify` before marking any task complete and do not report completion until it passes.
+- Verify that one fix does not break another feature or task.
 - Update relevant documentation.
 
 ## 6. Prohibited Actions

@@ -13,13 +13,13 @@ class ApplicationController < ActionController::Base
     return nil unless value.is_a?(String)
     value = value.strip
     return nil if value.empty?
+    return nil if value.match?(/[\r\n]/)
 
     uri = URI.parse(value)
     return nil if uri.scheme.present? || uri.host.present? || uri.port.present?
     path = uri.path.to_s
     return nil unless path.start_with?("/")
     return nil if path.start_with?("//")
-    return nil if path.match?(/[\r\n]/)
 
     path + (uri.query.present? ? "?#{uri.query}" : "")
   rescue URI::InvalidURIError

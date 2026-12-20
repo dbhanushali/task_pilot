@@ -136,7 +136,7 @@ RSpec.describe "Authentication JSON API", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
     expect(result.dig("error", "code")).to eq("invalid_authenticity_token")
     get "/dashboard"
-    expect(response).to redirect_to("/login")
+    expect(response).to redirect_to("/login?redirect_to=%2Fdashboard")
 
     login(credentials, headers: { "X-CSRF-Token" => "not-the-token" })
     expect(response).to have_http_status(:unprocessable_content)
