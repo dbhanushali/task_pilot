@@ -8,7 +8,7 @@ elsif Rails.env.test?
   Rails.configuration.x.registration.from = "registration@example.test"
 else
   Rails.configuration.x.registration.origin = ENV["TASK_PILOT_REGISTRATION_ORIGIN"]
-  Rails.configuration.x.registration.from = ENV["TASK_PILOT_REGISTRATION_FROM"]
+  Rails.configuration.x.registration.from = ENV["TASK_PILOT_REGISTRATION_FROM"].presence || "registration@example.test"
 end
 Rails.configuration.x.registration.expiry_seconds = Integer(ENV.fetch("TASK_PILOT_VERIFICATION_EXPIRY_SECONDS", "86400"), 10)
 # Proposed retention default. The lifecycle is implemented, but this seven-day
