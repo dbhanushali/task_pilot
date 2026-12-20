@@ -30,6 +30,8 @@ class Api::V1::SessionsController < Api::V1::BaseController
       render_error(:unauthorized, "invalid_credentials", "Invalid username or password")
     when :unconfirmed
       render_error(:forbidden, "email_not_verified", "Your email is not verified. Check your inbox and verify your account, then sign in again.")
+    when :locked
+      render_error(:locked, "account_locked", "Account temporarily locked. Try again later.")
     else
       raise "Unknown authentication result"
     end

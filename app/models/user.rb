@@ -13,6 +13,12 @@ class User < ApplicationRecord
 
   RETIRED_REGISTRATION_DOMAIN = TaskPilot::Identity::EmailAddress::RETIRED_DOMAIN
 
+  AUTHENTICATION_LOCKOUT_THRESHOLD = 5
+  AUTHENTICATION_LOCKOUT_DURATION = 15.minutes
+  MAX_FAILED_ATTEMPTS = AUTHENTICATION_LOCKOUT_THRESHOLD
+  LOCKOUT_DURATION = AUTHENTICATION_LOCKOUT_DURATION
+  UNLOCK_IN = AUTHENTICATION_LOCKOUT_DURATION
+
   has_many :memberships, dependent: :restrict_with_exception, inverse_of: :user
   has_many :organizations, through: :memberships
   has_many :registration_deliveries, dependent: :restrict_with_exception
@@ -48,6 +54,36 @@ class User < ApplicationRecord
   def active_for_authentication?
     super && !registration_pending? && !registration_retired? && encrypted_password.present?
   end
+
+  def access_locked?(now = Time.current)
+    return true if locked_until.present? && locked_until > now
+    locked_at.present? && (locked_at + AUTHENTICATION_LOCKOUT_DURATION) > now
+  end
+  alias locked? access_locked?
+  alias account_locked? access_locked?
+
+  def record_failed_login!(now = Time.current)
+    with_lock do
+      reload
+      self.failed_attempts = failed_attempts.to_i + 1
+      self.failed_login_attempts = failed_attempts
+      if failed_attempts >= AUTHENTICATION_LOCKOUT_THRESHOLD
+        self.locked_at = now
+        self.locked_until = now + AUTHENTICATION_LOCKOUT_DURATION
+      end
+      save!
+    end
+    self
+  end
+
+  def reset_failed_logins!(now = Time.current)
+    with_lock do
+      update!(failed_attempts: 0, failed_login_attempts: 0, locked_at: nil, locked_until: nil)
+    end
+    self
+  end
+  alias unlock_access! reset_failed_logins!
+  alias lock_access! record_failed_login!
 
   # The pending lifetime is measured from the committed signup, so a resend or
   # a fresh token never extends how long an unverified claim holds an address.

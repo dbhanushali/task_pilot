@@ -1,0 +1,7 @@
+{
+  "name": "task-pilot-deduplicate",
+  "private": true,
+  "dependencies": {
+    "jscpd": "5.4.3"
+  }
+}

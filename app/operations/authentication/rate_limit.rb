@@ -2,7 +2,7 @@ module Authentication
   module RateLimit
     SOURCE_LIMIT = 20
     SOURCE_WINDOW = 10.minutes.to_i
-    ACCOUNT_LIMIT = 5
+    ACCOUNT_LIMIT = 10
     ACCOUNT_WINDOW = 15.minutes.to_i
 
     def self.check(env, email)

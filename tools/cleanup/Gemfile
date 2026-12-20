@@ -1,0 +1,6 @@
+source "https://rubygems.org"
+
+# Debride requires Prism 1.x. Keep Rails on its locked Prism 2.x.
+gem "debride", "~> 1.15.2"
+
+gem "flay", "~> 2.14.5"

@@ -1,0 +1,9 @@
+{
+  "name": "task-pilot-performance",
+  "private": true,
+  "dependencies": {
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.0",
+    "playwright-core": "1.66.0"
+  }
+}

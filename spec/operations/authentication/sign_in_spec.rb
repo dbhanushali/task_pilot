@@ -69,4 +69,19 @@ RSpec.describe Authentication::SignIn do
     result = described_class.call(attributes.merge("email" => unconfirmed.email, "password" => "incorrect synthetic phrase"))
     expect(result).to eq(described_class::INVALID_CREDENTIALS)
   end
+
+  it "temporarily locks an account after repeated failed passwords" do
+    user = create_identity
+    (Authentication::SignIn::MAX_FAILED_ATTEMPTS).times do
+      expect(described_class.call(attributes.merge("password" => "incorrect synthetic phrase"))).to eq(described_class::INVALID_CREDENTIALS)
+    end
+
+    expect(user.reload.access_locked?).to be(true)
+    expect(described_class.call(attributes).status).to eq(:locked)
+
+    user.update!(locked_at: 1.hour.ago, locked_until: 1.second.ago)
+    expect(described_class.call(attributes).status).to eq(:authenticated)
+    expect(user.reload.access_locked?).to be(false)
+    expect(user.failed_attempts).to eq(0)
+  end
 end

@@ -75,6 +75,18 @@ RSpec.describe "Authentication JSON API", type: :request do
     expect(result.dig("error", "code")).to eq("invalid_credentials")
   end
 
+  it "temporarily locks an account after repeated failed attempts" do
+    Authentication::SignIn::MAX_FAILED_ATTEMPTS.times do
+      login(credentials.merge(password: "incorrect synthetic phrase"))
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    login(credentials)
+    expect(response).to have_http_status(:locked)
+    expect(result.dig("error", "code")).to eq("account_locked")
+    expect(result.dig("error", "message")).to eq("Account temporarily locked. Try again later.")
+  end
+
   it "validates the allowed credential shape without reflecting values" do
     [ {}, credentials.merge(role: "owner"), { email: "\tbad@example.test", password: password },
       { email: email, password: "a" * (Registration::Input::MAX_PASSWORD_LENGTH + 1) } ].each do |payload|

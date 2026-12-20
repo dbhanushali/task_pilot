@@ -1,0 +1,17 @@
+{
+  "paths": [
+    "/api/v1/registrations/policies",
+    "/api/v1/registrations/policies/terms",
+    "/api/v1/registrations/policies/privacy"
+  ],
+  "repeatPath": "/api/v1/registrations/verification",
+  "iterations": 20,
+  "latencyMs": 150,
+  "downloadKbps": 800,
+  "uploadKbps": 300,
+  "cpuSlowdown": 6,
+  "maxApiMs": 2000,
+  "maxJourneyMs": 20000,
+  "minPerformance": 70,
+  "minAccessibility": 90
+}

@@ -1,0 +1,34 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    debride (1.15.2)
+      path_expander (~> 2.0)
+      prism (~> 1.7)
+      sexp_processor (~> 4.17)
+    erubi (1.13.1)
+    flay (2.14.5)
+      erubi (~> 1.10)
+      path_expander (~> 2.0)
+      prism (>= 1.9, < 3)
+      sexp_processor (~> 4.0)
+    path_expander (2.0.2)
+    prism (1.9.0)
+    sexp_processor (4.17.6)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  debride (~> 1.15.2)
+  flay (~> 2.14.5)
+
+CHECKSUMS
+  debride (1.15.2) sha256=5e5c50b150a37c418a7d48a2137ebb9f29d8a72fa550e626a4e1f8d418b79538
+  erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
+  flay (2.14.5) sha256=2f6c97ade18eacc87dabdc8a1a2fa5cbd80b84eb0e290cea7af257ac0801a206
+  path_expander (2.0.2) sha256=e1558e0b025b1db79cd2a5625ca6b22ef869c1e4b64d2e824007d593208ed5ab
+  prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
+  sexp_processor (4.17.6) sha256=3c5d0e9db06377abde06db51dbacb14ce239ed0bd038ae515bc42c81602c6c1f
+
+BUNDLED WITH
+  4.0.20
