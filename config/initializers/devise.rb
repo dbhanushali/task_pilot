@@ -11,6 +11,7 @@ Devise.setup do |config|
   config.extend_remember_period = false
   config.rememberable_options = { same_site: :lax }
   config.reset_password_within = 6.hours
+  config.send_password_change_notification = true
   config.sign_in_after_reset_password = true
 
   # Keep delivery case. EmailAddress and the unique index own identity matching.

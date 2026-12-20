@@ -8,6 +8,8 @@ Rails.application.routes.draw do
     get "/password/edit", to: "users/passwords#edit", as: :edit_password
     put "/password", to: "users/passwords#update"
     patch "/password", to: "users/passwords#update"
+    get "/account/password/edit", to: "users/passwords#change", as: :change_password
+    patch "/account/password", to: "users/passwords#update_password", as: :update_password
   end
 
   if Rails.env.development? || Rails.env.test?

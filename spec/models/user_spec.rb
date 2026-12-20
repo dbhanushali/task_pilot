@@ -69,6 +69,10 @@ RSpec.describe User do
     it "rejects an email longer than 254 characters" do
       expect(build(:user, email: "#{"a" * 250}@example.com")).not_to be_valid
     end
+
+    it "rejects a compromised password" do
+      expect(build(:user, password: "password")).not_to be_valid
+    end
   end
 
   it "trims the name and accepts both maximum lengths" do

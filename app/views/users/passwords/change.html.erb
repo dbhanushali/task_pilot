@@ -1,0 +1,21 @@
+<h1>Change your password</h1>
+
+<% if flash[:alert].present? %>
+  <p><%= flash[:alert] %></p>
+<% end %>
+
+<%= form_with url: update_password_path, method: :patch do |f| %>
+  <div>
+    <%= f.label :current_password %>
+    <%= f.password_field "user[current_password]" %>
+  </div>
+  <div>
+    <%= f.label :password %>
+    <%= f.password_field "user[password]" %>
+  </div>
+  <div>
+    <%= f.label :password_confirmation %>
+    <%= f.password_field "user[password_confirmation]" %>
+  </div>
+  <%= f.submit "Change password" %>
+<% end %>

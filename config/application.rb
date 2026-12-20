@@ -2,6 +2,7 @@ require_relative "boot"
 require_relative "../lib/task_pilot/registration_transport"
 require_relative "../lib/task_pilot/session_transport"
 require_relative "../lib/task_pilot/password_transport"
+require_relative "../lib/task_pilot/compromised_password"
 
 require "rails"
 # Pick the frameworks you want:

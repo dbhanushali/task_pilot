@@ -34,6 +34,18 @@ class User < ApplicationRecord
     format: { with: TaskPilot::Identity::EmailAddress::FORMAT }
   validates :email, uniqueness: { case_sensitive: false }
 
+  validate :password_not_compromised, if: :password_present?
+
+  def password_present?
+    password.present?
+  end
+
+  def password_not_compromised
+    return unless TaskPilot::CompromisedPassword.compromised?(password)
+
+    errors.add(:password, "is too common or compromised")
+  end
+
   # Signup and Devise's resend both enqueue inside the caller's transaction.
   def send_confirmation_instructions
     RegistrationDelivery.issue!(user: self, kind: "verification")
