@@ -1,4 +1,8 @@
 class UserPolicy < ApplicationPolicy
+  def index?
+    user.present? && (user.admin? || user.has_permission?("users:read"))
+  end
+
   def show?
     user.present? && (user.id == record.id || user.admin?)
   end

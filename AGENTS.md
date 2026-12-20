@@ -347,3 +347,21 @@ report conflicting instructions before proceeding.
    or introduce unrelated dependencies.
 6. Review security and regression evidence for each stage. Explicitly
    report blocked and unverified checks. Make no absolute security guarantees.
+
+## Persistent Agent Rules (User Requested)
+
+These rules are mandatory for all future sessions in this repository, even after the session is closed and reopened.
+
+1. Use the installed skills while coding, not only as repository files.
+   - Before frontend or UI work, load and apply the `ui-ux-pro-max` skill.
+   - Before planning, debugging, testing, or implementation work, load and apply the relevant `superpowers` skills, especially `using-superpowers`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, and `verification-before-completion`.
+   - Invoke the appropriate skill with the `skill` tool before producing the implementation for the requested work.
+
+2. Build in this order for every feature:
+   1. JSON API first.
+   2. Domain functionality and business rules.
+   3. Frontend/UI last.
+
+   Do not start frontend work before the corresponding API and domain behavior are implemented and verified.
+
+3. Keep these rules active across sessions. If a new session starts, re-read this section and follow it before coding.

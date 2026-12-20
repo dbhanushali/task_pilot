@@ -35,6 +35,12 @@ Rails.application.routes.draw do
       post "registrations", to: "registrations#create"
       post "passwords", to: "passwords#create"
       put "passwords", to: "passwords#update"
+      get "me", to: "me#show"
+      get "admin", to: "admin#index"
+      resources :users, only: %i[index show update], controller: "users"
+      resources :roles, only: %i[index show create update destroy], controller: "roles"
+      resources :permissions, only: %i[index], controller: "permissions"
+      resources :role_assignments, only: %i[create destroy], controller: "role_assignments"
       scope "registrations", as: :registration do
         get "policies", to: "registration_policies#index"
         get "policies/:document", to: "registration_policies#show", as: :policy, constraints: { document: /terms|privacy/ }
