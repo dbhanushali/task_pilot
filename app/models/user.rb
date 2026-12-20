@@ -24,6 +24,10 @@ class User < ApplicationRecord
   has_many :registration_deliveries, dependent: :restrict_with_exception
   has_many :registration_policy_acceptances, dependent: :restrict_with_exception
   has_many :sessions, dependent: :destroy, class_name: "Session", inverse_of: :user
+  has_many :user_roles, dependent: :destroy, inverse_of: :user
+  has_many :roles, through: :user_roles
+
+  after_create_commit :assign_default_user_role
 
   normalizes :name, with: ->(name) { name.strip }
   normalizes :email, with: ->(email) { email.strip }
@@ -110,5 +114,32 @@ class User < ApplicationRecord
 
   def registration_retired?
     registration_retired_at.present?
+  end
+
+  def has_role?(name, scope: nil)
+    scope_type = scope&.class&.name
+    scope_id = scope&.id
+    user_roles.joins(:role).where(roles: { name: name }, scope_type: scope_type, scope_id: scope_id).exists?
+  end
+
+  def has_permission?(name, scope: nil)
+    scope_type = scope&.class&.name
+    scope_id = scope&.id
+    user_roles.joins(role: :permissions).where(scope_type: scope_type, scope_id: scope_id, permissions: { name: name }).exists?
+  end
+
+  def admin?
+    has_role?("admin") || super_admin?
+  end
+
+  def super_admin?
+    has_role?("super_admin")
+  end
+
+  private
+
+  def assign_default_user_role
+    role = Role.ensure_user_default!
+    user_roles.create!(role: role)
   end
 end

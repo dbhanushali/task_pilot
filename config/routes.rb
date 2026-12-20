@@ -60,6 +60,7 @@ Rails.application.routes.draw do
   get "/login", to: "sessions#new", as: :login, format: false
   delete "/logout", to: "sessions#destroy", as: :logout, format: false
   get "/dashboard", to: "dashboard#index", as: :dashboard, format: false
+  get "/admin", to: "admin#index", as: :admin, format: false
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

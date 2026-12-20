@@ -1,5 +1,9 @@
 class ApplicationController < ActionController::Base
+  class NotAuthorizedError < StandardError; end
+
   before_action :enforce_active_session
+  rescue_from NotAuthorizedError, with: :handle_not_authorized
+  helper_method :policy, :policy_scope
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
@@ -34,6 +38,32 @@ class ApplicationController < ActionController::Base
 
   def api_request?
     request.path.start_with?("/api/")
+  end
+
+  def authorize(record, action = nil)
+    action ||= "#{action_name}?"
+    policy = policy(record)
+    raise NotAuthorizedError unless policy.public_send(action)
+
+    record
+  end
+
+  def policy(record)
+    "#{record.class}Policy".constantize.new(current_user, record)
+  end
+
+  def policy_scope(scope)
+    "#{scope.name}Policy::Scope".constantize.new(current_user, scope).resolve
+  end
+
+  private
+
+  def handle_not_authorized
+    if api_request?
+      render json: { error: { code: "forbidden", message: "You are not authorized to perform this action." } }, status: :forbidden
+    else
+      redirect_to(user_signed_in? ? dashboard_path : login_path, status: :see_other, alert: "You are not authorized to perform this action.")
+    end
   end
 
   # Allow only local paths as post-login destinations. This prevents open

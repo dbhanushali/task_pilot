@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100 AND name::text ~ '[^[:space:]]'::text", name: "organizations_name_length"
+  end
+
+  create_table "permissions", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "resource", null: false
+    t.string "action", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_permissions_on_name", unique: true
+    t.index ["resource", "action"], name: "index_permissions_on_resource_and_action", unique: true
   end
 
   create_table "registration_deliveries", force: :cascade do |t|
@@ -77,6 +88,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.index ["current"], name: "index_registration_policy_publications_current", unique: true, where: "current"
   end
 
+  create_table "role_permissions", force: :cascade do |t|
+    t.bigint "role_id", null: false
+    t.bigint "permission_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["permission_id"], name: "index_role_permissions_on_permission_id"
+    t.index ["role_id", "permission_id"], name: "index_role_permissions_on_role_id_and_permission_id", unique: true
+    t.index ["role_id"], name: "index_role_permissions_on_role_id"
+  end
+
+  create_table "roles", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.boolean "system", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_roles_on_name", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "token_digest", null: false
@@ -90,6 +120,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.index ["token_digest"], name: "index_sessions_on_token_digest", unique: true
     t.index ["user_id", "revoked_at"], name: "index_sessions_on_user_id_and_revoked_at"
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "user_roles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "role_id", null: false
+    t.string "scope_type"
+    t.bigint "scope_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["role_id"], name: "index_user_roles_on_role_id"
+    t.index ["user_id", "role_id", "scope_type", "scope_id"], name: "index_user_roles_unique", unique: true
+    t.index ["user_id"], name: "index_user_roles_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -124,5 +166,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   add_foreign_key "registration_deliveries", "users", on_delete: :restrict
   add_foreign_key "registration_policy_acceptances", "registration_policy_publications", on_delete: :restrict
   add_foreign_key "registration_policy_acceptances", "users", on_delete: :restrict
+  add_foreign_key "role_permissions", "permissions", on_delete: :cascade
+  add_foreign_key "role_permissions", "roles", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "user_roles", "roles", on_delete: :cascade
+  add_foreign_key "user_roles", "users", on_delete: :cascade
 end

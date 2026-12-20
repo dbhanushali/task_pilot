@@ -1,0 +1,8 @@
+<main class="authentication-page">
+  <h1>Administration</h1>
+  <p>Signed in as <%= current_user.name %></p>
+  <% if current_user&.super_admin? %>
+    <p>Super administrator access enabled.</p>
+  <% end %>
+  <%= link_to "Dashboard", dashboard_path %>
+</main>

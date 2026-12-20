@@ -47,6 +47,34 @@ RSpec.describe DashboardController, type: :controller do
     expect(response).to redirect_to(login_path)
   end
 
+  it "authorizes an allowed record" do
+    allow(controller).to receive(:user_signed_in?).and_return(true)
+    real_user = create(:user)
+    allow(controller).to receive(:current_user).and_return(real_user)
+    allow(Session).to receive(:find_active).and_return(instance_double(Session, touch!: true))
+
+    expect(controller.send(:authorize, real_user, :show?)).to eq(real_user)
+  end
+
+  it "raises for a forbidden record" do
+    allow(controller).to receive(:user_signed_in?).and_return(true)
+    real_user = create(:user)
+    other = create(:user)
+    allow(controller).to receive(:current_user).and_return(other)
+    allow(Session).to receive(:find_active).and_return(instance_double(Session, touch!: true))
+
+    expect { controller.send(:authorize, real_user, :show?) }.to raise_error(ApplicationController::NotAuthorizedError)
+  end
+
+  it "resolves a policy scope" do
+    allow(controller).to receive(:user_signed_in?).and_return(true)
+    real_user = create(:user)
+    allow(controller).to receive(:current_user).and_return(real_user)
+    allow(Session).to receive(:find_active).and_return(instance_double(Session, touch!: true))
+
+    expect(controller.send(:policy_scope, User)).to include(real_user)
+  end
+
   it "renders an expired session response for API paths" do
     allow(controller).to receive(:user_signed_in?).and_return(true)
     allow(controller).to receive(:current_user).and_return(user)
