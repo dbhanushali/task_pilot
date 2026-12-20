@@ -1,6 +1,7 @@
 require_relative "boot"
 require_relative "../lib/task_pilot/registration_transport"
 require_relative "../lib/task_pilot/session_transport"
+require_relative "../lib/task_pilot/password_transport"
 
 require "rails"
 # Pick the frameworks you want:
@@ -25,6 +26,7 @@ module TaskPilot
     config.load_defaults 8.1
     config.middleware.insert_before Rack::MethodOverride, TaskPilot::RegistrationTransport
     config.middleware.insert_before Rack::MethodOverride, TaskPilot::SessionTransport
+    config.middleware.insert_before Rack::MethodOverride, TaskPilot::PasswordTransport
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

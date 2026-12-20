@@ -28,6 +28,8 @@ Rails.application.routes.draw do
     namespace :v1 do
       post "sessions", to: "sessions#create"
       post "registrations", to: "registrations#create"
+      post "passwords", to: "passwords#create"
+      put "passwords", to: "passwords#update"
       scope "registrations", as: :registration do
         get "policies", to: "registration_policies#index"
         get "policies/:document", to: "registration_policies#show", as: :policy, constraints: { document: /terms|privacy/ }

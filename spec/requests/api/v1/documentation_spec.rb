@@ -15,7 +15,8 @@ RSpec.describe "Swagger documentation", type: :request do
       operation = paths.fetch(path).fetch(verb)
       success_status = if path == "/api/v1/registrations"
         "202"
-      elsif verb == "get" || path == "/api/v1/sessions" || path.end_with?("/verification")
+      elsif verb == "get" || path == "/api/v1/sessions" || path.end_with?("/verification") ||
+          (path == "/api/v1/passwords" && verb == "put")
         "200"
       else
         "202"
