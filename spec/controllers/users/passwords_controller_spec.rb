@@ -3,6 +3,8 @@ RSpec.describe Users::PasswordsController, type: :controller do
 
   before do
     @request.env["devise.mapping"] = Devise.mappings[:user]
+    allow(Session).to receive(:find_active).and_return(instance_double(Session, touch!: true))
+    allow(Session).to receive(:create_for).and_return([ instance_double(Session, id: 1), "token" ])
   end
 
   before do
@@ -17,5 +19,22 @@ RSpec.describe Users::PasswordsController, type: :controller do
     patch :update_password, params: { user: { current_password: "current", password: "new-password", password_confirmation: "new-password" } }
 
     expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it "rotates sessions after a successful password change" do
+    allow(user).to receive(:update).and_return(true)
+    allow(user).to receive(:forget_me!)
+    relation = instance_double(ActiveRecord::Relation)
+    allow(user).to receive(:sessions).and_return(relation)
+    allow(relation).to receive(:where).and_return(relation)
+    allow(relation).to receive(:find_each)
+    allow(relation).to receive(:find_by).and_return(nil)
+    allow(Session).to receive(:create_for).and_return([ instance_double(Session, id: 9), "rotated-token" ])
+
+    patch :update_password, params: { user: { current_password: "current", password: "new-password", password_confirmation: "new-password" } }
+
+    expect(response).to redirect_to(dashboard_path)
+    expect(session[:current_session_id]).to eq(9)
+    expect(session[:current_session_token]).to eq("rotated-token")
   end
 end

@@ -1,0 +1,20 @@
+<section>
+  <h1>Active sessions</h1>
+
+  <ul>
+    <% @sessions.each do |session_record| %>
+      <li>
+        <strong><%= session_record.device_name %></strong>
+        <% if session_record.id == @current_session_id %>
+          <span>(current)</span>
+        <% end %>
+        <div>IP: <%= session_record.ip_address %></div>
+        <div>Last activity: <%= session_record.last_activity_at %></div>
+        <div>Expires: <%= session_record.expires_at %></div>
+        <%= button_to "Revoke", account_session_path(session_record), method: :delete %>
+      </li>
+    <% end %>
+  </ul>
+
+  <%= button_to "Revoke all sessions", revoke_all_account_sessions_path, method: :delete %>
+</section>

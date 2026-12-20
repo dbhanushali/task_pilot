@@ -4,6 +4,9 @@
   <meta name="robots" content="noindex">
 <% end %>
 
+<nav>
+  <%= link_to "Active sessions", account_sessions_path %>
+</nav>
 <main class="authentication-page">
   <h1>Welcome, <%= current_user.name %></h1>
   <%= link_to "Log out", logout_path, data: { turbo_method: :delete }, class: "authentication-logout" %>

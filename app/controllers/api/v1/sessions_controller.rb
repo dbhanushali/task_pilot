@@ -22,7 +22,10 @@ class Api::V1::SessionsController < Api::V1::BaseController
     when :authenticated
       reset_session
       result.user.remember_me = Authentication::Input.new(@attributes).remember_me
+      session_record, raw_token = Session.create_for(result.user, request)
       sign_in(:user, result.user)
+      session[:current_session_id] = session_record.id
+      session[:current_session_token] = raw_token
       render json: { status: "authenticated", user: { name: result.user.name } }, status: :ok
     when :invalid_input
       render_error(:unprocessable_content, "invalid_input", "Enter a valid email and password.", fields: result.errors)

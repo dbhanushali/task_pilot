@@ -10,6 +10,9 @@ Rails.application.routes.draw do
     patch "/password", to: "users/passwords#update"
     get "/account/password/edit", to: "users/passwords#change", as: :change_password
     patch "/account/password", to: "users/passwords#update_password", as: :update_password
+    get "/account/sessions", to: "users/sessions#index", as: :account_sessions
+    delete "/account/sessions/:id", to: "users/sessions#destroy", as: :account_session
+    delete "/account/sessions", to: "users/sessions#destroy_all", as: :revoke_all_account_sessions
   end
 
   if Rails.env.development? || Rails.env.test?

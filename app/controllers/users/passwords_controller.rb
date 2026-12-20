@@ -28,6 +28,7 @@ class Users::PasswordsController < Devise::PasswordsController
     end
 
     if current_user.update(password: new_password, password_confirmation: confirmation)
+      rotate_sessions_after_privilege_change
       redirect_to dashboard_path, notice: "Your password was changed."
     else
       flash.now[:alert] = current_user.errors.full_messages.to_sentence
@@ -46,6 +47,16 @@ class Users::PasswordsController < Devise::PasswordsController
   end
 
   private
+
+  def rotate_sessions_after_privilege_change
+    current_user.forget_me!
+    current_session_id = session[:current_session_id]
+    current_user.sessions.where("id IS DISTINCT FROM ?", current_session_id).find_each(&:revoke!)
+    current_user.sessions.find_by(id: current_session_id)&.revoke!
+    new_record, raw_token = Session.create_for(current_user, request)
+    session[:current_session_id] = new_record.id
+    session[:current_session_token] = raw_token
+  end
 
   def require_authentication
     redirect_to login_path, status: :see_other unless user_signed_in?

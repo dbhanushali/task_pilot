@@ -38,7 +38,12 @@ class Api::V1::PasswordsController < Api::V1::BaseController
     )
 
     if user.errors.empty? && user.persisted?
+      user.sessions.each(&:revoke!)
+      user.forget_me!
+      session_record, raw_token = Session.create_for(user, request)
       reset_session
+      session[:current_session_id] = session_record.id
+      session[:current_session_token] = raw_token
       sign_in(:user, user)
       render json: { status: "password_reset", user: { name: user.name } }, status: :ok
     else

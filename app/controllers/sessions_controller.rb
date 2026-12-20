@@ -13,9 +13,17 @@ class SessionsController < ApplicationController
   end
 
   def destroy
+    revoke_current_session
     sign_out(:user)
     reset_session
     redirect_to login_path, status: :see_other
+  end
+
+  private
+
+  def revoke_current_session
+    record = Session.find_by(id: session[:current_session_id])
+    record&.revoke!
   end
 
   private

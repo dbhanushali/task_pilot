@@ -23,6 +23,7 @@ class User < ApplicationRecord
   has_many :organizations, through: :memberships
   has_many :registration_deliveries, dependent: :restrict_with_exception
   has_many :registration_policy_acceptances, dependent: :restrict_with_exception
+  has_many :sessions, dependent: :destroy, class_name: "Session", inverse_of: :user
 
   normalizes :name, with: ->(name) { name.strip }
   normalizes :email, with: ->(email) { email.strip }
