@@ -67,6 +67,26 @@ Identify applicable principles before implementation.
 
 Document material deviations and their justification.
 
+## 4.1 Token Efficiency
+
+- Read only relevant documentation and source files.
+- Search for symbols before reading large files.
+- Prefer targeted file sections.
+- Avoid repeatedly reading unchanged files.
+- Use concise command output where available.
+- Run focused tests during implementation.
+- Run the complete required suite before completion.
+- Avoid reproducing full source files in responses.
+- Load specialized skills only when applicable.
+
+## 4.2 Mandatory Verification
+
+- Run focused tests during development.
+- Before declaring feature completion, execute `bin/verify`.
+- Investigate and resolve failures caused by the changes.
+- Report pre-existing failures separately.
+- Never bypass checks to make the build pass.
+
 ## 5. Mandatory Development Rules
 
 - Inspect existing code before modifying it.
