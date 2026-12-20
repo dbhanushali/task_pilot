@@ -8,6 +8,7 @@ require_relative "../config/environment"
 require "rspec/rails"
 require "capybara/rspec"
 require "database_cleaner/active_record"
+require "prosopite"
 
 # Keep browser failure screenshots inside the directory both CI providers publish.
 Capybara.save_path = Rails.root.join("tmp/screenshots").to_s
@@ -21,6 +22,13 @@ RSpec.configure do |config|
   config.use_transactional_fixtures = false
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
+
+  config.around(:each, :n_plus_one) do |example|
+    Prosopite.scan
+    example.run
+  ensure
+    Prosopite.finish
+  end
 
   # Replaying one example with --seed should produce the same data as the full suite.
   config.around do |example|
@@ -41,6 +49,7 @@ RSpec.configure do |config|
   # Arm suite cleanup only after verifying the disposable database is empty.
   test_pool = nil
   config.before(:suite) do
+    Prosopite.raise = true
     test_pool = nil
     TaskPilot::TestDatabase.verify!
     pool = ActiveRecord::Base.connection_pool

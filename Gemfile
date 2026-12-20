@@ -60,12 +60,14 @@ group :development, :test do
 
   gem "bullet", "~> 8.3"
   gem "rspec-rails", "~> 8.1"
+  gem "prosopite", "~> 2.1"
   gem "rswag-specs", "~> 2.17"
   gem "rswag-ui", "~> 2.17"
   gem "strong_migrations", "~> 3.0"
 end
 
 group :development do
+  gem "packwerk", "~> 3.2", require: false
   gem "dotenv", "~> 3.2", require: false
   # Pretty-print Ruby objects in the Rails console and logs
   gem "awesome_print", "~> 1.9"
