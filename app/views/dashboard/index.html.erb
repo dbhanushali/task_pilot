@@ -6,7 +6,7 @@
 
 <nav>
   <%= link_to "Active sessions", account_sessions_path %>
-  <% if current_user&.has_permission?("roles:read") %>
+  <% if current_user&.admin? || current_user&.has_permission?("roles:read") %>
     <%= link_to "Administration", admin_path %>
   <% end %>
 </nav>
