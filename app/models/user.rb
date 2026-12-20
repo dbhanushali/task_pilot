@@ -1,7 +1,7 @@
 # Global identity. One row per canonical email, independent of any organization.
 # Privileges live on memberships so a user never holds a global admin grant.
 class User < ApplicationRecord
-  devise :database_authenticatable, :registerable, :confirmable, :rememberable
+  devise :database_authenticatable, :registerable, :confirmable, :rememberable, :recoverable
   # Compatibility for callers using the pre-Devise attribute names.
   alias_attribute :password_digest, :encrypted_password
   alias_attribute :email_verified_at, :confirmed_at

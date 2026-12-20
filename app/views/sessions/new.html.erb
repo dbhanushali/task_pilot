@@ -44,4 +44,7 @@
 
     <%= form.submit "Sign in", name: nil, class: "authentication-submit", data: { login_target: "submit" } %>
   <% end %>
+
+  <p><%= link_to "Forgot your password?", new_user_password_path %></p>
+  <p><%= link_to "Create an account", registration_path %></p>
 </main>

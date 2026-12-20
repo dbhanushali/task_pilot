@@ -1,6 +1,14 @@
 Rails.application.routes.draw do
   # Register the Warden mapping without exposing Devise's login or token-only routes.
-  devise_for :users, skip: :all, skip_helpers: true
+  devise_for :users, only: :passwords, controllers: { passwords: "users/passwords" }, skip_helpers: true
+
+  devise_scope :user do
+    get "/password/new", to: "users/passwords#new", as: :new_password
+    post "/password", to: "users/passwords#create", as: :create_password
+    get "/password/edit", to: "users/passwords#edit", as: :edit_password
+    put "/password", to: "users/passwords#update"
+    patch "/password", to: "users/passwords#update"
+  end
 
   if Rails.env.development? || Rails.env.test?
     scope "api-docs", controller: "api/v1/documentation", format: false do

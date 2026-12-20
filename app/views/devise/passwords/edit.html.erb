@@ -1,0 +1,28 @@
+<% content_for :title, "Reset password · Task Pilot" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <meta name="robots" content="noindex">
+<% end %>
+
+<main class="authentication-page">
+  <h1>Reset your password</h1>
+
+  <%= form_for(resource, as: resource_name, url: user_password_path, html: { method: :put, class: "authentication-form" }) do |form| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <%= form.hidden_field :reset_password_token %>
+
+    <div class="authentication-field">
+      <%= form.label :password, "New password" %>
+      <%= form.password_field :password, autofocus: true, autocomplete: "new-password", required: true %>
+    </div>
+
+    <div class="authentication-field">
+      <%= form.label :password_confirmation, "Confirm new password" %>
+      <%= form.password_field :password_confirmation, autocomplete: "new-password", required: true %>
+    </div>
+
+    <%= form.submit "Change password", class: "authentication-submit" %>
+  <% end %>
+
+  <p><%= link_to "Back to sign in", login_path %></p>
+</main>

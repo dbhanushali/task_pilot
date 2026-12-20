@@ -10,6 +10,8 @@ Devise.setup do |config|
   config.remember_for = 2.weeks
   config.extend_remember_period = false
   config.rememberable_options = { same_site: :lax }
+  config.reset_password_within = 6.hours
+  config.sign_in_after_reset_password = true
 
   # Keep delivery case. EmailAddress and the unique index own identity matching.
   config.case_insensitive_keys = []

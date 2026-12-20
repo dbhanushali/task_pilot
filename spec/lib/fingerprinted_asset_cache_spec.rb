@@ -14,4 +14,11 @@ RSpec.describe TaskPilot::FingerprintedAssetCache do
       expect(request.get("/robots.txt")["cache-control"]).to eq("no-cache")
     end
   end
+
+  it "does not cache assets when the manifest is missing" do
+    missing = Pathname.new("/tmp/task-pilot-missing-manifest-#{SecureRandom.hex(8)}")
+    request = Rack::MockRequest.new(described_class.new(app, "/assets", missing))
+
+    expect(request.get("/assets/app.css")["cache-control"]).to eq("no-cache")
+  end
 end

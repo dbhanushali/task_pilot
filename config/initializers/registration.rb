@@ -15,6 +15,7 @@ Rails.configuration.x.registration.expiry_seconds = Integer(ENV.fetch("TASK_PILO
 # maximum pending lifetime still needs owner approval before release.
 Rails.configuration.x.registration.pending_lifetime_seconds =
   Integer(ENV.fetch("TASK_PILOT_PENDING_LIFETIME_SECONDS", "604800"), 10)
+Devise.mailer_sender = Rails.configuration.x.registration.from
 Rails.configuration.x.registration.trusted_proxies =
   ENV.fetch("TASK_PILOT_REGISTRATION_TRUSTED_PROXIES", "").split(",").map { |network| IPAddr.new(network.strip) }.freeze
 unless Rails.configuration.x.registration.expiry_seconds.positive?

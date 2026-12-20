@@ -29,9 +29,9 @@ RSpec.describe "Devise registration", type: :request do
     expect(response.headers["Set-Cookie"]).to be_nil
   end
 
-  it "keeps the default Devise registration, login and token-only endpoints closed" do
+  it "keeps the default Devise registration, login, confirmation and token-only endpoints closed" do
     expect(User).not_to respond_to(:confirm_by_token)
-    %w[/users /users/sign_in /users/sign_up /users/confirmation /users/password].each do |path|
+    %w[/users /users/sign_in /users/sign_up /users/confirmation].each do |path|
       %i[get post].each do |method|
         expect { Rails.application.routes.recognize_path(path, method: method) }.to raise_error(ActionController::RoutingError)
       end

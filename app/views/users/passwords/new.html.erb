@@ -1,0 +1,24 @@
+<% content_for :title, "Forgot password · Task Pilot" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+  <meta name="robots" content="noindex">
+<% end %>
+
+<main class="authentication-page">
+  <h1>Forgot your password?</h1>
+  <p>Enter your email address and we will send password reset instructions.</p>
+
+  <%= form_for(resource, as: resource_name, url: user_password_path, html: { method: :post, class: "authentication-form" }) do |form| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <div class="authentication-field">
+      <%= form.label :email, "Email" %>
+      <%= form.email_field :email, autofocus: true, autocomplete: "email", required: true %>
+    </div>
+
+    <%= form.submit "Send reset instructions", class: "authentication-submit" %>
+  <% end %>
+
+  <p><%= link_to "Back to sign in", login_path %></p>
+  <p><%= link_to "Create an account", registration_path %></p>
+</main>
