@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -183,11 +183,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_080000) do
     t.datetime "deletion_cancelled_at"
     t.text "deletion_reason"
     t.datetime "deleted_at"
+    t.string "slug"
     t.index "lower(regexp_replace((email)::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))", name: "index_users_on_canonical_email", unique: true
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true, where: "(confirmation_token IS NOT NULL)"
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["email"], name: "index_users_on_email_active", unique: true, where: "(deleted_at IS NULL)"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["slug"], name: "index_users_on_slug", unique: true
     t.index ["suspended_by_id"], name: "index_users_on_suspended_by_id"
     t.check_constraint "char_length(lower(regexp_replace(email::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))) >= 3 AND char_length(lower(regexp_replace(email::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))) <= 254", name: "users_email_length"
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100 AND name::text ~ '[^[:space:]]'::text", name: "users_name_length"

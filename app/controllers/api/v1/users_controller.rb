@@ -70,7 +70,7 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
   private
 
   def set_user
-    @user = User.find(params[:id])
+    @user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
   rescue ActiveRecord::RecordNotFound
     render_error(:not_found, "not_found", "User not found.") and return
   end
@@ -106,6 +106,8 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
   def user_json(user)
     {
       id: user.id,
+      slug: user.slug,
+      friendly_id: user.friendly_id,
       name: user.name,
       email: user.email,
       admin: user.admin?,

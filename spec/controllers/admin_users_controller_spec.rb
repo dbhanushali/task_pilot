@@ -11,7 +11,7 @@ RSpec.describe Admin::UsersController, type: :controller do
 
     it "covers the early return in deactivate" do
       user = User.new(id: 1)
-      allow(User).to receive(:find).and_return(user)
+      allow(User).to receive_message_chain(:friendly, :find).and_return(user)
       controller.params[:id] = "1"
       allow(controller).to receive(:authorize_user!).and_return(false)
       controller.send(:deactivate)
@@ -19,7 +19,7 @@ RSpec.describe Admin::UsersController, type: :controller do
 
     it "covers the early return in reactivate" do
       user = User.new(id: 1)
-      allow(User).to receive(:find).and_return(user)
+      allow(User).to receive_message_chain(:friendly, :find).and_return(user)
       controller.params[:id] = "1"
       allow(controller).to receive(:authorize_user!).and_return(false)
       controller.send(:reactivate)

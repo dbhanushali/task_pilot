@@ -11,7 +11,7 @@ module Admin
     end
 
     def deactivate
-      user = User.find(params[:id])
+      user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       return unless authorize_user!(user)
 
       user.deactivate!
@@ -21,7 +21,7 @@ module Admin
     end
 
     def reactivate
-      user = User.find(params[:id])
+      user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       return unless authorize_user!(user)
 
       user.reactivate!
@@ -35,7 +35,7 @@ module Admin
     def cancel_deletion
       return unless require_super_admin!
 
-      user = User.find(params[:id])
+      user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.cancel_deletion!
       redirect_to admin_users_path, status: :see_other, notice: "Account deletion cancelled."
     rescue ActiveRecord::RecordNotFound
@@ -47,7 +47,7 @@ module Admin
     def suspend
       return unless require_super_admin!
 
-      user = User.find(params[:id])
+      user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.suspend!(by: current_user, reason: params[:reason])
       redirect_to admin_users_path, status: :see_other, notice: "User suspended."
     rescue ActiveRecord::RecordNotFound
@@ -57,7 +57,7 @@ module Admin
     def restore
       return unless require_super_admin!
 
-      user = User.find(params[:id])
+      user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.restore!
       redirect_to admin_users_path, status: :see_other, notice: "User restored."
     rescue ActiveRecord::RecordNotFound
@@ -69,7 +69,7 @@ module Admin
     def purge
       return unless require_super_admin!
 
-      user = User.find(params[:id])
+      user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.purge_account!
       redirect_to admin_users_path, status: :see_other, notice: "User purged."
     rescue ActiveRecord::RecordNotFound

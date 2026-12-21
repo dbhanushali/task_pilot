@@ -6,7 +6,7 @@ class Api::V1::RoleAssignmentsController < Api::V1::AuthenticatedBaseController
       raise ApplicationController::NotAuthorizedError
     end
 
-    user = User.find(assignment_params[:user_id])
+    user = User.friendly.find(assignment_params[:user_id])
     role = Role.find(assignment_params[:role_id])
     scope = resolve_scope(assignment_params)
     assignment = UserRole.create!(user: user, role: role, scope: scope)
