@@ -4,9 +4,9 @@ module Admin
 
     def index
       if current_user.super_admin?
-        @users = User.order(:id)
+        @users = User.includes(:roles).order(:id)
       else
-        @users = User.joins(:memberships).where(memberships: { organization_id: current_user.organization_ids }).distinct.order(:id)
+        @users = User.includes(:roles).joins(:memberships).where(memberships: { organization_id: current_user.organization_ids }).distinct.order(:id)
       end
     end
 

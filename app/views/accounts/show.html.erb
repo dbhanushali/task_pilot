@@ -3,21 +3,11 @@
   <p>Signed in as <%= current_user.name %></p>
   <p>Status: <%= current_user.account_status %></p>
 
-  <% if current_user.admin? %>
-    <% if current_user.deactivated? %>
-      <%= button_to "Reactivate account", reactivate_account_path, method: :post %>
-    <% else %>
-      <%= button_to "Deactivate account", deactivate_account_path, method: :post %>
-    <% end %>
+  <% if current_user.admin? && current_user.deactivated? %>
+    <%= button_to "Reactivate account", reactivate_account_path, method: :post %>
   <% end %>
 
-  <% unless current_user.deletion_requested? %>
-    <%= form_with url: request_account_deletion_path, method: :post do %>
-      <%= password_field_tag :password, nil, placeholder: "Password" %>
-      <%= text_field_tag :reason, nil, placeholder: "Reason (optional)" %>
-      <%= submit_tag "Request account deletion" %>
-    <% end %>
-  <% else %>
+  <% if current_user.deletion_requested? %>
     <p>Deletion scheduled for <%= current_user.deletion_scheduled_at %>.</p>
     <%= form_with url: confirm_account_deletion_path, method: :post do %>
       <%= password_field_tag :password, nil, placeholder: "Password" %>
@@ -25,6 +15,12 @@
     <% end %>
     <% if current_user.super_admin? %>
       <%= button_to "Cancel account deletion", cancel_account_deletion_path, method: :post %>
+    <% end %>
+  <% elsif !current_user.super_admin? %>
+    <%= form_with url: request_account_deletion_path, method: :post do %>
+      <%= password_field_tag :password, nil, placeholder: "Password" %>
+      <%= text_field_tag :reason, nil, placeholder: "Reason (optional)" %>
+      <%= submit_tag "Request account deletion" %>
     <% end %>
   <% end %>
 
