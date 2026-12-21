@@ -23,6 +23,8 @@ gem "jbuilder"
 gem "devise", "~> 5.0", ">= 5.0.4"
 gem "bcrypt", "~> 3.1", ">= 3.1.22"
 gem "password_blocklist", "~> 0.5.0"
+# Soft deletes via acts_as_paranoid; deleted_at marks rows instead of removing them.
+gem "paranoia", "~> 3.1"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]

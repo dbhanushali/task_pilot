@@ -1,5 +1,5 @@
 class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
-  before_action :set_user, only: %i[show update suspend restore purge]
+  before_action :set_user, only: %i[show update suspend restore purge deactivate reactivate cancel_deletion]
 
   def index
     authorize User.new, :index?
@@ -22,15 +22,13 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
   end
 
   def suspend
-    require_admin!
+    require_super_admin!
     @user.suspend!(by: current_user, reason: source_params[:reason])
     render json: { user: user_json(@user.reload) }, status: :ok
-  rescue ArgumentError => error
-    render_error(:unprocessable_content, "invalid_input", error.message)
   end
 
   def restore
-    require_admin!
+    require_super_admin!
     @user.restore!
     render json: { user: user_json(@user.reload) }, status: :ok
   rescue ArgumentError => error
@@ -38,9 +36,33 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
   end
 
   def purge
-    require_admin!
+    require_super_admin!
     @user.purge_account!
     render json: { status: "deleted" }, status: :ok
+  rescue ArgumentError => error
+    render_error(:unprocessable_content, "invalid_input", error.message)
+  end
+
+  def deactivate
+    require_admin!
+    authorize_deactivation!(@user)
+    @user.deactivate!
+    render json: { user: user_json(@user.reload) }, status: :ok
+  end
+
+  def reactivate
+    require_admin!
+    authorize_deactivation!(@user)
+    @user.reactivate!
+    render json: { user: user_json(@user.reload) }, status: :ok
+  rescue ArgumentError => error
+    render_error(:unprocessable_content, "invalid_input", error.message)
+  end
+
+  def cancel_deletion
+    require_super_admin!
+    @user.cancel_deletion!
+    render json: { user: user_json(@user.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
   end
@@ -101,5 +123,16 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
 
   def require_admin!
     raise ApplicationController::NotAuthorizedError unless current_user.admin?
+  end
+
+  def require_super_admin!
+    raise ApplicationController::NotAuthorizedError unless current_user.super_admin?
+  end
+
+  def authorize_deactivation!(target)
+    return if current_user.super_admin?
+    return if current_user.admin? && (current_user.organization_ids.empty? || target.organization_ids.empty? || (current_user.organization_ids & target.organization_ids).any?)
+
+    raise ApplicationController::NotAuthorizedError
   end
 end

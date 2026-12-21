@@ -3,10 +3,12 @@
   <p>Signed in as <%= current_user.name %></p>
   <p>Status: <%= current_user.account_status %></p>
 
-  <% if current_user.deactivated? %>
-    <%= button_to "Reactivate account", reactivate_account_path, method: :post %>
-  <% else %>
-    <%= button_to "Deactivate account", deactivate_account_path, method: :post %>
+  <% if current_user.admin? %>
+    <% if current_user.deactivated? %>
+      <%= button_to "Reactivate account", reactivate_account_path, method: :post %>
+    <% else %>
+      <%= button_to "Deactivate account", deactivate_account_path, method: :post %>
+    <% end %>
   <% end %>
 
   <% unless current_user.deletion_requested? %>
@@ -21,7 +23,9 @@
       <%= password_field_tag :password, nil, placeholder: "Password" %>
       <%= submit_tag "Confirm account deletion" %>
     <% end %>
-    <%= button_to "Cancel account deletion", cancel_account_deletion_path, method: :post %>
+    <% if current_user.super_admin? %>
+      <%= button_to "Cancel account deletion", cancel_account_deletion_path, method: :post %>
+    <% end %>
   <% end %>
 
   <%= link_to "Dashboard", dashboard_path %>

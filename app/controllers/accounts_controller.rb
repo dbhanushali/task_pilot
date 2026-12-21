@@ -6,13 +6,15 @@ class AccountsController < ApplicationController
   end
 
   def deactivate
+    return unless require_admin!
+
     current_user.deactivate!
     redirect_to account_path, status: :see_other, notice: "Account deactivated."
-  rescue ArgumentError => error
-    redirect_to account_path, status: :see_other, alert: error.message
   end
 
   def reactivate
+    return unless require_admin!
+
     current_user.reactivate!
     redirect_to account_path, status: :see_other, notice: "Account reactivated."
   rescue ArgumentError => error
@@ -34,6 +36,8 @@ class AccountsController < ApplicationController
   end
 
   def cancel_deletion
+    return unless require_super_admin!
+
     current_user.cancel_deletion!
     redirect_to account_path, status: :see_other, notice: "Account deletion cancelled."
   rescue ArgumentError => error
@@ -44,5 +48,19 @@ class AccountsController < ApplicationController
 
   def require_authentication
     redirect_to login_path, status: :see_other unless user_signed_in?
+  end
+
+  def require_admin!
+    return true if current_user&.admin?
+
+    redirect_to dashboard_path, status: :see_other, alert: "You are not authorized."
+    false
+  end
+
+  def require_super_admin!
+    return true if current_user&.super_admin?
+
+    redirect_to dashboard_path, status: :see_other, alert: "You are not authorized."
+    false
   end
 end

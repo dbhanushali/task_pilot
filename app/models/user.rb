@@ -203,6 +203,8 @@ class User < ApplicationRecord
   end
 
   def restore!
+    raise ArgumentError, "account is not suspended" unless suspended?
+
     update!(suspended_at: nil, suspended_by_id: nil)
   end
 
@@ -228,6 +230,8 @@ class User < ApplicationRecord
   end
 
   def cancel_deletion!
+    raise ArgumentError, "deletion is not requested" unless deletion_requested? || deletion_scheduled?
+
     update!(
       deletion_cancelled_at: Time.current,
       deletion_requested_at: nil,
@@ -237,13 +241,15 @@ class User < ApplicationRecord
   end
 
   def purge_account!
+    raise ArgumentError, "deletion is not confirmed" unless deletion_confirmed_at.present?
+
     transaction do
-      sessions.destroy_all
-      user_roles.destroy_all
-      memberships.destroy_all
-      registration_deliveries.destroy_all
-      registration_policy_acceptances.destroy_all
-      destroy!
+      sessions.delete_all
+      user_roles.delete_all
+      memberships.delete_all
+      registration_deliveries.delete_all
+      registration_policy_acceptances.delete_all
+      really_destroy!
     end
   end
 

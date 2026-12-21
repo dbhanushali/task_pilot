@@ -249,6 +249,8 @@ GEM
       prism (>= 1.4.0)
       zeitwerk (>= 2.6.1)
     parallel (2.3.0)
+    paranoia (3.1.0)
+      activerecord (>= 7, < 8.2)
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
@@ -480,6 +482,7 @@ DEPENDENCIES
   kamal
   letter_opener (~> 1.10)
   packwerk (~> 3.2)
+  paranoia (~> 3.1)
   password_blocklist (~> 0.5.0)
   pg (~> 1.1)
   propshaft
@@ -594,6 +597,7 @@ CHECKSUMS
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   packwerk (3.4.0) sha256=2d1dafa672a902451a00a621a4caf37a8af987332026f1a88902e27c245c4ce2
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
+  paranoia (3.1.0) sha256=36574a46e8df663d0da7d9008e987b72a6a9eccee13c058b7094acc810e39f52
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
   password_blocklist (0.5.0) sha256=8904e381b8f6bb2552da36bd74f2bdcedcb942d773d1b9f9aa214f518b729265
   pg (1.7.1) sha256=e03adf331a67554b3123289a562878089f630d434a00c6980098ef54c2a70f42

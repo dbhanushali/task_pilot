@@ -3,20 +3,60 @@ module Admin
     before_action :require_admin
 
     def index
-      @users = User.order(:id)
+      if current_user.super_admin?
+        @users = User.order(:id)
+      else
+        @users = User.joins(:memberships).where(memberships: { organization_id: current_user.organization_ids }).distinct.order(:id)
+      end
     end
 
-    def suspend
+    def deactivate
       user = User.find(params[:id])
-      user.suspend!(by: current_user, reason: params[:reason])
-      redirect_to admin_users_path, status: :see_other, notice: "User suspended."
+      return unless authorize_user!(user)
+
+      user.deactivate!
+      redirect_to admin_users_path, status: :see_other, notice: "User deactivated."
+    rescue ActiveRecord::RecordNotFound
+      redirect_to admin_users_path, status: :see_other, alert: "User not found."
+    end
+
+    def reactivate
+      user = User.find(params[:id])
+      return unless authorize_user!(user)
+
+      user.reactivate!
+      redirect_to admin_users_path, status: :see_other, notice: "User reactivated."
     rescue ActiveRecord::RecordNotFound
       redirect_to admin_users_path, status: :see_other, alert: "User not found."
     rescue ArgumentError => error
       redirect_to admin_users_path, status: :see_other, alert: error.message
     end
 
+    def cancel_deletion
+      return unless require_super_admin!
+
+      user = User.find(params[:id])
+      user.cancel_deletion!
+      redirect_to admin_users_path, status: :see_other, notice: "Account deletion cancelled."
+    rescue ActiveRecord::RecordNotFound
+      redirect_to admin_users_path, status: :see_other, alert: "User not found."
+    rescue ArgumentError => error
+      redirect_to admin_users_path, status: :see_other, alert: error.message
+    end
+
+    def suspend
+      return unless require_super_admin!
+
+      user = User.find(params[:id])
+      user.suspend!(by: current_user, reason: params[:reason])
+      redirect_to admin_users_path, status: :see_other, notice: "User suspended."
+    rescue ActiveRecord::RecordNotFound
+      redirect_to admin_users_path, status: :see_other, alert: "User not found."
+    end
+
     def restore
+      return unless require_super_admin!
+
       user = User.find(params[:id])
       user.restore!
       redirect_to admin_users_path, status: :see_other, notice: "User restored."
@@ -27,6 +67,8 @@ module Admin
     end
 
     def purge
+      return unless require_super_admin!
+
       user = User.find(params[:id])
       user.purge_account!
       redirect_to admin_users_path, status: :see_other, notice: "User purged."
@@ -39,7 +81,25 @@ module Admin
     private
 
     def require_admin
-      redirect_to(user_signed_in? ? dashboard_path : login_path, status: :see_other, alert: "You are not authorized.") unless current_user&.admin?
+      return true if current_user&.admin?
+
+      redirect_to dashboard_path, status: :see_other, alert: "You are not authorized."
+      false
+    end
+
+    def require_super_admin!
+      return true if current_user&.super_admin?
+
+      redirect_to dashboard_path, status: :see_other, alert: "You are not authorized."
+      false
+    end
+
+    def authorize_user!(user)
+      return true if current_user.super_admin?
+      return true if current_user.admin? && (current_user.organization_ids.empty? || user.organization_ids.empty? || (current_user.organization_ids & user.organization_ids).any?)
+
+      redirect_to(admin_users_path, status: :see_other, alert: "You are not authorized.")
+      false
     end
   end
 end

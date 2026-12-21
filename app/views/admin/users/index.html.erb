@@ -12,12 +12,24 @@
           <td><%= user.email %></td>
           <td><%= user.account_status %></td>
           <td>
-            <% unless user.suspended? %>
-              <%= button_to "Suspend", suspend_admin_user_path(user), method: :post %>
-            <% else %>
-              <%= button_to "Restore", restore_admin_user_path(user), method: :post %>
+            <% if current_user.admin? %>
+              <% if user.deactivated? %>
+                <%= button_to "Reactivate", reactivate_admin_user_path(user), method: :post %>
+              <% else %>
+                <%= button_to "Deactivate", deactivate_admin_user_path(user), method: :post %>
+              <% end %>
             <% end %>
-            <%= button_to "Purge", purge_admin_user_path(user), method: :post %>
+            <% if current_user.super_admin? %>
+              <% if user.suspended? %>
+                <%= button_to "Restore", restore_admin_user_path(user), method: :post %>
+              <% else %>
+                <%= button_to "Suspend", suspend_admin_user_path(user), method: :post %>
+              <% end %>
+              <% if user.deletion_requested? || user.deletion_scheduled? %>
+                <%= button_to "Cancel deletion", cancel_deletion_admin_user_path(user), method: :post %>
+              <% end %>
+              <%= button_to "Purge", purge_admin_user_path(user), method: :post %>
+            <% end %>
           </td>
         </tr>
       <% end %>

@@ -46,8 +46,11 @@ Rails.application.routes.draw do
       end
       resources :users, only: %i[index show update], controller: "users" do
         member do
+          post "deactivate", to: "users#deactivate"
+          post "reactivate", to: "users#reactivate"
           post "suspend", to: "users#suspend"
           post "restore", to: "users#restore"
+          post "cancel_deletion", to: "users#cancel_deletion"
           post "purge", to: "users#purge"
         end
       end
@@ -83,8 +86,11 @@ Rails.application.routes.draw do
   namespace :admin, path: "admin" do
     resources :users, only: %i[index], controller: "users" do
       member do
+        post :deactivate
+        post :reactivate
         post :suspend
         post :restore
+        post :cancel_deletion
         post :purge
       end
     end

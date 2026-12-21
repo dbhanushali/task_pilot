@@ -1,12 +1,12 @@
 class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
   def deactivate
+    require_admin!
     current_user.deactivate!
     render json: { user: account_json(current_user.reload) }, status: :ok
-  rescue ArgumentError => error
-    render_error(:unprocessable_content, "invalid_input", error.message)
   end
 
   def reactivate
+    require_admin!
     current_user.reactivate!
     render json: { user: account_json(current_user.reload) }, status: :ok
   rescue ArgumentError => error
@@ -31,6 +31,7 @@ class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
   end
 
   def cancel_deletion
+    require_super_admin!
     current_user.cancel_deletion!
     render json: { user: account_json(current_user.reload) }, status: :ok
   rescue ArgumentError => error
@@ -38,6 +39,14 @@ class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
   end
 
   private
+
+  def require_admin!
+    raise ApplicationController::NotAuthorizedError unless current_user.admin?
+  end
+
+  def require_super_admin!
+    raise ApplicationController::NotAuthorizedError unless current_user.super_admin?
+  end
 
   def deletion_password
     source_params[:password].to_s
