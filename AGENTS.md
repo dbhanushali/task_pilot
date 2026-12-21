@@ -116,6 +116,7 @@ Document material deviations and their justification.
 
 Do not:
 
+- Commit, stage, or run `git add` for any file unless the user explicitly requests it.
 - Invent nonexistent methods, gems or APIs.
 - Introduce unrelated changes.
 - Delete existing functionality without authorization.

@@ -1,5 +1,5 @@
 class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
-  before_action :set_user, only: %i[show update]
+  before_action :set_user, only: %i[show update suspend restore purge]
 
   def index
     authorize User.new, :index?
@@ -19,6 +19,30 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
     render json: { user: user_json(@user.reload) }, status: :ok
   rescue ActiveRecord::RecordInvalid => error
     render_error(:unprocessable_content, "invalid_input", "User could not be updated.", fields: error.record.errors.to_hash.transform_keys(&:to_s).transform_values { |messages| messages.first.to_s })
+  end
+
+  def suspend
+    require_admin!
+    @user.suspend!(by: current_user, reason: source_params[:reason])
+    render json: { user: user_json(@user.reload) }, status: :ok
+  rescue ArgumentError => error
+    render_error(:unprocessable_content, "invalid_input", error.message)
+  end
+
+  def restore
+    require_admin!
+    @user.restore!
+    render json: { user: user_json(@user.reload) }, status: :ok
+  rescue ArgumentError => error
+    render_error(:unprocessable_content, "invalid_input", error.message)
+  end
+
+  def purge
+    require_admin!
+    @user.purge_account!
+    render json: { status: "deleted" }, status: :ok
+  rescue ArgumentError => error
+    render_error(:unprocessable_content, "invalid_input", error.message)
   end
 
   private
@@ -64,7 +88,18 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
       email: user.email,
       admin: user.admin?,
       super_admin: user.super_admin?,
-      roles: user.roles.map(&:name)
+      roles: user.roles.map(&:name),
+      account_status: user.account_status,
+      deactivated_at: user.deactivated_at,
+      suspended_at: user.suspended_at,
+      deletion_requested_at: user.deletion_requested_at,
+      deletion_scheduled_at: user.deletion_scheduled_at,
+      deletion_confirmed_at: user.deletion_confirmed_at,
+      deletion_cancelled_at: user.deletion_cancelled_at
     }
+  end
+
+  def require_admin!
+    raise ApplicationController::NotAuthorizedError unless current_user.admin?
   end
 end

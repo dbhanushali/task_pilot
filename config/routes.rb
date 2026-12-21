@@ -37,7 +37,20 @@ Rails.application.routes.draw do
       put "passwords", to: "passwords#update"
       get "me", to: "me#show"
       get "admin", to: "admin#index"
-      resources :users, only: %i[index show update], controller: "users"
+      resource :account, only: [] do
+        post "deactivate", to: "accounts#deactivate"
+        post "reactivate", to: "accounts#reactivate"
+        post "request_deletion", to: "accounts#request_deletion"
+        post "confirm_deletion", to: "accounts#confirm_deletion"
+        post "cancel_deletion", to: "accounts#cancel_deletion"
+      end
+      resources :users, only: %i[index show update], controller: "users" do
+        member do
+          post "suspend", to: "users#suspend"
+          post "restore", to: "users#restore"
+          post "purge", to: "users#purge"
+        end
+      end
       resources :roles, only: %i[index show create update destroy], controller: "roles"
       resources :permissions, only: %i[index], controller: "permissions"
       resources :role_assignments, only: %i[create destroy], controller: "role_assignments"
@@ -67,6 +80,21 @@ Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: :logout, format: false
   get "/dashboard", to: "dashboard#index", as: :dashboard, format: false
   get "/admin", to: "admin#index", as: :admin, format: false
+  namespace :admin, path: "admin" do
+    resources :users, only: %i[index], controller: "users" do
+      member do
+        post :suspend
+        post :restore
+        post :purge
+      end
+    end
+  end
+  get "/account", to: "accounts#show", as: :account, format: false
+  post "/account/deactivate", to: "accounts#deactivate", as: :deactivate_account, format: false
+  post "/account/reactivate", to: "accounts#reactivate", as: :reactivate_account, format: false
+  post "/account/request_deletion", to: "accounts#request_deletion", as: :request_account_deletion, format: false
+  post "/account/confirm_deletion", to: "accounts#confirm_deletion", as: :confirm_account_deletion, format: false
+  post "/account/cancel_deletion", to: "accounts#cancel_deletion", as: :cancel_account_deletion, format: false
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

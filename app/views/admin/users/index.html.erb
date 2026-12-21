@@ -1,0 +1,27 @@
+<main class="authentication-page">
+  <h1>User Management</h1>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr>
+          <td><%= user.id %></td>
+          <td><%= user.name %></td>
+          <td><%= user.email %></td>
+          <td><%= user.account_status %></td>
+          <td>
+            <% unless user.suspended? %>
+              <%= button_to "Suspend", suspend_admin_user_path(user), method: :post %>
+            <% else %>
+              <%= button_to "Restore", restore_admin_user_path(user), method: :post %>
+            <% end %>
+            <%= button_to "Purge", purge_admin_user_path(user), method: :post %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <%= link_to "Administration", admin_path %>
+</main>

@@ -26,6 +26,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy, class_name: "Session", inverse_of: :user
   has_many :user_roles, dependent: :destroy, inverse_of: :user
   has_many :roles, through: :user_roles
+  belongs_to :suspended_by, class_name: "User", optional: true
 
   after_create_commit :assign_default_user_role
 
@@ -69,7 +70,7 @@ class User < ApplicationRecord
   end
 
   def active_for_authentication?
-    super && !registration_pending? && !registration_retired? && encrypted_password.present?
+    super && !registration_pending? && !registration_retired? && encrypted_password.present? && !suspended?
   end
 
   def access_locked?(now = Time.current)
@@ -128,9 +129,124 @@ class User < ApplicationRecord
     user_roles.joins(role: :permissions).where(scope_type: scope_type, scope_id: scope_id, permissions: { name: name }).exists?
   end
 
+  ACCOUNT_DELETION_GRACE_PERIOD = 30.days
+
   def admin?
     has_role?("admin") || super_admin?
   end
+
+  def account_status
+    return "pending" if registration_pending?
+    return "locked" if access_locked?
+    return "suspended" if suspended_at.present?
+    return "deactivated" if deactivated_at.present?
+    return "deletion_requested" if deletion_requested_at.present? && deletion_confirmed_at.blank?
+
+    "active"
+  end
+
+  def pending?
+    registration_pending?
+  end
+
+  def active?
+    account_status == "active"
+  end
+
+  def status
+    account_status
+  end
+
+  def locked?
+    access_locked?
+  end
+
+  def suspended?
+    suspended_at.present?
+  end
+
+  def deactivated?
+    deactivated_at.present?
+  end
+
+  def deletion_requested?
+    deletion_requested_at.present? && deletion_confirmed_at.blank?
+  end
+
+  def deletion_scheduled?
+    deletion_scheduled_at.present? && deletion_cancelled_at.blank? && deletion_confirmed_at.blank?
+  end
+
+  def deactivate!
+    transaction do
+      update!(deactivated_at: Time.current)
+      sessions.update_all(revoked_at: Time.current)
+    end
+  end
+
+  def reactivate!
+    raise ArgumentError, "account is not deactivated" unless deactivated?
+    raise ArgumentError, "account is suspended" if suspended?
+
+    update!(deactivated_at: nil)
+  end
+
+  def suspend!(by:, reason: nil)
+    transaction do
+      update!(
+        suspended_at: Time.current,
+        suspended_by: by,
+        deletion_reason: reason
+      )
+      sessions.update_all(revoked_at: Time.current)
+    end
+  end
+
+  def restore!
+    update!(suspended_at: nil, suspended_by_id: nil)
+  end
+
+  def request_deletion!(password:, reason: nil)
+    raise ArgumentError, "invalid password" unless valid_password?(password)
+
+    transaction do
+      update!(
+        deletion_requested_at: Time.current,
+        deletion_scheduled_at: Time.current + ACCOUNT_DELETION_GRACE_PERIOD,
+        deletion_reason: reason,
+        deletion_cancelled_at: nil,
+        deletion_confirmed_at: nil
+      )
+    end
+  end
+
+  def confirm_deletion!(password:)
+    raise ArgumentError, "invalid password" unless valid_password?(password)
+    raise ArgumentError, "deletion is not requested" unless deletion_requested?
+
+    update!(deletion_confirmed_at: Time.current)
+  end
+
+  def cancel_deletion!
+    update!(
+      deletion_cancelled_at: Time.current,
+      deletion_requested_at: nil,
+      deletion_scheduled_at: nil,
+      deletion_confirmed_at: nil
+    )
+  end
+
+  def purge_account!
+    transaction do
+      sessions.destroy_all
+      user_roles.destroy_all
+      memberships.destroy_all
+      registration_deliveries.destroy_all
+      registration_policy_acceptances.destroy_all
+      destroy!
+    end
+  end
+
 
   def super_admin?
     has_role?("super_admin")
