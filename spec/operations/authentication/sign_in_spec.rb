@@ -57,6 +57,18 @@ RSpec.describe Authentication::SignIn do
     end
   end
 
+  it "rejects deactivated and suspended identities with valid passwords" do
+    deactivated = create_identity(email: "deactivated@example.test", deactivated_at: Time.current)
+    suspended = create_identity(email: "suspended@example.test", suspended_at: Time.current)
+
+    [ deactivated, suspended ].each do |user|
+      expect(user.valid_password?(password)).to be(true)
+      expect(user.active_for_authentication?).to be(false)
+      result = described_class.call(attributes.merge("email" => user.email))
+      expect(result).to eq(described_class::INVALID_CREDENTIALS)
+    end
+  end
+
   it "returns an unconfirmed status only after a valid password" do
     unconfirmed = create_identity(email: "unconfirmed@example.test", confirmed_at: nil)
 

@@ -25,10 +25,5 @@ RSpec.describe AccountsController, type: :controller do
       allow(controller).to receive(:require_super_admin!).and_return(false)
       controller.send(:cancel_deletion)
     end
-
-    it "covers the early return in reactivate" do
-      allow(controller).to receive(:require_admin!).and_return(false)
-      controller.send(:reactivate)
-    end
   end
 end

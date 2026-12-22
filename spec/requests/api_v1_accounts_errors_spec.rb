@@ -38,11 +38,6 @@ RSpec.describe "Account management API errors", type: :request do
 
     before { sign_in(admin.email) }
 
-    it "rejects reactivation when not deactivated" do
-      post "/api/v1/account/reactivate", params: {}.to_json, headers: { "CONTENT_TYPE" => "application/json" }
-      expect(response).to have_http_status(:unprocessable_content)
-    end
-
     it "rejects deletion request with the wrong password" do
       post "/api/v1/account/request_deletion", params: { password: "wrong" }.to_json, headers: { "CONTENT_TYPE" => "application/json" }
       expect(response).to have_http_status(:unprocessable_content)

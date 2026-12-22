@@ -73,7 +73,7 @@ class User < ApplicationRecord
   end
 
   def active_for_authentication?
-    super && !registration_pending? && !registration_retired? && encrypted_password.present? && !suspended?
+    super && !registration_pending? && !registration_retired? && encrypted_password.present? && !suspended? && !deactivated?
   end
 
   def access_locked?(now = Time.current)

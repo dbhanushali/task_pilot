@@ -12,15 +12,6 @@ class AccountsController < ApplicationController
     redirect_to account_path, status: :see_other, notice: "Account deactivated."
   end
 
-  def reactivate
-    return unless require_admin!
-
-    current_user.reactivate!
-    redirect_to account_path, status: :see_other, notice: "Account reactivated."
-  rescue ArgumentError => error
-    redirect_to account_path, status: :see_other, alert: error.message
-  end
-
   def request_deletion
     current_user.request_deletion!(password: params[:password].to_s, reason: params[:reason])
     redirect_to account_path, status: :see_other, notice: "Account deletion requested."

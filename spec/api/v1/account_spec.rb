@@ -34,27 +34,6 @@ RSpec.describe "Account management contract", type: :request do
     end
   end
 
-  path "/api/v1/account/reactivate" do
-    post "Reactivate account" do
-      tags "Account"
-      consumes "application/json"
-      produces "application/json"
-      parameter name: :payload, in: :body, required: true, schema: { type: :object }
-      response "200", "reactivated" do
-        before do
-          Role.ensure_defaults!
-          user = User.create!(name: "Admin", email: "reactivate@example.test", password: password, confirmed_at: Time.current)
-          user.roles << Role.find_by(name: "admin")
-          user.deactivate!
-          sign_in(user.email)
-        end
-        let(:payload) { {} }
-        schema type: :object
-        run_test!
-      end
-    end
-  end
-
   path "/api/v1/account/request_deletion" do
     post "Request account deletion" do
       tags "Account"

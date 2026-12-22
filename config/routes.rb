@@ -39,7 +39,6 @@ Rails.application.routes.draw do
       get "admin", to: "admin#index"
       resource :account, only: [] do
         post "deactivate", to: "accounts#deactivate"
-        post "reactivate", to: "accounts#reactivate"
         post "request_deletion", to: "accounts#request_deletion"
         post "confirm_deletion", to: "accounts#confirm_deletion"
         post "cancel_deletion", to: "accounts#cancel_deletion"
@@ -97,7 +96,6 @@ Rails.application.routes.draw do
   end
   get "/account", to: "accounts#show", as: :account, format: false
   post "/account/deactivate", to: "accounts#deactivate", as: :deactivate_account, format: false
-  post "/account/reactivate", to: "accounts#reactivate", as: :reactivate_account, format: false
   post "/account/request_deletion", to: "accounts#request_deletion", as: :request_account_deletion, format: false
   post "/account/confirm_deletion", to: "accounts#confirm_deletion", as: :confirm_account_deletion, format: false
   post "/account/cancel_deletion", to: "accounts#cancel_deletion", as: :cancel_account_deletion, format: false

@@ -44,17 +44,11 @@ RSpec.describe "Account management", type: :request do
       expect(response).to redirect_to("/dashboard")
     end
 
-    it "reactivates a deactivated account" do
+    it "does not allow a deactivated account to sign in" do
       admin.deactivate!
-      sign_in(admin.email)
-      post "/account/reactivate"
-      expect(response).to redirect_to("/account")
-      expect(admin.reload.deactivated?).to be(false)
-    end
-
-    it "rejects reactivation when the account is not deactivated" do
-      post "/account/reactivate"
-      expect(response).to redirect_to("/account")
+      post "/api/v1/sessions", params: { email: admin.email, password: password }.to_json,
+        headers: { "CONTENT_TYPE" => "application/json" }
+      expect(response).to have_http_status(:unauthorized)
     end
 
     it "requests deletion with the correct password" do
