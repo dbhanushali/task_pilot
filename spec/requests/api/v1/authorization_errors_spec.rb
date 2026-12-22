@@ -33,6 +33,16 @@ RSpec.describe "Authorization JSON API errors", type: :request do
     expect(response).to have_http_status(:forbidden)
   end
 
+  it "ignores unsupported role assignment scope types" do
+    admin = User.create!(name: "Admin", email: "scopescope@example.test", password: password, confirmed_at: Time.current)
+    admin.roles << Role.find_by(name: "admin")
+    target = User.create!(name: "Target", email: "scopetarget@example.test", password: password, confirmed_at: Time.current)
+    sign_in(admin.email)
+    post "/api/v1/role_assignments", params: { role_assignment: { user_id: target.id, role_id: Role.find_by(name: "admin").id, scope_type: "User", scope_id: target.id } }.to_json,
+      headers: { "CONTENT_TYPE" => "application/json" }
+    expect(response).to have_http_status(:created)
+  end
+
   it "denies role assignment without permission" do
     user = User.create!(name: "User", email: "ra@example.test", password: password, confirmed_at: Time.current)
     sign_in(user.email)

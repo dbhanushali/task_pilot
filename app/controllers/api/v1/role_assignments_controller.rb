@@ -1,4 +1,6 @@
 class Api::V1::RoleAssignmentsController < Api::V1::AuthenticatedBaseController
+  ALLOWED_SCOPE_TYPES = %w[Organization].freeze
+
   before_action :set_assignment, only: %i[destroy]
 
   def create
@@ -62,6 +64,7 @@ class Api::V1::RoleAssignmentsController < Api::V1::AuthenticatedBaseController
     type = params[:scope_type]
     id = params[:scope_id]
     return nil if type.blank? || id.blank?
+    return nil unless ALLOWED_SCOPE_TYPES.include?(type)
 
     type.constantize.find_by(id: id)
   end

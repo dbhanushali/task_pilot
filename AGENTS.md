@@ -105,6 +105,7 @@ Document material deviations and their justification.
 - Maintain responsive and accessible interfaces.
 - Validate inputs and enforce authorization.
 - Protect user data isolation.
+- Audit every state-changing, privileged, authentication, authorization, account, role, admin, or sensitive-data action with `AuditEvent.record!` (backed by `Audited::Audit`), including actor, target, action, result, timestamp, IP address, user agent, and request id. Audit failures must be logged and must not silently disappear. New controllers, operations, jobs, or endpoints that introduce such actions are incomplete until their audit call and tests are added.
 - Use database constraints where appropriate.
 - Handle failure scenarios.
 - Prevent unnecessary database queries.
