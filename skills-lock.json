@@ -451,18 +451,6 @@
       "skillPath": "cli-tool/components/skills/security/windows-privilege-escalation/SKILL.md",
       "computedHash": "e4c842adb14d157d621c909764ee04b06691136b5cd5dea6f66a515e7fbc394e"
     },
-    "WooCommerce Automation": {
-      "source": "claude-office-skills/skills",
-      "sourceType": "github",
-      "skillPath": "woocommerce-automation/SKILL.md",
-      "computedHash": "832db54e74ae306ec8547c400cc19e2e4ddb783932f042faaadbcdff7be233db"
-    },
-    "WordPress Penetration Testing": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/security/wordpress-penetration-testing/SKILL.md",
-      "computedHash": "40ba50b4403012bf1b6583c8a70b5ab7d807f7e18f07acc32219b7ce6600fe18"
-    },
     "Writing Hookify Rules": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -474,12 +462,6 @@
       "sourceType": "github",
       "skillPath": "youtube-automation/SKILL.md",
       "computedHash": "56c9207546e26c117fc0093ae533ceaaf3ccf0a61070a38a75a1a6d5a00b0c4e"
-    },
-    "Zendesk Automation": {
-      "source": "claude-office-skills/skills",
-      "sourceType": "github",
-      "skillPath": "zendesk-automation/SKILL.md",
-      "computedHash": "0f7bb55289553cff9a5c45847b18b07c94a251dd3f9c7e449df3bdda31b6a45a"
     },
     "ab-test-setup": {
       "source": "davila7/claude-code-templates",
@@ -1267,12 +1249,6 @@
       "skillPath": "cli-tool/components/skills/scientific/astropy/SKILL.md",
       "computedHash": "93585bf67a11ee7e73f0ad3f72e16185b720fd980a57fea6bff433511fe023c4"
     },
-    "async-python-patterns": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/development/async-python-patterns/SKILL.md",
-      "computedHash": "abb962c78854cc399f166cef67922dd45518e9efd0e4fe5c90c38fdcd2e1b081"
-    },
     "attribution": {
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
@@ -1368,12 +1344,6 @@
       "sourceType": "github",
       "skillPath": ".github/skills/awesome-copilot-plugin-review/SKILL.md",
       "computedHash": "4d94df70e27d5f545188df9bde82283c7966f83e4124a7e9124c786846d1aae8"
-    },
-    "aws-cdk-python-setup": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/aws-cdk-python-setup/SKILL.md",
-      "computedHash": "6aa92139f8058346ee07e49a9f2bdfb6e743ed128eeab86a6176f86e3fc080a4"
     },
     "aws-cloudwatch-investigation": {
       "source": "github/awesome-copilot",
@@ -1638,12 +1608,6 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/biomni/SKILL.md",
       "computedHash": "0988830a2d1d659f2fa05f059fdb92cd91647e30dd3a056abdfd48bc9ca46cc8"
-    },
-    "biopython": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/scientific/biopython/SKILL.md",
-      "computedHash": "1b4441e101d4582dd3325cc0aeac6b26c0dea810387b489024f0f8f629300d61"
     },
     "biorxiv-database": {
       "source": "davila7/claude-code-templates",
@@ -3763,29 +3727,11 @@
       "skillPath": "plugins/vertical-plugins/investment-banking/skills/datapack-builder/SKILL.md",
       "computedHash": "cce2626741bf1a34e300afedd538bcbcdc3e8ba2f9b3df333a62ef91538ad6db"
     },
-    "dataverse-python-advanced-patterns": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/dataverse-python-advanced-patterns/SKILL.md",
-      "computedHash": "dd4f65b62c3b702c7dfc14a4e19caaa9ab3515e87a1d7e110482d9ba19469bd0"
-    },
-    "dataverse-python-production-code": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/dataverse-python-production-code/SKILL.md",
-      "computedHash": "7299422fdb42dcede45a761921656a6450c476388731288a6e5afb0303f1d25d"
-    },
     "dataverse-python-quickstart": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
       "skillPath": "skills/dataverse-python-quickstart/SKILL.md",
       "computedHash": "624493386b6fec1df180fcf5393a408c50f9aeb971580a2fff4dbab21118d682"
-    },
-    "dataverse-python-usecase-builder": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/dataverse-python-usecase-builder/SKILL.md",
-      "computedHash": "f2350c6a1f6c297e910afc0f63b2530b2b76e3880dd6285d1de17d3d082a7a0b"
     },
     "dcf-model": {
       "source": "anthropics/financial-services",
@@ -3894,12 +3840,6 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/deepchem/SKILL.md",
       "computedHash": "06165274e2bdaf5f3eca232bb51174aa825da76577affa9a2480e0b339b9d147"
-    },
-    "deepseek-harness-setup": {
-      "source": "affaan-m/ecc",
-      "sourceType": "github",
-      "skillPath": "skills/deepseek-harness-setup/SKILL.md",
-      "computedHash": "88e46d0773cf457555c10ce9093b03413a34cdfbcd7d4d542283429678ca5d4b"
     },
     "deeptools": {
       "source": "davila7/claude-code-templates",
@@ -5520,12 +5460,6 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/generate-image/SKILL.md",
       "computedHash": "ce56ac82816aa15288bdb105feba6bb44df701d46d72c6e7cb5b0a04895ee0ea"
-    },
-    "generating-python-installer": {
-      "source": "affaan-m/ecc",
-      "sourceType": "github",
-      "skillPath": "skills/generating-python-installer/SKILL.md",
-      "computedHash": "d56c6357b28216dbda0ea6c6ac6a23a8ce1521b8f0da7d4dca7cb9c808f92181"
     },
     "geniml": {
       "source": "davila7/claude-code-templates",
@@ -9811,48 +9745,6 @@
       "skillPath": "skills/pytest-coverage/SKILL.md",
       "computedHash": "e21606786ff6b60cddc117992d3c7e9a6ee42b242014a2e7bbebeebe966e826a"
     },
-    "python-azure-iot-edge-modules": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/python-azure-iot-edge-modules/SKILL.md",
-      "computedHash": "9451ee2ccb0b1da77e7eb6b42124c50f9419cf9219a4eb84d198ff42b0a9e0ad"
-    },
-    "python-mcp-server-generator": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/python-mcp-server-generator/SKILL.md",
-      "computedHash": "c56654f26edbf18b482a5c35f2569d633692ed311b09d3aa40423a1813981d7c"
-    },
-    "python-patterns": {
-      "source": "affaan-m/ecc",
-      "sourceType": "github",
-      "skillPath": "skills/python-patterns/SKILL.md",
-      "computedHash": "3ce7d51e18d3e2fa79635e569e73a8d269bc484ff1095fae7c414543f023e95e"
-    },
-    "python-pro": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/development/python-pro/SKILL.md",
-      "computedHash": "3e15db5e122591ccaa0ff3c199a52f1754828ea13b54863764ab87a5e93e0e96"
-    },
-    "python-pypi-package-builder": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/python-pypi-package-builder/SKILL.md",
-      "computedHash": "8873ae86fc80659e5cdfc005c29193ac7fb976fbc9335c2a05194323d60d0e84"
-    },
-    "python-testing": {
-      "source": "affaan-m/ecc",
-      "sourceType": "github",
-      "skillPath": "skills/python-testing/SKILL.md",
-      "computedHash": "f057c2d50d29efe29a1f9e7ac3bc11ebb60f773c5b3831fe2b9cf9ad6786d755"
-    },
-    "python-testing-patterns": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/development/python-testing-patterns/SKILL.md",
-      "computedHash": "96ccf5337f73e6906c050980dfc3fd22adaa61da6b548f839cef1b6e1074f00a"
-    },
     "pytorch-lightning": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -13153,12 +13045,6 @@
       "skillPath": "skills/vscode-ext-localization/SKILL.md",
       "computedHash": "d35790138865dae71d8627c11c398b3eda6f00c23f34f51f9b6fd01ed1e21ced"
     },
-    "vue-patterns": {
-      "source": "affaan-m/ecc",
-      "sourceType": "github",
-      "skillPath": "skills/vue-patterns/SKILL.md",
-      "computedHash": "0fd03b3c1f40323f61b65f6033cdb6e332e8367cbccb11b2b02159f5a10679ba"
-    },
     "vulnerability-scanner": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -13278,18 +13164,6 @@
       "sourceType": "github",
       "skillPath": "skills/what-context-needed/SKILL.md",
       "computedHash": "9a7c2542d4fc0e2868de10c2254b3f7b24b406501e3dd35f27d254fddf0f8367"
-    },
-    "whatsapp-automation": {
-      "source": "claude-office-skills/skills",
-      "sourceType": "github",
-      "skillPath": "whatsapp-automation/SKILL.md",
-      "computedHash": "e2d1e6e888803e24a5ac4bde08a9cac434d9911f0d3c2ba4e9cc7edf11dc5f08"
-    },
-    "windows-desktop-e2e": {
-      "source": "affaan-m/ecc",
-      "sourceType": "github",
-      "skillPath": "skills/windows-desktop-e2e/SKILL.md",
-      "computedHash": "9a7dad552c7ddcc29e43b65f1c05516a1905f6962fdca56ed6b14f80dad974d9"
     },
     "winmd-api-search": {
       "source": "github/awesome-copilot",
@@ -13447,23 +13321,11 @@
       "skillPath": "skills/xlsx/SKILL.md",
       "computedHash": "42b8412ad20fc3733b1a1a49a25d1ded979980b7a2d60958d53f2bc9c4822f0d"
     },
-    "xlsx-author": {
-      "source": "anthropics/financial-services",
-      "sourceType": "github",
-      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/xlsx-author/SKILL.md",
-      "computedHash": "98b55e4a1b56dde97c99b1a3fa90b53bf51c4dc091efedd0f8289f73e66571b3"
-    },
     "xlsx-manipulation": {
       "source": "claude-office-skills/skills",
       "sourceType": "github",
       "skillPath": "xlsx-manipulation/SKILL.md",
       "computedHash": "8ff345006ea94c56d09b9ee2324b14be93050ce164370e2c89cacbb6ca0c539e"
-    },
-    "xlsx-official": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/document-processing/xlsx-official/SKILL.md",
-      "computedHash": "04b6378e16c020987c2944e070b93a0013bab0e72dbf71494bea2cc4a5440d47"
     },
     "yeet": {
       "source": "davila7/claude-code-templates",
@@ -13482,18 +13344,6 @@
       "sourceType": "github",
       "skillPath": "video-downloader/SKILL.md",
       "computedHash": "3e4e2304770b72777cabb2b03fb94503adecc9917e9c02ba295dbce31b75d791"
-    },
-    "zapier-make-patterns": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/workflow-automation/zapier-make-patterns/SKILL.md",
-      "computedHash": "4a54523e8322dc9f149c3967ed36e0c923d16bdfd89ad55920c5f8462e1c405d"
-    },
-    "zapier-workflows": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "skillPath": "cli-tool/components/skills/development/zapier-workflows/SKILL.md",
-      "computedHash": "246e6f97f31905a92414326cf4d34ebd9bf578343560ee0aaa0af8966fbda07e"
     },
     "zarr-python": {
       "source": "davila7/claude-code-templates",
