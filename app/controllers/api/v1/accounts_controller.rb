@@ -1,7 +1,16 @@
 class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
   def deactivate
     require_admin!
+    unless recently_authenticated?
+      render_error(:forbidden, "reauthentication_required", "Reauthentication required.")
+      return
+    end
     current_user.deactivate!
+    begin
+      SecurityMailer.account_deactivated(current_user).deliver_now
+    rescue StandardError => error
+      Rails.logger.warn("Security notification failed (#{error.class.name})")
+    end
     render json: { user: account_json(current_user.reload) }, status: :ok
   end
 
@@ -24,6 +33,10 @@ class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
 
   def cancel_deletion
     require_super_admin!
+    unless recently_authenticated?
+      render_error(:forbidden, "reauthentication_required", "Reauthentication required.")
+      return
+    end
     current_user.cancel_deletion!
     render json: { user: account_json(current_user.reload) }, status: :ok
   rescue ArgumentError => error

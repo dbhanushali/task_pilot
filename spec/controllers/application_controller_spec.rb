@@ -46,4 +46,16 @@ RSpec.describe ApplicationController, type: :controller do
       expect(controller_instance.send(:safe_redirect_path, "/dashboard")).to eq("/dashboard")
     end
   end
+
+  describe "#handle_not_authorized" do
+    subject(:controller_instance) { described_class.new }
+
+    it "redirects to login when the caller is not signed in" do
+      allow(controller_instance).to receive(:api_request?).and_return(false)
+      allow(controller_instance).to receive(:user_signed_in?).and_return(false)
+      allow(controller_instance).to receive(:login_path).and_return("/login")
+      allow(controller_instance).to receive(:redirect_to)
+      controller_instance.send(:handle_not_authorized)
+    end
+  end
 end

@@ -26,6 +26,7 @@ class Api::V1::SessionsController < Api::V1::BaseController
       sign_in(:user, result.user)
       session[:current_session_id] = session_record.id
       session[:current_session_token] = raw_token
+      notify_login_security(result.user, session_record)
       render json: { status: "authenticated", user: { name: result.user.name } }, status: :ok
     when :invalid_input
       render_error(:unprocessable_content, "invalid_input", "Enter a valid email and password.", fields: result.errors)
@@ -73,6 +74,18 @@ class Api::V1::SessionsController < Api::V1::BaseController
 
   def render_rate_limit_unavailable
     render_error(:service_unavailable, "rate_limit_unavailable", "Sign in is temporarily unavailable.")
+  end
+
+  def notify_login_security(user, session_record)
+    prior_sessions = user.sessions.where.not(id: session_record.id)
+    new_device = !prior_sessions.exists?(user_agent: session_record.user_agent, ip_address: session_record.ip_address)
+
+    if new_device
+      SecurityMailer.new_device_login(user, session_record).deliver_now
+      SecurityMailer.suspicious_login(user, session_record).deliver_now
+    end
+  rescue StandardError => error
+    Rails.logger.warn("Security notification failed (#{error.class.name})")
   end
 
   def handle_failure

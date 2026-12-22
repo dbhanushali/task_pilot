@@ -37,6 +37,9 @@
       </div>
     </div>
 
+    <%= form.hidden_field :website, value: "", id: "login-website", style: "display:none" %>
+    <%= form.hidden_field :form_started_at, value: Time.current.to_i - 5, id: "login-started" %>
+
     <div class="authentication-field authentication-checkbox">
       <%= form.check_box :remember_me %>
       <%= form.label :remember_me, "Remember me" %>

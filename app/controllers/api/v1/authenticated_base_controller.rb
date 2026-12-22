@@ -40,6 +40,11 @@ class Api::V1::AuthenticatedBaseController < Api::V1::BaseController
     "#{record.class}Policy".constantize.new(current_user, record)
   end
 
+  def recently_authenticated?
+    record = Session.find_active(session[:current_session_id], session[:current_session_token])
+    record.present? && record.created_at >= 15.minutes.ago
+  end
+
   def policy_scope(scope)
     "#{scope.name}Policy::Scope".constantize.new(current_user, scope).resolve
   end

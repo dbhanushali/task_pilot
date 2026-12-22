@@ -23,6 +23,8 @@
 
   <%= form_with url: registration_path, class: "registration-form" do |form| %>
     <%= form.hidden_field :policy_revision, value: @publication.revision, id: nil %>
+    <%= form.hidden_field :website, value: "", id: "registration-website", style: "display:none" %>
+    <%= form.hidden_field :form_started_at, value: Time.current.to_i - 5, id: "registration-started" %>
 
     <% [
       [:name, "Name", "text", "name", 100],

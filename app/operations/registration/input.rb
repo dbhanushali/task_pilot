@@ -1,6 +1,7 @@
 module Registration
   class Input
-    FIELDS = %w[name organization_name email password password_confirmation terms_accepted privacy_acknowledged].freeze
+    REQUIRED_FIELDS = %w[name organization_name email password password_confirmation terms_accepted privacy_acknowledged].freeze
+    FIELDS = (REQUIRED_FIELDS + %w[website form_started_at]).freeze
     MIN_PASSWORD_LENGTH = Devise.password_length.min
     MAX_PASSWORD_LENGTH = Devise.password_length.max
 
@@ -64,6 +65,23 @@ module Registration
           @errors[field] = :required
         elsif !values[field].equal?(true)
           @errors[field] = :not_accepted
+        end
+      end
+
+      if names.include?("website")
+        @errors[:website] = :bot_detected unless values[:website].blank?
+      end
+
+      if names.include?("form_started_at")
+        timestamp = case values[:form_started_at]
+        when Integer then values[:form_started_at]
+        when String then Integer(values[:form_started_at], 10) rescue nil
+        else nil
+        end
+        if timestamp.nil?
+          @errors[:form_started_at] = :invalid_format
+        elsif Time.current.to_i - timestamp < 2
+          @errors[:form_started_at] = :too_fast
         end
       end
       password

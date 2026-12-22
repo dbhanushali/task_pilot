@@ -24,7 +24,9 @@ export default class extends Controller {
         body: JSON.stringify({
           email: form.elements.email.value,
           password: form.elements.password.value,
-          remember_me: Boolean(form.elements.remember_me?.checked)
+          remember_me: Boolean(form.elements.remember_me?.checked),
+          website: form.elements.website?.value || "",
+          form_started_at: form.elements.form_started_at?.value
         })
       })
 

@@ -15,6 +15,11 @@ module Admin
       return unless authorize_user!(user)
 
       user.deactivate!
+      begin
+        SecurityMailer.account_deactivated(user).deliver_now
+      rescue StandardError => error
+        Rails.logger.warn("Security notification failed (#{error.class.name})")
+      end
       redirect_to admin_users_path, status: :see_other, notice: "User deactivated."
     rescue ActiveRecord::RecordNotFound
       redirect_to admin_users_path, status: :see_other, alert: "User not found."
@@ -49,6 +54,11 @@ module Admin
 
       user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.suspend!(by: current_user, reason: params[:reason])
+      begin
+        SecurityMailer.account_suspended(user).deliver_now
+      rescue StandardError => error
+        Rails.logger.warn("Security notification failed (#{error.class.name})")
+      end
       redirect_to admin_users_path, status: :see_other, notice: "User suspended."
     rescue ActiveRecord::RecordNotFound
       redirect_to admin_users_path, status: :see_other, alert: "User not found."

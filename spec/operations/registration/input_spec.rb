@@ -148,6 +148,20 @@ RSpec.describe "Registration input" do
     expect(input.to_json).not_to include(password, input.password_digest)
   end
 
+  it "detects bot submissions" do
+    bot = build_input(attributes.merge("website" => "spam", "form_started_at" => Time.current.to_i - 10))
+    expect(bot.errors).to include(website: :bot_detected)
+
+    invalid = build_input(attributes.merge("website" => "", "form_started_at" => "not-a-number"))
+    expect(invalid.errors).to include(form_started_at: :invalid_format)
+
+    nil_value = build_input(attributes.merge("website" => "", "form_started_at" => nil))
+    expect(nil_value.errors).to include(form_started_at: :invalid_format)
+
+    fast = build_input(attributes.merge("website" => "", "form_started_at" => Time.current.to_i))
+    expect(fast.errors).to include(form_started_at: :too_fast)
+  end
+
   it "uses the existing Rails filter for passwords and confirmation keys" do
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
     expect(filter.filter(password: password, password_confirmation: password)).to eq(

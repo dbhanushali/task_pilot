@@ -1,10 +1,10 @@
 module Authentication
   class Input
     REQUIRED_FIELDS = %w[email password].freeze
-    OPTIONAL_FIELDS = %w[remember_me].freeze
+    OPTIONAL_FIELDS = %w[remember_me website form_started_at].freeze
     FIELDS = (REQUIRED_FIELDS + OPTIONAL_FIELDS).freeze
 
-    attr_reader :email, :password, :remember_me, :errors
+    attr_reader :email, :password, :remember_me, :website, :form_started_at, :errors
 
     def initialize(attributes)
       @errors = {}
@@ -23,6 +23,9 @@ module Authentication
       @email = email_address(values["email"])
       @password = password_value(values["password"])
       @remember_me = remember_me_value(values["remember_me"]) if keys.include?("remember_me")
+      @website = values["website"] if keys.include?("website")
+      @form_started_at = values["form_started_at"] if keys.include?("form_started_at")
+      validate_bot_protection(keys)
     end
 
     def valid?
@@ -63,6 +66,25 @@ module Authentication
       else
         @errors[:remember_me] = :invalid_format
         nil
+      end
+    end
+
+    def validate_bot_protection(keys)
+      if keys.include?("website") && @website.present?
+        @errors[:website] = :bot_detected
+      end
+
+      if keys.include?("form_started_at")
+        timestamp = case @form_started_at
+        when Integer then @form_started_at
+        when String then Integer(@form_started_at, 10) rescue nil
+        else nil
+        end
+        if timestamp.nil?
+          @errors[:form_started_at] = :invalid_format
+        elsif Time.current.to_i - timestamp < 2
+          @errors[:form_started_at] = :too_fast
+        end
       end
     end
   end

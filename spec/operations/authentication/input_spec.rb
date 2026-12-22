@@ -43,4 +43,21 @@ RSpec.describe Authentication::Input do
     ascii = described_class.new(attributes.merge("password" => "password".b))
     expect(ascii).to be_valid
   end
+
+  it "detects bot submissions" do
+    bot = described_class.new(attributes.merge("website" => "spam", "form_started_at" => Time.current.to_i - 10))
+    expect(bot.errors).to include(website: :bot_detected)
+
+    invalid = described_class.new(attributes.merge("website" => "", "form_started_at" => "not-a-number"))
+    expect(invalid.errors).to include(form_started_at: :invalid_format)
+
+    nil_value = described_class.new(attributes.merge("website" => "", "form_started_at" => nil))
+    expect(nil_value.errors).to include(form_started_at: :invalid_format)
+
+    fast = described_class.new(attributes.merge("website" => "", "form_started_at" => Time.current.to_i))
+    expect(fast.errors).to include(form_started_at: :too_fast)
+
+    valid_bot = described_class.new(attributes.merge("website" => "", "form_started_at" => Time.current.to_i - 10))
+    expect(valid_bot).to be_valid
+  end
 end

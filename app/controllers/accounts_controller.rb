@@ -7,8 +7,17 @@ class AccountsController < ApplicationController
 
   def deactivate
     return unless require_admin!
+    unless recently_authenticated?
+      redirect_to account_path, status: :see_other, alert: "Reauthentication required."
+      return
+    end
 
     current_user.deactivate!
+    begin
+      SecurityMailer.account_deactivated(current_user).deliver_now
+    rescue StandardError => error
+      Rails.logger.warn("Security notification failed (#{error.class.name})")
+    end
     redirect_to account_path, status: :see_other, notice: "Account deactivated."
   end
 
@@ -28,6 +37,10 @@ class AccountsController < ApplicationController
 
   def cancel_deletion
     return unless require_super_admin!
+    unless recently_authenticated?
+      redirect_to account_path, status: :see_other, alert: "Reauthentication required."
+      return
+    end
 
     current_user.cancel_deletion!
     redirect_to account_path, status: :see_other, notice: "Account deletion cancelled."

@@ -28,7 +28,14 @@ class Users::PasswordsController < Devise::PasswordsController
     end
 
     if current_user.update(password: new_password, password_confirmation: confirmation)
+      revoked_count = current_user.sessions.where("id IS DISTINCT FROM ?", session[:current_session_id]).count
       rotate_sessions_after_privilege_change
+      begin
+        SecurityMailer.password_changed(current_user).deliver_now
+        SecurityMailer.sessions_revoked(current_user, count: revoked_count).deliver_now
+      rescue StandardError => error
+        Rails.logger.warn("Security notification failed (#{error.class.name})")
+      end
       redirect_to dashboard_path, notice: "Your password was changed."
     else
       flash.now[:alert] = current_user.errors.full_messages.to_sentence

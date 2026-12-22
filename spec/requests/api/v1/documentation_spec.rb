@@ -23,7 +23,7 @@ RSpec.describe "Swagger documentation", type: :request do
     end
     signup = paths.fetch("/api/v1/registrations").fetch("post")
     expect(signup.fetch("parameters")).to include(hash_including("name" => "If-Match", "required" => true))
-    expect(document.dig("components", "schemas", "Signup", "required")).to match_array(Registration::Input::FIELDS)
+    expect(document.dig("components", "schemas", "Signup", "required")).to match_array(Registration::Input::REQUIRED_FIELDS)
     expect(document.dig("components", "schemas", "Credentials", "required")).to match_array(%w[email password])
     expect(response.body).not_to include("Fixture terms", "Fixture privacy", "synthetic test passphrase")
     expect(response.body).not_to match(/\b[0-9a-f]{48}\.[0-9a-f]{64}\b/)

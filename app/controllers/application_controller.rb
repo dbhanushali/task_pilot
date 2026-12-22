@@ -68,6 +68,12 @@ class ApplicationController < ActionController::Base
 
   # Allow only local paths as post-login destinations. This prevents open
   # redirects through login links or query parameters.
+  def recently_authenticated?
+    record = Session.find_active(session[:current_session_id], session[:current_session_token])
+    record.present? && record.created_at >= 15.minutes.ago
+  end
+  helper_method :recently_authenticated?
+
   def safe_redirect_path(value)
     return nil unless value.is_a?(String)
     value = value.strip

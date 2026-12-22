@@ -1,5 +1,5 @@
 RSpec.describe Users::PasswordsController, type: :controller do
-  let(:user) { instance_double(User, valid_password?: true) }
+  let(:user) { instance_double(User, valid_password?: true, email: "user@example.test") }
 
   before do
     @request.env["devise.mapping"] = Devise.mappings[:user]
@@ -29,6 +29,7 @@ RSpec.describe Users::PasswordsController, type: :controller do
     allow(relation).to receive(:where).and_return(relation)
     allow(relation).to receive(:find_each)
     allow(relation).to receive(:find_by).and_return(nil)
+    allow(relation).to receive(:count).and_return(0)
     allow(Session).to receive(:create_for).and_return([ instance_double(Session, id: 9), "rotated-token" ])
 
     patch :update_password, params: { user: { current_password: "current", password: "new-password", password_confirmation: "new-password" } }
@@ -36,5 +37,22 @@ RSpec.describe Users::PasswordsController, type: :controller do
     expect(response).to redirect_to(dashboard_path)
     expect(session[:current_session_id]).to eq(9)
     expect(session[:current_session_token]).to eq("rotated-token")
+  end
+
+  it "logs a warning when security notification delivery fails" do
+    allow(user).to receive(:update).and_return(true)
+    allow(user).to receive(:forget_me!)
+    relation = instance_double(ActiveRecord::Relation)
+    allow(user).to receive(:sessions).and_return(relation)
+    allow(relation).to receive(:where).and_return(relation)
+    allow(relation).to receive(:find_each)
+    allow(relation).to receive(:find_by).and_return(nil)
+    allow(relation).to receive(:count).and_return(0)
+    allow(Session).to receive(:create_for).and_return([ instance_double(Session, id: 9), "rotated-token" ])
+    allow(SecurityMailer).to receive(:password_changed).and_raise(StandardError)
+
+    patch :update_password, params: { user: { current_password: "current", password: "new-password", password_confirmation: "new-password" } }
+
+    expect(response).to redirect_to(dashboard_path)
   end
 end
