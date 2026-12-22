@@ -316,6 +316,13 @@ Provide a concise completion report containing:
 Mark the feature complete only when applicable
 mandatory requirements have been satisfied.
 
+## Production readiness
+
+Every release must satisfy `docs/deployment/PRODUCTION_READINESS_CHECKLIST.md`.
+Run `bin/production-check` for the automated subset. Manual, infrastructure,
+observability, billing, backup, restore, rollback, and key-rotation items
+require documented evidence before release.
+
 ## M001 registration
 
 These requirements apply to M001-F001 through M001-F011 alongside the

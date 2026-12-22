@@ -1,0 +1,20 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+def run(command)
+  puts "$ #{command}"
+  system(command) || abort("Command failed: #{command}")
+end
+
+run("bin/secrets --all")
+run("bin/bundler-audit check --update --database tmp/ruby-advisory-db")
+run("bin/importmap audit")
+run("bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error")
+run("bin/ci")
+run("bin/performance")
+run("ruby script/validate_seo_aeo.rb")
+run("RAILS_ENV=test bundle exec ruby script/backup_restore_test.rb")
+run("git diff --check")
+run("git diff --cached --check")
+
+puts "Production readiness checks passed."
