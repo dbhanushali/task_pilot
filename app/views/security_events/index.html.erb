@@ -1,0 +1,33 @@
+<section class="security-events">
+  <h1>Security events</h1>
+  <p>Login history and account security events for your account.</p>
+
+  <h2>Login history</h2>
+  <p>Last successful login: <%= @last_login_at || "Never" %></p>
+  <ul>
+    <% @login_history.each do |session_record| %>
+      <li>
+        <strong><%= session_record.device_name %></strong>
+        <div>IP: <%= session_record.ip_address %></div>
+        <div>Logged in: <%= session_record.created_at %></div>
+      </li>
+    <% end %>
+  </ul>
+
+  <h2>Security event history</h2>
+  <table>
+    <thead>
+      <tr><th>When</th><th>Event</th><th>Result</th><th>IP</th></tr>
+    </thead>
+    <tbody>
+      <% @security_events.each do |event| %>
+        <tr>
+          <td><%= event.occurred_at %></td>
+          <td><%= event.action %></td>
+          <td><%= event.result %></td>
+          <td><%= event.ip_address %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

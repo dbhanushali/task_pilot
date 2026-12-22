@@ -26,15 +26,60 @@ class Api::V1::SessionsController < Api::V1::BaseController
       sign_in(:user, result.user)
       session[:current_session_id] = session_record.id
       session[:current_session_token] = raw_token
+      result.user.update!(last_login_at: Time.current, last_login_ip: request.remote_ip, last_login_user_agent: request.user_agent)
+      AuditEvent.record!(
+        action: "login_succeeded",
+        category: "authentication",
+        result: "success",
+        actor: result.user,
+        target_user: result.user,
+        ip_address: request.remote_ip,
+        user_agent: request.user_agent,
+        request_id: request.request_id
+      ) rescue nil
       notify_login_security(result.user, session_record)
       render json: { status: "authenticated", user: { name: result.user.name } }, status: :ok
     when :invalid_input
       render_error(:unprocessable_content, "invalid_input", "Enter a valid email and password.", fields: result.errors)
     when :invalid_credentials
+      user = Authentication::SignIn.find_user(@attributes["email"].to_s)
+      user&.update!(last_failed_login_at: Time.current)
+      AuditEvent.record!(
+        action: "login_failed",
+        category: "authentication",
+        result: "failure",
+        target_user: user,
+        ip_address: request.remote_ip,
+        user_agent: request.user_agent,
+        request_id: request.request_id,
+        metadata: { reason: "invalid_credentials" }
+      ) rescue nil
       render_error(:unauthorized, "invalid_credentials", "Invalid username or password")
     when :unconfirmed
+      user = Authentication::SignIn.find_user(@attributes["email"].to_s)
+      AuditEvent.record!(
+        action: "login_failed",
+        category: "authentication",
+        result: "failure",
+        target_user: user,
+        ip_address: request.remote_ip,
+        user_agent: request.user_agent,
+        request_id: request.request_id,
+        metadata: { reason: "unconfirmed" }
+      ) rescue nil
       render_error(:forbidden, "email_not_verified", "Your email is not verified. Check your inbox and verify your account, then sign in again.")
     when :locked
+      user = Authentication::SignIn.find_user(@attributes["email"].to_s)
+      AuditEvent.record!(
+        action: "login_failed",
+        category: "authentication",
+        result: "denied",
+        target_user: user,
+        ip_address: request.remote_ip,
+        user_agent: request.user_agent,
+        request_id: request.request_id,
+        metadata: { reason: "locked" }
+      ) rescue nil
       render_error(:locked, "account_locked", "Account temporarily locked. Try again later.")
     else
       raise "Unknown authentication result"

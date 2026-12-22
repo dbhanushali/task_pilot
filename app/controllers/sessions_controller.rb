@@ -13,7 +13,22 @@ class SessionsController < ApplicationController
   end
 
   def destroy
+    user = begin
+      current_user if user_signed_in?
+    rescue Devise::MissingWarden
+      nil
+    end
     revoke_current_session
+    AuditEvent.record!(
+      action: "logout_succeeded",
+      category: "authentication",
+      result: "success",
+      actor: user,
+      target_user: user,
+      ip_address: request.remote_ip,
+      user_agent: request.user_agent,
+      request_id: request.request_id
+    ) rescue nil
     sign_out(:user)
     reset_session
     redirect_to login_path, status: :see_other

@@ -1,0 +1,33 @@
+<main class="authentication-page">
+  <h1>Audit logs</h1>
+  <p>Authentication audit logs, authorization audit logs, failed login tracking, and security event history.</p>
+
+  <h2>Authentication audit logs</h2>
+  <h2>Authorization audit logs</h2>
+  <h2>Failed login tracking</h2>
+
+  <table>
+    <thead>
+      <tr><th>When</th><th>Actor</th><th>Target</th><th>Category</th><th>Action</th><th>Result</th><th>IP</th></tr>
+    </thead>
+    <tbody>
+      <% @audit_events.each do |event| %>
+        <tr>
+          <td><%= event.occurred_at %></td>
+          <td><%= event.actor&.name %></td>
+          <td><%= event.target_user&.name %></td>
+          <td><%= event.category %></td>
+          <td><%= event.action %></td>
+          <td><%= event.result %></td>
+          <td><%= event.ip_address %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <h2>Audit log retention</h2>
+  <p>Expired records: <%= @expired_count %></p>
+  <%= button_to "Purge expired audit records", purge_expired_admin_audit_logs_path, method: :post %>
+
+  <%= link_to "Administration", admin_path %>
+</main>

@@ -15,6 +15,16 @@ class Api::V1::RolesController < Api::V1::AuthenticatedBaseController
     authorize Role.new, :create?
     role = Role.create!(role_create_params)
     sync_permissions(role, requested_permission_names)
+    AuditEvent.record!(
+      action: "role_created",
+      category: "authorization",
+      result: "success",
+      actor: (current_user rescue nil),
+      ip_address: request.remote_ip,
+      user_agent: request.user_agent,
+      request_id: request.request_id,
+      metadata: { role: role.name, permissions: requested_permission_names }
+    ) rescue nil
     render json: { role: role_json(role.reload) }, status: :created
   rescue ActiveRecord::RecordInvalid => error
     render_error(:unprocessable_content, "invalid_input", "Role could not be created.", fields: error.record.errors.to_hash.transform_keys(&:to_s).transform_values { |messages| messages.first.to_s })
@@ -24,6 +34,16 @@ class Api::V1::RolesController < Api::V1::AuthenticatedBaseController
     authorize @role, :update?
     @role.update!(role_update_params)
     sync_permissions(@role, requested_permission_names) if permission_names_requested?
+    AuditEvent.record!(
+      action: "role_updated",
+      category: "authorization",
+      result: "success",
+      actor: (current_user rescue nil),
+      ip_address: request.remote_ip,
+      user_agent: request.user_agent,
+      request_id: request.request_id,
+      metadata: { role: @role.name, permissions_changed: permission_names_requested? }
+    ) rescue nil
     render json: { role: role_json(@role.reload) }, status: :ok
   rescue ActiveRecord::RecordInvalid => error
     render_error(:unprocessable_content, "invalid_input", "Role could not be updated.", fields: error.record.errors.to_hash.transform_keys(&:to_s).transform_values { |messages| messages.first.to_s })
@@ -31,7 +51,18 @@ class Api::V1::RolesController < Api::V1::AuthenticatedBaseController
 
   def destroy
     authorize @role, :destroy?
+    role_name = @role.name
     @role.destroy!
+    AuditEvent.record!(
+      action: "role_destroyed",
+      category: "authorization",
+      result: "success",
+      actor: (current_user rescue nil),
+      ip_address: request.remote_ip,
+      user_agent: request.user_agent,
+      request_id: request.request_id,
+      metadata: { role: role_name }
+    ) rescue nil
     render json: { status: "deleted" }, status: :ok
   rescue ActiveRecord::RecordNotDestroyed
     render_error(:unprocessable_content, "invalid_input", "Role could not be deleted.")

@@ -82,7 +82,20 @@ Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: :logout, format: false
   get "/dashboard", to: "dashboard#index", as: :dashboard, format: false
   get "/admin", to: "admin#index", as: :admin, format: false
+  get "/account/security", to: "security_events#index", as: :account_security
+  get "/account/security_events", to: "security_events#index", as: :account_security_events
+  get "/account/audit_logs", to: "security_events#index", as: :account_audit_logs
+  get "/account/login_history", to: "security_events#index", as: :account_login_history
+
   namespace :admin, path: "admin" do
+    resources :audit_logs, only: %i[index], controller: "audit_logs" do
+      collection do
+        post :purge_expired
+      end
+    end
+    get "security_events", to: "audit_logs#index", as: :security_events
+    get "login_history", to: "audit_logs#index", as: :login_history
+    get "audit_log", to: "audit_logs#index", as: :audit_log
     resources :users, only: %i[index], controller: "users" do
       member do
         post :deactivate

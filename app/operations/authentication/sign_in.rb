@@ -45,6 +45,5 @@ module Authentication
       )
       User.where(Arel.sql(expression).eq(bind)).first
     end
-    private_class_method :find_user
   end
 end

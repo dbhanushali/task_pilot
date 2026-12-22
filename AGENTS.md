@@ -90,6 +90,7 @@ Document material deviations and their justification.
 ## 5. Mandatory Development Rules
 
 - Inspect existing code before modifying it.
+- Before implementing a feature, check whether an existing gem can provide it (ruby-toolbox.com, rubygems.org, GitHub); prefer established gems over custom code when appropriate.
 - Follow the installed Ruby and Rails versions.
 - Follow existing application conventions.
 - Follow SOLID, DRY, KISS and YAGNI pragmatically.

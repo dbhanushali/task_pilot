@@ -12,6 +12,6 @@ class AdminController < ApplicationController
   end
 
   def require_admin
-    raise ApplicationController::NotAuthorizedError unless current_user&.admin?
+    raise ApplicationController::NotAuthorizedError unless current_user.try(:admin?)
   end
 end

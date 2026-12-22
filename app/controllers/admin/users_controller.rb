@@ -15,6 +15,7 @@ module Admin
       return unless authorize_user!(user)
 
       user.deactivate!
+      AuditEvent.record!(action: "user_deactivated", category: "account", result: "success", actor: (current_user rescue nil), target_user: user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
       begin
         SecurityMailer.account_deactivated(user).deliver_now
       rescue StandardError => error
@@ -30,6 +31,7 @@ module Admin
       return unless authorize_user!(user)
 
       user.reactivate!
+      AuditEvent.record!(action: "user_reactivated", category: "account", result: "success", actor: (current_user rescue nil), target_user: user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
       redirect_to admin_users_path, status: :see_other, notice: "User reactivated."
     rescue ActiveRecord::RecordNotFound
       redirect_to admin_users_path, status: :see_other, alert: "User not found."
@@ -42,6 +44,7 @@ module Admin
 
       user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.cancel_deletion!
+      AuditEvent.record!(action: "account_deletion_cancelled", category: "account", result: "success", actor: (current_user rescue nil), target_user: user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
       redirect_to admin_users_path, status: :see_other, notice: "Account deletion cancelled."
     rescue ActiveRecord::RecordNotFound
       redirect_to admin_users_path, status: :see_other, alert: "User not found."
@@ -54,6 +57,7 @@ module Admin
 
       user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.suspend!(by: current_user, reason: params[:reason])
+      AuditEvent.record!(action: "user_suspended", category: "account", result: "success", actor: (current_user rescue nil), target_user: user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { reason: params[:reason] }) rescue nil
       begin
         SecurityMailer.account_suspended(user).deliver_now
       rescue StandardError => error
@@ -69,6 +73,7 @@ module Admin
 
       user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
       user.restore!
+      AuditEvent.record!(action: "user_restored", category: "account", result: "success", actor: (current_user rescue nil), target_user: user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
       redirect_to admin_users_path, status: :see_other, notice: "User restored."
     rescue ActiveRecord::RecordNotFound
       redirect_to admin_users_path, status: :see_other, alert: "User not found."
@@ -80,6 +85,7 @@ module Admin
       return unless require_super_admin!
 
       user = User.friendly.find(params.values_at(:friendly_id, :id).compact.first)
+      AuditEvent.record!(action: "user_purged", category: "account", result: "success", actor: (current_user rescue nil), target_user: user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
       user.purge_account!
       redirect_to admin_users_path, status: :see_other, notice: "User purged."
     rescue ActiveRecord::RecordNotFound

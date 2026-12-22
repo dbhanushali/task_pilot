@@ -27,6 +27,8 @@ gem "password_blocklist", "~> 0.5.0"
 gem "paranoia", "~> 3.1"
 # Friendly URLs for users (slugs instead of numeric ids).
 gem "friendly_id", "~> 5.5"
+# Audited tracks model and security-event audit history.
+gem "audited", "~> 5.8"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]

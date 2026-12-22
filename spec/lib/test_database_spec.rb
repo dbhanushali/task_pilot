@@ -50,4 +50,15 @@ RSpec.describe TaskPilot::TestDatabase do
       expect { described_class.verify!(pool) }.to raise_error(described_class::UnsafeTarget, /did not mark as test/)
     end
   end
+
+  context "when metadata table does not exist and the database is empty" do
+    let(:metadata) { instance_double(ActiveRecord::InternalMetadata, table_exists?: false) }
+    let(:connection) do
+      instance_double(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter, select_value: actual_database, tables: [])
+    end
+
+    it "accepts the target" do
+      expect { described_class.verify!(pool) }.not_to raise_error
+    end
+  end
 end

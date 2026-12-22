@@ -3,6 +3,39 @@ class Users::PasswordsController < Devise::PasswordsController
   skip_before_action :require_no_authentication, only: %i[change update_password]
   before_action :require_authentication, only: %i[change update_password]
 
+  def create
+    super do |resource|
+      if resource.try(:persisted?)
+        AuditEvent.record!(
+          action: "password_reset_requested",
+          category: "account",
+          result: "success",
+          target_user: resource,
+          ip_address: request.remote_ip,
+          user_agent: request.user_agent,
+          request_id: request.request_id
+        ) rescue nil
+      end
+    end
+  end
+
+  def update
+    super do |resource|
+      if resource.try(:persisted?)
+        AuditEvent.record!(
+          action: "password_reset_completed",
+          category: "account",
+          result: "success",
+          actor: resource,
+          target_user: resource,
+          ip_address: request.remote_ip,
+          user_agent: request.user_agent,
+          request_id: request.request_id
+        ) rescue nil
+      end
+    end
+  end
+
   def change
     @user = current_user
   end
@@ -28,6 +61,7 @@ class Users::PasswordsController < Devise::PasswordsController
     end
 
     if current_user.update(password: new_password, password_confirmation: confirmation)
+      AuditEvent.record!(action: "password_changed", category: "account", result: "success", actor: (current_user rescue nil), target_user: (current_user rescue nil), ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
       revoked_count = current_user.sessions.where("id IS DISTINCT FROM ?", session[:current_session_id]).count
       rotate_sessions_after_privilege_change
       begin

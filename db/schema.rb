@@ -10,9 +10,40 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_083229) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "audits", force: :cascade do |t|
+    t.integer "auditable_id"
+    t.string "auditable_type"
+    t.integer "associated_id"
+    t.string "associated_type"
+    t.integer "user_id"
+    t.string "user_type"
+    t.string "username"
+    t.string "action"
+    t.text "audited_changes"
+    t.integer "version", default: 0
+    t.string "comment"
+    t.string "remote_address"
+    t.string "request_uuid"
+    t.datetime "created_at"
+    t.string "category"
+    t.string "result"
+    t.integer "target_user_id"
+    t.string "user_agent"
+    t.jsonb "metadata", default: {}
+    t.datetime "expires_at"
+    t.datetime "deleted_at"
+    t.index ["associated_type", "associated_id"], name: "associated_index"
+    t.index ["auditable_type", "auditable_id", "version"], name: "auditable_index"
+    t.index ["created_at"], name: "index_audits_on_created_at"
+    t.index ["expires_at"], name: "index_audits_on_expires_at"
+    t.index ["request_uuid"], name: "index_audits_on_request_uuid"
+    t.index ["target_user_id"], name: "index_audits_on_target_user_id"
+    t.index ["user_id", "user_type"], name: "user_index"
+  end
 
   create_table "memberships", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -184,6 +215,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.text "deletion_reason"
     t.datetime "deleted_at"
     t.string "slug"
+    t.datetime "last_login_at"
+    t.string "last_login_ip"
+    t.string "last_login_user_agent"
+    t.datetime "last_failed_login_at"
     t.index "lower(regexp_replace((email)::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))", name: "index_users_on_canonical_email", unique: true
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true, where: "(confirmation_token IS NOT NULL)"
     t.index ["deleted_at"], name: "index_users_on_deleted_at"

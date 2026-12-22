@@ -8,6 +8,14 @@ class Api::V1::RegistrationsController < Api::V1::RegistrationBaseController
     result = Registration::Signup.call(attributes, revision: revision)
     case result.status
     when :accepted
+      AuditEvent.record!(
+        action: "registration_submitted",
+        category: "authentication",
+        result: "success",
+        ip_address: request.remote_ip,
+        user_agent: request.user_agent,
+        request_id: request.request_id
+      ) rescue nil
       render_accepted
     when :invalid
       render_error(:unprocessable_content, "invalid_input", "Check the registration fields.", fields: result.errors)

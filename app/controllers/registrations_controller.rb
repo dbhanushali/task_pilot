@@ -26,6 +26,14 @@ class RegistrationsController < ApplicationController
     result = submit_signup(attributes, submitted["policy_revision"])
     case result.status
     when :accepted
+      AuditEvent.record!(
+        action: "registration_submitted",
+        category: "authentication",
+        result: "success",
+        ip_address: request.remote_ip,
+        user_agent: request.user_agent,
+        request_id: request.request_id
+      ) rescue nil
       redirect_to registration_check_email_path, status: :see_other
     when :invalid
       render_form(status: :unprocessable_content, errors: result.errors, values: attributes)

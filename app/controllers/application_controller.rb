@@ -59,6 +59,24 @@ class ApplicationController < ActionController::Base
   private
 
   def handle_not_authorized
+    AuditEvent.record!(
+      action: "access_denied",
+      category: "authorization",
+      result: "denied",
+      actor: (current_user rescue nil),
+      target_user: (current_user rescue nil),
+      ip_address: request.remote_ip,
+      user_agent: request.user_agent,
+      request_id: request.request_id,
+      metadata: { path: request.path, controller: controller_name, action: action_name }
+    )
+    if api_request?
+      render json: { error: { code: "forbidden", message: "You are not authorized to perform this action." } }, status: :forbidden
+    else
+      redirect_to(user_signed_in? ? dashboard_path : login_path, status: :see_other, alert: "You are not authorized to perform this action.")
+    end
+  rescue StandardError => error
+    Rails.logger.warn("Audit event failed (#{error.class.name})")
     if api_request?
       render json: { error: { code: "forbidden", message: "You are not authorized to perform this action." } }, status: :forbidden
     else

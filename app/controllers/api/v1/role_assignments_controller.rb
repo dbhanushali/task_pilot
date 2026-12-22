@@ -10,6 +10,17 @@ class Api::V1::RoleAssignmentsController < Api::V1::AuthenticatedBaseController
     role = Role.find(assignment_params[:role_id])
     scope = resolve_scope(assignment_params)
     assignment = UserRole.create!(user: user, role: role, scope: scope)
+    AuditEvent.record!(
+      action: "role_assigned",
+      category: "authorization",
+      result: "success",
+      actor: (current_user rescue nil),
+      target_user: user,
+      ip_address: request.remote_ip,
+      user_agent: request.user_agent,
+      request_id: request.request_id,
+      metadata: { role: role.name, scope_type: scope&.class&.name, scope_id: scope&.id }
+    ) rescue nil
     render json: { role_assignment: { id: assignment.id, user_id: user.id, role_id: role.id } }, status: :created
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound => error
     render_error(:unprocessable_content, "invalid_input", "Role assignment could not be created.")
@@ -20,6 +31,17 @@ class Api::V1::RoleAssignmentsController < Api::V1::AuthenticatedBaseController
       raise ApplicationController::NotAuthorizedError
     end
     @assignment.destroy!
+    AuditEvent.record!(
+      action: "role_revoked",
+      category: "authorization",
+      result: "success",
+      actor: (current_user rescue nil),
+      target_user: @assignment.user,
+      ip_address: request.remote_ip,
+      user_agent: request.user_agent,
+      request_id: request.request_id,
+      metadata: { role: @assignment.role.name }
+    ) rescue nil
     render json: { status: "deleted" }, status: :ok
   end
 
