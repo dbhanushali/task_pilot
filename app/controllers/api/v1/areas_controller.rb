@@ -38,18 +38,21 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
   def destroy
     authorize @area, :destroy?
     @area.soft_delete!
+    AuditEvent.record!(action: "area_deleted", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     render json: { area: area_json(@area.reload) }, status: :ok
   end
 
   def archive
     authorize @area, :archive?
     @area.archive!
+    AuditEvent.record!(action: "area_archived", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     render json: { area: area_json(@area.reload) }, status: :ok
   end
 
   def unarchive
     authorize @area, :unarchive?
     @area.unarchive!
+    AuditEvent.record!(action: "area_unarchived", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     render json: { area: area_json(@area.reload) }, status: :ok
   end
 
@@ -57,9 +60,11 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
     if @area.archived?
       authorize @area, :restore_archived?
       @area.restore_archived!
+      AuditEvent.record!(action: "area_restored_archived", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     elsif @area.deleted?
       authorize @area, :restore_deleted?
       @area.restore_deleted!
+      AuditEvent.record!(action: "area_restored_deleted", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     else
       render_error(:unprocessable_content, "invalid_input", "Area does not need restoration.") and return
     end
@@ -71,6 +76,7 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
   def restore_archived
     authorize @area, :restore_archived?
     @area.restore_archived!
+    AuditEvent.record!(action: "area_restored_archived", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     render json: { area: area_json(@area.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
@@ -79,12 +85,14 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
   def soft_delete
     authorize @area, :soft_delete?
     @area.soft_delete!
+    AuditEvent.record!(action: "area_soft_deleted", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     render json: { area: area_json(@area.reload) }, status: :ok
   end
 
   def restore_deleted
     authorize @area, :restore_deleted?
     @area.restore_deleted!
+    AuditEvent.record!(action: "area_restored_deleted", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     render json: { area: area_json(@area.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
@@ -96,6 +104,7 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
 
   def purge
     authorize @area, :purge?
+    AuditEvent.record!(action: "area_purged", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     @area.purge!
     render json: { status: "deleted" }, status: :ok
   end

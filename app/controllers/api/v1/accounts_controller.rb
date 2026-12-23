@@ -6,6 +6,7 @@ class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
       return
     end
     current_user.deactivate!
+    AuditEvent.record!(action: "account_deactivated", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     begin
       SecurityMailer.account_deactivated(current_user).deliver_now
     rescue StandardError => error
@@ -19,6 +20,7 @@ class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
       password: deletion_password,
       reason: deletion_reason
     )
+    AuditEvent.record!(action: "account_deletion_requested", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: account_json(current_user.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
@@ -26,6 +28,7 @@ class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
 
   def confirm_deletion
     current_user.confirm_deletion!(password: deletion_password)
+    AuditEvent.record!(action: "account_deletion_confirmed", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: account_json(current_user.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
@@ -38,6 +41,7 @@ class Api::V1::AccountsController < Api::V1::AuthenticatedBaseController
       return
     end
     current_user.cancel_deletion!
+    AuditEvent.record!(action: "account_deletion_cancelled", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: account_json(current_user.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)

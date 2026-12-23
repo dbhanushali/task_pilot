@@ -13,6 +13,7 @@ class AccountsController < ApplicationController
     end
 
     current_user.deactivate!
+    AuditEvent.record!(action: "account_deactivated", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     begin
       SecurityMailer.account_deactivated(current_user).deliver_now
     rescue StandardError => error
@@ -23,6 +24,7 @@ class AccountsController < ApplicationController
 
   def request_deletion
     current_user.request_deletion!(password: params[:password].to_s, reason: params[:reason])
+    AuditEvent.record!(action: "account_deletion_requested", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     redirect_to account_path, status: :see_other, notice: "Account deletion requested."
   rescue ArgumentError => error
     redirect_to account_path, status: :see_other, alert: error.message
@@ -30,6 +32,7 @@ class AccountsController < ApplicationController
 
   def confirm_deletion
     current_user.confirm_deletion!(password: params[:password].to_s)
+    AuditEvent.record!(action: "account_deletion_confirmed", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     redirect_to account_path, status: :see_other, notice: "Account deletion confirmed."
   rescue ArgumentError => error
     redirect_to account_path, status: :see_other, alert: error.message
@@ -43,6 +46,7 @@ class AccountsController < ApplicationController
     end
 
     current_user.cancel_deletion!
+    AuditEvent.record!(action: "account_deletion_cancelled", category: "account", result: "success", actor: current_user, target_user: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     redirect_to account_path, status: :see_other, notice: "Account deletion cancelled."
   rescue ArgumentError => error
     redirect_to account_path, status: :see_other, alert: error.message

@@ -16,6 +16,7 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
     authorize @user, :update?
     @user.update!(user_update_params)
     assign_roles if role_assignment_requested?
+    AuditEvent.record!(action: "user_updated", category: "account", result: "success", actor: current_user, target_user: @user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: user_json(@user.reload) }, status: :ok
   rescue ActiveRecord::RecordInvalid => error
     render_error(:unprocessable_content, "invalid_input", "User could not be updated.", fields: error.record.errors.to_hash.transform_keys(&:to_s).transform_values { |messages| messages.first.to_s })
@@ -24,12 +25,14 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
   def suspend
     require_super_admin!
     @user.suspend!(by: current_user, reason: source_params[:reason])
+    AuditEvent.record!(action: "user_suspended", category: "account", result: "success", actor: current_user, target_user: @user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { reason: source_params[:reason] }) rescue nil
     render json: { user: user_json(@user.reload) }, status: :ok
   end
 
   def restore
     require_super_admin!
     @user.restore!
+    AuditEvent.record!(action: "user_restored", category: "account", result: "success", actor: current_user, target_user: @user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: user_json(@user.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
@@ -37,6 +40,7 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
 
   def purge
     require_super_admin!
+    AuditEvent.record!(action: "user_purged", category: "account", result: "success", actor: current_user, target_user: @user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     @user.purge_account!
     render json: { status: "deleted" }, status: :ok
   rescue ArgumentError => error
@@ -47,6 +51,7 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
     require_admin!
     authorize_deactivation!(@user)
     @user.deactivate!
+    AuditEvent.record!(action: "user_deactivated", category: "account", result: "success", actor: current_user, target_user: @user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: user_json(@user.reload) }, status: :ok
   end
 
@@ -54,6 +59,7 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
     require_admin!
     authorize_deactivation!(@user)
     @user.reactivate!
+    AuditEvent.record!(action: "user_reactivated", category: "account", result: "success", actor: current_user, target_user: @user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: user_json(@user.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
@@ -62,6 +68,7 @@ class Api::V1::UsersController < Api::V1::AuthenticatedBaseController
   def cancel_deletion
     require_super_admin!
     @user.cancel_deletion!
+    AuditEvent.record!(action: "account_deletion_cancelled", category: "account", result: "success", actor: current_user, target_user: @user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id) rescue nil
     render json: { user: user_json(@user.reload) }, status: :ok
   rescue ArgumentError => error
     render_error(:unprocessable_content, "invalid_input", error.message)
