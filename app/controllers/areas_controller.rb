@@ -182,15 +182,15 @@ class AreasController < ApplicationController
   end
 
   def area_params
-    params.require(:area).permit(:name, :description, :weight)
+    params.require(:area).permit(:name, :description, :weight, :color, :icon)
   rescue ActionController::ParameterMissing
-    params.permit(:name, :description, :weight)
+    params.permit(:name, :description, :weight, :color, :icon)
   end
 
   def area_params_for_new
     return {} unless params[:area].present?
 
-    params.require(:area).permit(:name, :description, :weight)
+    params.require(:area).permit(:name, :description, :weight, :color, :icon)
   end
 
   def organizations_for_form

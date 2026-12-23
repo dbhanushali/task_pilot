@@ -10,9 +10,37 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
 
   create_table "areas", force: :cascade do |t|
     t.bigint "organization_id", null: false
@@ -25,11 +53,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_150000) do
     t.datetime "archived_at"
     t.bigint "merged_into_id"
     t.string "code", null: false
+    t.string "color", limit: 20
+    t.string "icon", limit: 50
     t.index ["archived_at"], name: "index_areas_on_archived_at"
     t.index ["deleted_at"], name: "index_areas_on_deleted_at"
     t.index ["merged_into_id"], name: "index_areas_on_merged_into_id"
     t.index ["organization_id"], name: "index_areas_on_organization_id"
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100 AND name::text ~ '[^[:space:]]'::text", name: "areas_name_length"
+    t.check_constraint "color IS NULL OR color::text ~ '^#[0-9A-Fa-f]{6}$'::text", name: "areas_color_format"
     t.check_constraint "weight > 0::numeric", name: "areas_weight_positive"
   end
 
@@ -251,6 +282,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_150000) do
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100 AND name::text ~ '[^[:space:]]'::text", name: "users_name_length"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "areas", "areas", column: "merged_into_id", on_delete: :nullify
   add_foreign_key "areas", "organizations", on_delete: :restrict
   add_foreign_key "memberships", "organizations", on_delete: :restrict

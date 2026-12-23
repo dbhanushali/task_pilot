@@ -10,6 +10,10 @@
     <dd><%= @area.deleted? ? "Deleted" : (@area.archived? ? "Archived" : "Active") %></dd>
     <dt>Weight</dt>
     <dd><%= @area.weight %></dd>
+    <dt>Color</dt>
+    <dd><%= @area.color.presence || "-" %></dd>
+    <dt>Icon</dt>
+    <dd><%= @area.icon.presence || "-" %></dd>
     <dt>Organization</dt>
     <dd><%= @area.organization&.name || @area.organization_id %></dd>
     <dt>Description</dt>

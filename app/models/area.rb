@@ -13,6 +13,8 @@ class Area < ApplicationRecord
   validates :weight, presence: true, numericality: { greater_than_or_equal_to: 1, less_than_or_equal_to: 10 }
   validates :organization, presence: true
   validates :code, presence: true, uniqueness: { scope: :organization_id }
+  validates :color, format: { with: /\A#[0-9A-Fa-f]{6}\z/ }, allow_blank: true
+  validates :icon, length: { maximum: 50 }, allow_blank: true
 
   before_validation :assign_code, on: :create
 
@@ -39,12 +41,12 @@ class Area < ApplicationRecord
     archived_at.present?
   end
 
-  def deleted?
-    deleted_at.present?
-  end
-
   def active?
     !archived? && !deleted?
+  end
+
+  def deleted?
+    deleted_at.present?
   end
 
   def merged?
@@ -60,7 +62,7 @@ class Area < ApplicationRecord
   end
 
   def archive!
-    update!(archived_at: Time.current) unless archived?
+    update!(archived_at: (archived_at || Time.current)) unless archived?
   end
 
   def unarchive!
@@ -96,6 +98,8 @@ class Area < ApplicationRecord
       organization: organization,
       name: "Copy of #{name}",
       description: description,
+      color: color,
+      icon: icon,
       weight: weight
     )
   end

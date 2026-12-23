@@ -161,7 +161,7 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
   end
 
   def area_params
-    source_params.permit(:organization_id, :name, :description, :weight, :archived_at).to_h
+    source_params.permit(:organization_id, :name, :description, :weight, :color, :icon, :archived_at).to_h
   end
 
   def merge_target
@@ -200,6 +200,8 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
       organization_id: area.organization_id,
       name: area.name,
       description: area.description,
+      color: area.color,
+      icon: area.icon,
       weight: area.weight.to_f,
       status: area_status(area),
       archived_at: area.archived_at,

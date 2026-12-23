@@ -26,6 +26,16 @@
     </div>
 
     <div class="area-field">
+      <%= form.label :color, "Color" %>
+      <%= form.text_field :color, placeholder: "#3B82F6" %>
+    </div>
+
+    <div class="area-field">
+      <%= form.label :icon, "Icon" %>
+      <%= form.text_field :icon, placeholder: "🎯" %>
+    </div>
+
+    <div class="area-field">
       <%= form.label :weight, "Weight" %>
       <%= form.select :weight, (1..10).to_a, { selected: (@area.weight || 1) }, required: true %>
     </div>
