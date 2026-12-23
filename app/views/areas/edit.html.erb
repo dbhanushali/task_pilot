@@ -27,7 +27,7 @@
 
     <div class="area-field">
       <%= form.label :weight, "Weight" %>
-      <%= form.number_field :weight, min: 0.01, step: 0.01, required: true %>
+      <%= form.select :weight, (1..10).to_a, { selected: (@area.weight || 1) }, required: true %>
     </div>
 
     <div class="area-actions">

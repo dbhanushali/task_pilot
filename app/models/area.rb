@@ -9,7 +9,7 @@ class Area < ApplicationRecord
   normalizes :name, with: ->(name) { name.strip }
 
   validates :name, presence: true, length: { maximum: 100 }
-  validates :weight, presence: true, numericality: { greater_than: 0 }
+  validates :weight, presence: true, numericality: { greater_than_or_equal_to: 1, less_than_or_equal_to: 10 }
   validates :organization, presence: true
 
   scope :active, -> { where(archived_at: nil, deleted_at: nil) }

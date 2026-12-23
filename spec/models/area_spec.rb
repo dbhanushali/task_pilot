@@ -15,6 +15,8 @@ RSpec.describe Area do
   it "requires a positive weight" do
     expect(build(:area, weight: 0)).not_to be_valid
     expect(build(:area, weight: -1)).not_to be_valid
+    expect(build(:area, weight: nil)).not_to be_valid
+    expect(build(:area, weight: 11)).not_to be_valid
   end
 
   it "normalizes the name" do

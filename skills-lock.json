@@ -577,6 +577,18 @@
       "skillPath": "cli-tool/components/skills/productivity/address-github-comments/SKILL.md",
       "computedHash": "108d113c6e47c87bbf8241d9a8fd72c15c5f79eb30f372e7c5f03680c5d486af"
     },
+    "address-sanitizer": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/address-sanitizer/SKILL.md",
+      "computedHash": "51015e959e298b65a208139915e8f28cce5bf0dbff56e9d3077ffa32fa1b84d5"
+    },
+    "adjudicate-regression": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/regression-hunt/skills/adjudicate-regression/SKILL.md",
+      "computedHash": "39a3748f46eccc631369bd06f656be8467948076579a2669c75222bf38ab1206"
+    },
     "adobe-after-effects-integrations": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -618,6 +630,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/aeon/SKILL.md",
       "computedHash": "2ee68c0691ebf4926959728db6cdba74cda690482e41c9ca82da2d8c31aa6490"
+    },
+    "aflpp": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/aflpp/SKILL.md",
+      "computedHash": "d037a1550a4f51e74befd367c33d121881b97892de5867c55c74a279d1ff6c09"
     },
     "agent-architecture": {
       "source": "github/awesome-copilot",
@@ -751,6 +769,12 @@
       "skillPath": "skills/agent-supply-chain/SKILL.md",
       "computedHash": "8766e3916212c76eb57921fd36c72d81094da46606fed20255ad1a4b20504def"
     },
+    "agent-supply-chain-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/agent-supply-chain-audit/SKILL.md",
+      "computedHash": "21a91dfbe928de969563b5c5ef715ff4cc3ff2f64e8d9ab3c8176174bf1d77b4"
+    },
     "agent-tool-builder": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -762,6 +786,18 @@
       "sourceType": "github",
       "skillPath": "skills/community/agent-wrapped/SKILL.md",
       "computedHash": "9f09bc5a2d3325eab7c50285bfbaad975d0e034d1cb56c43253ba11dd556a5a6"
+    },
+    "agentguard": {
+      "source": "axorasecurity/agentguard",
+      "sourceType": "github",
+      "skillPath": "skills/agentguard/SKILL.md",
+      "computedHash": "93f222d3f9561f1a19587281510d057c7c31134487ccfd04bf5c8f918280fff2"
+    },
+    "agentic-actions-auditor": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md",
+      "computedHash": "475ce6ea0ee0929b60e76468678ffea02765245f0ad8f9d5d8d77b11096f38b9"
     },
     "agentic-engineering": {
       "source": "affaan-m/ecc",
@@ -889,6 +925,12 @@
       "skillPath": "cli-tool/components/skills/ai-research/ai-release-hunter/SKILL.md",
       "computedHash": "663508b8c90eeb67b969417c9af27f6d37a2fe5e23df6e2e2a40b59c93df2d1c"
     },
+    "ai-risk-management": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ai-risk-management/SKILL.md",
+      "computedHash": "3f523bdfb60a0256b6bf4024a4f60f478990242b9df139f2eb001d16bcde3787"
+    },
     "ai-seo": {
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
@@ -930,6 +972,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/algolia-search/SKILL.md",
       "computedHash": "e8765551845304514f4b326fcad32ef10a975e5257273823af803ed6a3fea693"
+    },
+    "algorand-vulnerability-scanner": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/algorand-vulnerability-scanner/SKILL.md",
+      "computedHash": "639815ad66e8d3c9ae76d8da0a0a9d362d5d9a1a55930dd6bf9d6d318fa9fca7"
     },
     "algorithmic-art": {
       "source": "anthropics/skills",
@@ -1003,6 +1051,12 @@
       "skillPath": "skills/anti-ui-slop/SKILL.md",
       "computedHash": "b077eb8beaea0d913edef177c5e8d1dbdc10ad113b5703a35b0413fdd6fadac5"
     },
+    "api-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/api-audit/SKILL.md",
+      "computedHash": "9dfd7aa917bf9f84e4ccd31c1609f675949c11bc71e30a1908f9fe7b5b201242"
+    },
     "api-breaking-change-detector": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -1068,6 +1122,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/security/api-security-testing/SKILL.md",
       "computedHash": "c5612c41848fc204f2c6705762627b86024ed355ffa8e660cac5c33c925f1b0e"
+    },
+    "apk-redteam-pipeline": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/apk-redteam-pipeline/SKILL.md",
+      "computedHash": "b9a44949c3e885af29558e1449045a83d41abf6dc36e7c29c96ecd2513ade646"
     },
     "app-builder": {
       "source": "davila7/claude-code-templates",
@@ -1249,17 +1309,41 @@
       "skillPath": "cli-tool/components/skills/scientific/astropy/SKILL.md",
       "computedHash": "93585bf67a11ee7e73f0ad3f72e16185b720fd980a57fea6bff433511fe023c4"
     },
+    "atheris": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/atheris/SKILL.md",
+      "computedHash": "fa62aee59faae2046372ae393990fcd765c358442f9985daad91f555361c10bb"
+    },
     "attribution": {
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "skillPath": "skills/attribution/SKILL.md",
       "computedHash": "40c6dd2822c21307a84833c5d1d37f5e88d14d613b208baf51f5e6adc41b0027"
     },
+    "audit-augmentation": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/audit-augmentation/SKILL.md",
+      "computedHash": "6a13840d47f9bf155a408bfc813f6722f499d50f7b1147c747a445bfce11f176"
+    },
+    "audit-context-building": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/audit-context-building/skills/audit-context-building/SKILL.md",
+      "computedHash": "aed6088124a47915aa4708e4fbb9be7383348dbb67bff2b44dd4dcde459699c7"
+    },
     "audit-integrity": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
       "skillPath": "skills/audit-integrity/SKILL.md",
       "computedHash": "8c550e0c9bc7373963f4023911f672a0592692abfbf71fcd3a9e9af3f9e75860"
+    },
+    "audit-prep-assistant": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/audit-prep-assistant/SKILL.md",
+      "computedHash": "7ccc0cf0a7a7f1193bde47da289be6aa2dbfffab63a245323405a1a550719b7c"
     },
     "audit-xls": {
       "source": "anthropics/financial-services",
@@ -1542,6 +1626,18 @@
       "sourceType": "github",
       "skillPath": "skills/batch-script-progress/SKILL.md",
       "computedHash": "2858e178c1b4ddada2418797655f41422dd6fec58cea5e311bceb0d9f9ebefdb"
+    },
+    "bb-local-toolkit": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/bb-local-toolkit/SKILL.md",
+      "computedHash": "4a910f85e554173cfda09a72c55715081db2c3131cca2669efa69088a034f866"
+    },
+    "bb-methodology": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/bb-methodology/SKILL.md",
+      "computedHash": "987f83b6dc1a4b5656fbf223ac0ea29e8018f930c1826f19d2c6afdf20e0d6ba"
     },
     "behavioral-modes": {
       "source": "davila7/claude-code-templates",
@@ -1903,6 +1999,12 @@
       "skillPath": "skills/brand-voice/SKILL.md",
       "computedHash": "d2a2d29814a36bb98e4e9f2ef6dc724e2152e935f3d32019f3e2e554ff91ddef"
     },
+    "breach-patterns": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/breach-patterns/SKILL.md",
+      "computedHash": "835c31680351f31c4dae918f27bb3ec6b2da3d579e753e71ec51f9ff9b3970db"
+    },
     "break-trace": {
       "source": "anthropics/financial-services",
       "sourceType": "github",
@@ -2005,6 +2107,12 @@
       "skillPath": "skills/browser-qa/SKILL.md",
       "computedHash": "ea7686125e98b479b03feb8fbc59955f302b0f504238110ccf47bfc0dc6d8a36"
     },
+    "bug-bounty": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/bug-bounty/SKILL.md",
+      "computedHash": "99c0e71632f3e3e9b6ff5e8673321b79273151085f4b19a94490df9b3407901e"
+    },
     "bug-receipt": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -2016,6 +2124,12 @@
       "sourceType": "github",
       "skillPath": "skills/bug-reproduction-brief/SKILL.md",
       "computedHash": "d0b06abce04f9a0ac492a1b465db632dd34076f4d0f48ad8c28b29f38996be7b"
+    },
+    "bugcrowd-reporting": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/bugcrowd-reporting/SKILL.md",
+      "computedHash": "bc6a02391188a668427b708be3f90082b8955cb1b3ca1ac814fc1e45b1ac5856"
     },
     "build-evidence-map": {
       "source": "github/awesome-copilot",
@@ -2059,6 +2173,18 @@
       "skillPath": "cli-tool/components/skills/security/burp-suite-testing/SKILL.md",
       "computedHash": "192bcea2b09e8491e75206bf85499dce8003dd39f08b7c5b5c6aea325d22a5f4"
     },
+    "burpsuite-project-parser": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/burpsuite-project-parser/skills/burpsuite-project-parser/SKILL.md",
+      "computedHash": "71e88c62718aa91fc91a2cc7acc69168f8cec1ea1e740f4eeac8709c1bfdc6b6"
+    },
+    "business-logic-testing": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/business-logic-testing/SKILL.md",
+      "computedHash": "7e2ce3aa325e0c2106e33b8bc63516d18e70eac86cef986c5bf361e4435198c8"
+    },
     "busybox-on-windows": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -2077,11 +2203,23 @@
       "skillPath": "cli-tool/components/skills/development/c-pro/SKILL.md",
       "computedHash": "721cc67e429b0409255effb48f05d3752e0b9cd967cf0b9362d60e28dfd26ab9"
     },
+    "c-review": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/c-review/skills/c-review/SKILL.md",
+      "computedHash": "bc9a497ab463403f8e3c99edba447254446e3192c52d0893194eec1c9a44202f"
+    },
     "c4-architecture": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/creative-design/c4-architecture/SKILL.md",
       "computedHash": "f35f57420c35f2e8413e1e22934ca3950cae8286499f6fbe978cff604c35cfcd"
+    },
+    "cairo-vulnerability-scanner": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/cairo-vulnerability-scanner/SKILL.md",
+      "computedHash": "777035a9acdce81226078926b04e89c5087e3a3d28a0b9d5eee22369e645fb03"
     },
     "calendar-automation": {
       "source": "claude-office-skills/skills",
@@ -2118,6 +2256,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/career/career-changer-translator/SKILL.md",
       "computedHash": "26b3d78622079cc732428dcb147f8d5f28cc45eadc79933a33c5df2639c656df"
+    },
+    "cargo-fuzz": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/cargo-fuzz/SKILL.md",
+      "computedHash": "9b30ab87e43c6c0bc5a97452b0051e7b0ec51205bc0293f40b92ce036046bec0"
     },
     "carrier-relationship-management": {
       "source": "affaan-m/ecc",
@@ -2221,6 +2365,12 @@
       "skillPath": "skills/caveman-stats/SKILL.md",
       "computedHash": "cca7bc39373d1bc3ed66e8353e39413ab72eb4559960261cd4a1556291524c77"
     },
+    "cc-safety-net": {
+      "source": "kenryu42/cc-safety-net",
+      "sourceType": "github",
+      "skillPath": "skills/cc-safety-net/SKILL.md",
+      "computedHash": "861c905792be3d3b48c2cf0e16122e3c1fc8e4d27f8d8c2fc180e5218938df99"
+    },
     "cc-skill-backend-patterns": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -2268,6 +2418,18 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/cc-skill-strategic-compact/SKILL.md",
       "computedHash": "d2a3a102b836b14df2c2112fb0ae442c08109f8107bf7f5ffd701031ba408082"
+    },
+    "ccsn-find-simplifications": {
+      "source": "kenryu42/cc-safety-net",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/ccsn-find-simplifications/SKILL.md",
+      "computedHash": "090b120564e9f4e41d146e913a09581e20276b28ef27d2403594ba6d2a267a67"
+    },
+    "ccsn-no-comments": {
+      "source": "kenryu42/cc-safety-net",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/ccsn-no-comments/SKILL.md",
+      "computedHash": "81f5211f12347c35dc14ceab45abeff6ff731714b004a5e3f5bd166af245a471"
     },
     "cease-desist": {
       "source": "anthropics/claude-for-legal",
@@ -2341,6 +2503,12 @@
       "skillPath": "cli-tool/components/skills/web-development/chrome-extension-developer/SKILL.md",
       "computedHash": "87371477664eef7854083dc99854bb1ac2fd5d09316596fc0559f7ce1953abbb"
     },
+    "chrome-mcp-troubleshooting": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/chrome-mcp-troubleshooting/skills/chrome-mcp-troubleshooting/SKILL.md",
+      "computedHash": "87b07c0f4867e4c24c686e653ebdbcc0d78c4207df1319edf520a85462f4c3ee"
+    },
     "chromium-tab-visibility": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -2358,6 +2526,12 @@
       "sourceType": "github",
       "skillPath": "skills/churn-prevention/SKILL.md",
       "computedHash": "2004f49c0eff6fdc88e5d6518cf897d25e2ccbdeb1ca5185f883ea4aeb13607b"
+    },
+    "cicd-security": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cicd-security/SKILL.md",
+      "computedHash": "2b7226b1192f4bdce7769e492849a6ff29627a74e4f86db69750813451e855f8"
     },
     "cim-builder": {
       "source": "anthropics/financial-services",
@@ -2545,6 +2719,12 @@
       "skillPath": "cli-tool/components/skills/development/cloud-architect/SKILL.md",
       "computedHash": "7f54b1f5c6bfa80135e9532bcf45866b273e05f99176b45185f8f2b8b827c032"
     },
+    "cloud-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cloud-audit/SKILL.md",
+      "computedHash": "ca5b2c25226833ac50ecb1132a792fb37d309c0eaf327005c8a8c21828e2fe54"
+    },
     "cloud-design-patterns": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -2556,6 +2736,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/cloud-devops/SKILL.md",
       "computedHash": "13d6ba967e772a13ee84b8e5f05c732e857b2d7c4fbe61fa711963b36cb4ed3d"
+    },
+    "cloud-iam-deep": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/cloud-iam-deep/SKILL.md",
+      "computedHash": "68db5a0a57a2acbed1f76bea42320b4b3f2c25704364c36b6df02ecff397812f"
     },
     "cloud-run-basics": {
       "source": "davila7/claude-code-templates",
@@ -2616,6 +2802,18 @@
       "sourceType": "github",
       "skillPath": "skills/code-exemplars-blueprint-generator/SKILL.md",
       "computedHash": "1a4e9008100148a106bac0be4338b84a43a9d6b3bc70d14f75359977d4770f2e"
+    },
+    "code-improver": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/code-improver/skills/code-improver/SKILL.md",
+      "computedHash": "5f403c96d920c94c2e7b0f9ab742ede6722c0c2b9c12f6b28ea169832a08a0f8"
+    },
+    "code-maturity-assessor": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/code-maturity-assessor/SKILL.md",
+      "computedHash": "2e55a6b237cd6ce48175b3fc5055a13703a767d740d02838a5dc4488793cf340"
     },
     "code-review": {
       "source": "mattpocock/skills",
@@ -2678,10 +2876,10 @@
       "computedHash": "b6578f825bebed7e8a727ba05bf6072719033ea078235508f79448d5c218b423"
     },
     "codeql": {
-      "source": "github/awesome-copilot",
+      "source": "trailofbits/skills",
       "sourceType": "github",
-      "skillPath": "skills/codeql/SKILL.md",
-      "computedHash": "a7d80450799b2141ddff9ec614477e237c1f50acb9eeade2dd869aeac3d004a9"
+      "skillPath": "plugins/static-analysis/skills/codeql/SKILL.md",
+      "computedHash": "3ac5d72adc53d570c4b64fc02f50c3324af8a7bc4e0c98e530572f6666393e38"
     },
     "codex": {
       "source": "davila7/claude-code-templates",
@@ -2887,6 +3085,24 @@
       "skillPath": "skills/connections-optimizer/SKILL.md",
       "computedHash": "6fc656c2521891019ec1ec2e690617f5434f5d80545c6f0b3bfc0ec36fcb71bd"
     },
+    "constant-time-analysis": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/constant-time-analysis/skills/constant-time-analysis/SKILL.md",
+      "computedHash": "66ee3fb177a952e7f41185ab26a3286c041c84675ea57faf9d7a4b849b135743"
+    },
+    "constant-time-testing": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/constant-time-testing/SKILL.md",
+      "computedHash": "185ac9142a4f97a2a02436788a5a8da1b9a338d9942270451cc6d34180622e50"
+    },
+    "container-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/container-audit/SKILL.md",
+      "computedHash": "b8af2abc7ec31498756b6b24c134c8f8f9d0c961247543cec88c2973c192da8d"
+    },
     "containerize-aspnet-framework": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -3018,6 +3234,12 @@
       "sourceType": "github",
       "skillPath": "contract-template/SKILL.md",
       "computedHash": "d6cb790725644b0a9e672d92ec12c466e576712660667f4fd982086e26f6613d"
+    },
+    "control-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/control-audit/SKILL.md",
+      "computedHash": "4ed53533c4ee9dae0514b79236a4c80ea3e5c97a4874976b1d97adf1be8a6964"
     },
     "conventional-branch": {
       "source": "github/awesome-copilot",
@@ -3151,6 +3373,12 @@
       "skillPath": "cli-tool/components/skills/scientific/cosmic-database/SKILL.md",
       "computedHash": "8c25b8e9c72f731c01f3aef9bd4e5a851e50e7f5716a822ff15b56bff854aa24"
     },
+    "cosmos-vulnerability-scanner": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/cosmos-vulnerability-scanner/SKILL.md",
+      "computedHash": "17d5dcc3da5851de52bf4ebf164af2b0f6ea5835cd4d715cd322640776c225a8"
+    },
     "cosmosdb-datamodeling": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -3198,6 +3426,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/career/cover-letter-generator/SKILL.md",
       "computedHash": "e82d739647c857fe203fc40872992606b0d73dac691ac3152a06631375cc2ebb"
+    },
+    "coverage-analysis": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/coverage-analysis/SKILL.md",
+      "computedHash": "22c95cdd75bcac65d68fbc780e8da0f5a222c425adf459c6d27616df3bdaf2de"
     },
     "cpp-coding-standards": {
       "source": "affaan-m/ecc",
@@ -3385,11 +3619,29 @@
       "skillPath": "skills/crosspost/SKILL.md",
       "computedHash": "4d943775cdc1cc208e857e4b0e2f687571456533362ba88a368c6092ab2243a4"
     },
+    "crypto-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/crypto-audit/SKILL.md",
+      "computedHash": "50b2fbc3b4ee3408bdb69c9f8a54b1e4d94a446c2425127152ca040db2cda459"
+    },
+    "crypto-protocol-diagram": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/crypto-protocol-diagram/SKILL.md",
+      "computedHash": "55b7fef54aede4f24f35d5202391cadfbb946fb8d7f3728bfadf138fb45fb1ae"
+    },
     "crypto-report": {
       "source": "claude-office-skills/skills",
       "sourceType": "github",
       "skillPath": "crypto-report/SKILL.md",
       "computedHash": "2b809a4ce2d28a193b4a9105d66669454a7308cb4c441aa8f611f675384234ba"
+    },
+    "csf-mapping": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/csf-mapping/SKILL.md",
+      "computedHash": "6bb6f5582d8ca8aef7c204277d149472d16c37fdb5f6aad02cc19253fed8c25f"
     },
     "csharp-async": {
       "source": "github/awesome-copilot",
@@ -3518,10 +3770,10 @@
       "computedHash": "e0cd563075808b32a8250875443642cbbfd45e5ff4e1a87a4d5f64d597035966"
     },
     "customize": {
-      "source": "anthropics/claude-for-legal",
+      "source": "anthropics/defending-code-reference-harness",
       "sourceType": "github",
-      "skillPath": "commercial-legal/skills/customize/SKILL.md",
-      "computedHash": "37d138d233f9e9f135b4c37cc4b74a268c0f693a704ea386058bc4e976979918"
+      "skillPath": ".claude/skills/customize/SKILL.md",
+      "computedHash": "b5c6af5c48bbb595fc6d2306150c723234090ab1eea1f5a89d5135fbd4cc9dd7"
     },
     "customs-trade-compliance": {
       "source": "affaan-m/ecc",
@@ -3534,6 +3786,12 @@
       "sourceType": "github",
       "skillPath": "cv-builder/SKILL.md",
       "computedHash": "e5de7de7841c4c5d51985f55e56faa7e9df1566bf6288200c1944a56ac017786"
+    },
+    "cvss-scoring": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/cvss-scoring/skills/cvss-scoring/SKILL.md",
+      "computedHash": "5a3083ce770c7f59ef6dece01c85e9d10a21ff7eae86d4b7fca806c6bce8d299"
     },
     "cypress-flake-fixer": {
       "source": "github/awesome-copilot",
@@ -3895,6 +4153,12 @@
       "skillPath": "cli-tool/components/skills/workflow-automation/dependabot-review/SKILL.md",
       "computedHash": "e3cbc3c41597addac213e3729117a55bab61d0c20cd4e907547d000bd42c4857"
     },
+    "dependency-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/dependency-audit/SKILL.md",
+      "computedHash": "e7e349a08c5ee97a3962d397a5d421b4359fd4a0e98c2b06c58089653918e0d9"
+    },
     "dependency-updater": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -3978,6 +4242,12 @@
       "sourceType": "github",
       "skillPath": "skills/dev-team/SKILL.md",
       "computedHash": "436f635df13d548ea487db2fdc51fcbb0a5d56fdad091c6d319f23fdaa6964a4"
+    },
+    "devcontainer-setup": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md",
+      "computedHash": "6d6eadd59c4a421e250d112c6df72c0c1d4e340da6986edc6c019c889a09511e"
     },
     "develop-web-game": {
       "source": "davila7/claude-code-templates",
@@ -4063,11 +4333,23 @@
       "skillPath": "cli-tool/components/skills/creative-design/diagrammer/SKILL.md",
       "computedHash": "38827d8802145a58083ff66848ee0558bd746ef88b4235804e277fd86e867ff4"
     },
+    "diagramming-code": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/diagramming-code/SKILL.md",
+      "computedHash": "57c2788d118bac386755875aede0bb830d387047033fbe34287c81f83c271725"
+    },
     "diffdock": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/diffdock/SKILL.md",
       "computedHash": "1371f85252516faff7319765d6ac59ef5c0b49b9c473f78fe0bfd6f9520fe37b"
+    },
+    "differential-review": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/differential-review/skills/differential-review/SKILL.md",
+      "computedHash": "3c330b7d8e2a7a6bba9ff9c7f9971d3b6c17fef84b9382efdd325abdd481371c"
     },
     "difficult-workplace-conversations": {
       "source": "davila7/claude-code-templates",
@@ -4080,6 +4362,12 @@
       "sourceType": "github",
       "skillPath": "corporate-legal/skills/diligence-issue-extraction/SKILL.md",
       "computedHash": "65ff0c539d296160185e3d1dc2f54d9748aa78c58b68ea3a17eea18a4628c26b"
+    },
+    "dimensional-analysis": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/dimensional-analysis/skills/dimensional-analysis/SKILL.md",
+      "computedHash": "2f5d8fff12b1a959fb9a4fb4737387d387db34d5b0f15a2528101045cfbecc21"
     },
     "directory-submissions": {
       "source": "coreyhaines31/marketingskills",
@@ -4110,6 +4398,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/enterprise-communication/discord-bot-architect/SKILL.md",
       "computedHash": "2ea6891063e2ae91c3b52bd0f4835dfb90469b2d63c0977137aa49b477c4b947"
+    },
+    "disk-forensics": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/disk-forensics/SKILL.md",
+      "computedHash": "1898dedad3c0700b4a5038d81f3b3916ca7aba00293b7030c278659d4b134a6b"
     },
     "dispatching-parallel-agents": {
       "source": "davila7/claude-code-templates",
@@ -4200,6 +4494,18 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/dnanexus-integration/SKILL.md",
       "computedHash": "6602d6dd7ce5818dfb62fdf7ad3574569dd9fdf7f7c5c04353d0e01a072c4895"
+    },
+    "dnr-hunt": {
+      "source": "anthropics/defending-code-reference-harness",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/dnr-hunt/SKILL.md",
+      "computedHash": "33e6191de46b4260016e3fad8a78e1f391855312a9bb25241bb8f3b503abe712"
+    },
+    "dnr-respond": {
+      "source": "anthropics/defending-code-reference-harness",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/dnr-respond/SKILL.md",
+      "computedHash": "77b2a67e1ab8aed06c4b0ae6c5434509b5a96de6c15b8c3e5df227a75d5a51e5"
     },
     "doc": {
       "source": "davila7/claude-code-templates",
@@ -4453,6 +4759,12 @@
       "skillPath": "privacy-legal/skills/dsar-response/SKILL.md",
       "computedHash": "d87735a38a8b17bbcc86172324a0c5040182b923d899046e12d4bcbc6f72de72"
     },
+    "dwarf-expert": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/dwarf-expert/skills/dwarf-expert/SKILL.md",
+      "computedHash": "178fb1f1547c3fe129dac40248da01e6725062bab2f6a315b3f6e4dce5f67356"
+    },
     "dynamic-workflow-mode": {
       "source": "affaan-m/ecc",
       "sourceType": "github",
@@ -4681,6 +4993,12 @@
       "skillPath": "skills/enterprise-agent-ops/SKILL.md",
       "computedHash": "1e82683be1437353dbcaf74fd9d5e0103e20166f07df22e1b11c42c68ad9ca5a"
     },
+    "enterprise-vpn-attack": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/enterprise-vpn-attack/SKILL.md",
+      "computedHash": "fbac4c7c31e78c476cea07d84c25cff1f3757ce15106a25c2d79c5f0790d013f"
+    },
     "entity-compliance": {
       "source": "anthropics/claude-for-legal",
       "sourceType": "github",
@@ -4692,6 +5010,12 @@
       "sourceType": "github",
       "skillPath": "skills/entra-agent-user/SKILL.md",
       "computedHash": "e2a7744aa594d4e2e16948e0524e59b60a28732e03a310470da03709d90eb2cf"
+    },
+    "entry-point-analyzer": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/entry-point-analyzer/skills/entry-point-analyzer/SKILL.md",
+      "computedHash": "781443b6d6b52b7cf96c9d6771dfbb0fd874620839ff5d101e78f0710036ed74"
     },
     "environment-setup-guide": {
       "source": "davila7/claude-code-templates",
@@ -4783,6 +5107,12 @@
       "skillPath": "skills/events/SKILL.md",
       "computedHash": "6cf0a07742e7b2b09ed91896fd9a33fdb9e9d83a3b9a4a651a2adcee08ddc6b7"
     },
+    "evidence-hygiene": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/evidence-hygiene/SKILL.md",
+      "computedHash": "96e908d15010fefcf5bd76f47d08e29e84b440cc48ef448bf58cb5325bf32846"
+    },
     "evm-token-decimals": {
       "source": "affaan-m/ecc",
       "sourceType": "github",
@@ -4866,6 +5196,18 @@
       "sourceType": "github",
       "skillPath": "expense-report/SKILL.md",
       "computedHash": "202ecc68ece0c00d41304c8b0788e5ee7e8c949ad8e8092bb5c883b09cbbcf6d"
+    },
+    "exploit-completion": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/exploit-completion/SKILL.md",
+      "computedHash": "4193f368672b1700261bd7f07de7539b5ac008b66e0c6237d7a5f3741cc9ed9e"
+    },
+    "exploit-research": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/exploit-research/SKILL.md",
+      "computedHash": "8020f745960ebe65e46e4f60ea7f0236174d18db8bc783145f2ba40b819be0ba"
     },
     "exploratory-data-analysis": {
       "source": "davila7/claude-code-templates",
@@ -5017,6 +5359,12 @@
       "skillPath": "skills/find-skills/SKILL.md",
       "computedHash": "77e21e469fd375eea9f4b57ba14fc8820c5eb7f908ca3e08805be7cec375e139"
     },
+    "finding-triage": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/finding-triage/SKILL.md",
+      "computedHash": "947af861fd4df22454633df7a44e0b36c7dfd0df7c8fc6a245497b52d1a3a0cb"
+    },
     "fine-tuning-axolotl": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -5058,6 +5406,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/firebase/SKILL.md",
       "computedHash": "b7eff4e63a4a996fafcec895366098c11e97a763fd624d72b3075ef228c683de"
+    },
+    "firebase-apk-scanner": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/firebase-apk-scanner/skills/firebase-apk-scanner/SKILL.md",
+      "computedHash": "1a2dd22e58401c7661a358e760705dd10eb82a1770a9727fe5f3fdb1e906278d"
     },
     "firebase-basics": {
       "source": "davila7/claude-code-templates",
@@ -5245,6 +5599,12 @@
       "skillPath": "skills/foundry-hosted-agent-copilotkit/SKILL.md",
       "computedHash": "1df2fefff8a2563759223f17bc8eff33654ed174558ada3b4c782d4791f4c7df"
     },
+    "fp-check": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/fp-check/skills/fp-check/SKILL.md",
+      "computedHash": "b84703ecb023c8bfc77f08d79b932a5f4baf0a3d716550117dcbd7b0e48c81a6"
+    },
     "free-tool-strategy": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -5352,6 +5712,24 @@
       "sourceType": "github",
       "skillPath": "plugins/partner-built/spglobal/skills/funding-digest/SKILL.md",
       "computedHash": "ef27010710e62755beec0b0432aae4d4477e09b2dfaba2ebf07c9ef9d9a05fc8"
+    },
+    "fuzzing-dictionary": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/fuzzing-dictionary/SKILL.md",
+      "computedHash": "c25f8beb7a6d5bf36437793fdcb0487b17ed6e2b0eae17530636da4d1e1b33ea"
+    },
+    "fuzzing-harness": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/fuzzing-harness/SKILL.md",
+      "computedHash": "f10cabcd2c2daad6fed0bd207f0087309872b207d7f6dc04e649317a5196818d"
+    },
+    "fuzzing-obstacles": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/fuzzing-obstacles/SKILL.md",
+      "computedHash": "2f0c8d40ff3dfb3266c54a1db0574a63228f952e94f0a511c3370d60bd6a05b5"
     },
     "fx-carry-trade": {
       "source": "anthropics/financial-services",
@@ -5467,6 +5845,12 @@
       "skillPath": "cli-tool/components/skills/scientific/geniml/SKILL.md",
       "computedHash": "faaf71c36cd73caec561fe87e95f41916c127b29504284af012c0383be46ecb7"
     },
+    "genotoxic": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/genotoxic/SKILL.md",
+      "computedHash": "42f44f658afb1452f319a0619d508109e118a87ccaf95acb5fe078393c059a93"
+    },
     "geo-database": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -5521,11 +5905,65 @@
       "skillPath": "skills/gh-attach/SKILL.md",
       "computedHash": "9e6eb6ddbd36b416ff2649e4d0bc647e589192f5dfc071e457c0112ae5513efa"
     },
+    "gh-cli": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/gh-cli/skills/gh-cli/SKILL.md",
+      "computedHash": "8aad3f430fa7174eb40a26782fec400f8c621ab5e31a2302c723bebf9542ab33"
+    },
     "gh-fix-ci": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/gh-fix-ci/SKILL.md",
       "computedHash": "a8f43958c4341d6337cbcff8db31e0d0cf7068e4ffbe3a796e0f3d40301c3c4b"
+    },
+    "ghost-exo": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/exo/skills/exo/SKILL.md",
+      "computedHash": "3dc8f466fff3db7e8c0976ec446601945fc7a8c45693c10335730ec5a275e54f"
+    },
+    "ghost-proxy": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/ghost/skills/proxy/SKILL.md",
+      "computedHash": "3c0faa80350a3006ee9e4169d2a16ed8474986c615a87176d925cfe4fc726e35"
+    },
+    "ghost-repo-context": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/ghost/skills/repo-context/SKILL.md",
+      "computedHash": "b461de00b8530485402da31fcc34fe93639199f4933c387d2db1944ce2954232"
+    },
+    "ghost-report": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/ghost/skills/report/SKILL.md",
+      "computedHash": "dd811095c6ac80b6c84ac41bc44cfbfff0dd8d0388fd197986ea6e841202ba21"
+    },
+    "ghost-scan-code": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/ghost/skills/scan-code/SKILL.md",
+      "computedHash": "b66a98e97ccf11c75173d48fed43abffd6175e59c0d310900621a5d640e4ae67"
+    },
+    "ghost-scan-deps": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/ghost/skills/scan-deps/SKILL.md",
+      "computedHash": "d08ed7632329b133e46243c0d8fa53af2e19fd70a8a0f071597184e9403ef25a"
+    },
+    "ghost-scan-secrets": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/ghost/skills/scan-secrets/SKILL.md",
+      "computedHash": "1debe9b20af3a0bb4e483ca09e84db27be223263a519800b069fff51144d744c"
+    },
+    "ghost-validate": {
+      "source": "ghostsecurity/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/ghost/skills/validate/SKILL.md",
+      "computedHash": "2b6671534e23723acb464b7d74de023106184518ac5f9772ce3390c164b3f6ea"
     },
     "git-commit": {
       "source": "github/awesome-copilot",
@@ -5635,6 +6073,12 @@
       "skillPath": "skills/github-release/SKILL.md",
       "computedHash": "ffb2f9171bca9d806051154fdcddd14c95239c63d01e88d65efd7f167e374550"
     },
+    "github-triage": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/github-triage/skills/github-triage/SKILL.md",
+      "computedHash": "38c8672418179f44b7761c1f00e1d50e64d0e04c6e54de950b9c905ce829b210"
+    },
     "github-workflow-automation": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -5688,6 +6132,12 @@
       "sourceType": "github",
       "skillPath": "skills/go-mcp-server-generator/SKILL.md",
       "computedHash": "96615e5275583ea9f3dbb747b059fd98e3b2bbfc7fe20ec59144c7447e1bbc86"
+    },
+    "goal-prompt": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/goal-prompt/skills/goal-prompt/SKILL.md",
+      "computedHash": "5f0aa478b80f9865b69a168fb946988ccde113096eaf5afa1dcf8d194e984a8b"
     },
     "godot-patterns": {
       "source": "affaan-m/ecc",
@@ -5779,6 +6229,12 @@
       "skillPath": "cli-tool/components/skills/development/grafana-dashboards/SKILL.md",
       "computedHash": "6da8c746b80afbb6afc53402c0a006a13e40e0ce9d9e0d7ccc490bbf01b8821f"
     },
+    "graph-evolution": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/graph-evolution/SKILL.md",
+      "computedHash": "7b4536e72c03e2c85fb35f96e3b8a5d8fe16fe2aa7d2243d4f77c4da8acfb244"
+    },
     "graph-query": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -5804,10 +6260,10 @@
       "computedHash": "de6ca7dbbbcbd754d19d46769d6a5363cb3e044cf9ae19b5a138864c5bea341d"
     },
     "grill-me": {
-      "source": "mattpocock/skills",
+      "source": "elementalsouls/claude-bughunter",
       "sourceType": "github",
-      "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "9cdbb4b8f7a3aeaef82e6230c9e823500d4a8a1214c726cf342cf9829d34fc7d"
+      "skillPath": "skills/grill-me/SKILL.md",
+      "computedHash": "ed2676a0628d4cf74e39876ed25b543d5508872f0b14dc41fd12c5a6bd23cd47"
     },
     "grill-with-docs": {
       "source": "mattpocock/skills",
@@ -5917,6 +6373,12 @@
       "skillPath": "skills/gtm-technical-product-pricing/SKILL.md",
       "computedHash": "d5d8428507f3f2ab29feb3cc09b360e6faafcef8ef53899c63898e56d1b9f401"
     },
+    "guidelines-advisor": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/guidelines-advisor/SKILL.md",
+      "computedHash": "c5fb81ce2edf98ba17b4e16541ec5ed79069be6986bb099e34c729b34b23ead5"
+    },
     "gwas-database": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -5940,6 +6402,12 @@
       "sourceType": "github",
       "skillPath": "skills/harness-engineering/SKILL.md",
       "computedHash": "a442c82ec3f8cb2d25f33f18bb28c586af3402d7b630bcc38501d7182a1d782d"
+    },
+    "harness-writing": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/harness-writing/SKILL.md",
+      "computedHash": "9b24f470f41500996dfd1ff420bd69d7cb10e1ace8f009171c5ec0dd7ba1747d"
     },
     "haskell-pro": {
       "source": "davila7/claude-code-templates",
@@ -6000,6 +6468,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/heygen-best-practices/SKILL.md",
       "computedHash": "6a5bd23b6e4c582134471c85da9229f29c7e8581876c86ed96c13391c6b3bf36"
+    },
+    "hipaa-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/hipaa-audit/SKILL.md",
+      "computedHash": "814e24be79437506f2d82822ee622adee6f6ab0f378ff01d7bcae8259d642289"
     },
     "hipaa-compliance": {
       "source": "affaan-m/ecc",
@@ -6103,6 +6577,366 @@
       "skillPath": "cli-tool/components/skills/productivity/humanizer/SKILL.md",
       "computedHash": "bfd4201c7b5c09e88c3c0f144aff5577e8090a0502fa881c1e0285c6f715dd05"
     },
+    "hunt-api-misconfig": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-api-misconfig/SKILL.md",
+      "computedHash": "9a2d8c422ad9a4f2f7bb86f0da7e588bba6fd9650ffa9f95c7dc8b545b408022"
+    },
+    "hunt-aspnet": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-aspnet/SKILL.md",
+      "computedHash": "8c0d271cdceb2b8d450a544aba2a37440d06cafc40e0a2f32b664a1bd49f7b68"
+    },
+    "hunt-ato": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-ato/SKILL.md",
+      "computedHash": "bc9255216e88869c9c53f1a51644c1236737d1db6cdbe653b445508db9c523c8"
+    },
+    "hunt-auth-bypass": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-auth-bypass/SKILL.md",
+      "computedHash": "5c0793ca7ae49c57bda8abf5d50158c758ff5ea8f183bc36a7efe07d6919da06"
+    },
+    "hunt-brute-force": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-brute-force/SKILL.md",
+      "computedHash": "50682c29991e8008793c809131156448ec266c527812c9b91c09da82e1c03193"
+    },
+    "hunt-business-logic": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-business-logic/SKILL.md",
+      "computedHash": "a562374351e3912de02bed5ae520fafbe8dd4aad84f454f7bc20e7a4d79ae1d9"
+    },
+    "hunt-cache-poison": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-cache-poison/SKILL.md",
+      "computedHash": "5edd671fb83a768b4605c357a1c303b9d8b60757a5a90b09e8afd5198f9c0c79"
+    },
+    "hunt-captcha-bypass": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-captcha-bypass/SKILL.md",
+      "computedHash": "cc7502ece224d6193239012afe5662b09b834f3e9269d692e9292538b0ab64ec"
+    },
+    "hunt-cicd": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-cicd/SKILL.md",
+      "computedHash": "e7703595f3e4265f1cf2f094ca7f834459e4bc5e988673e9205bad8f794244b6"
+    },
+    "hunt-clickjacking": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-clickjacking/SKILL.md",
+      "computedHash": "cad5ddc0a38aef487c94ff6f92c7d2a9766627c4dd9a93aa88245f929f600858"
+    },
+    "hunt-cloud-misconfig": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-cloud-misconfig/SKILL.md",
+      "computedHash": "58c92888fd1125ee409a916d92419ad429254a0f0541571b19ba756f1e379ccb"
+    },
+    "hunt-cors": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-cors/SKILL.md",
+      "computedHash": "d8bfa480a4ade3b14de60fc0eece6e8d6850fb43b58fd3d2600f05c541500957"
+    },
+    "hunt-crypto": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-crypto/SKILL.md",
+      "computedHash": "473fa40f54f5bcc1beaa82a69186e3d4dce72416c077e8877f2994277db9fe08"
+    },
+    "hunt-csrf": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-csrf/SKILL.md",
+      "computedHash": "13c5213031888abcd4e80c5edbd9ea5a1a36875480f9fb3f0ec65ac465996085"
+    },
+    "hunt-deserialization": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-deserialization/SKILL.md",
+      "computedHash": "a483cab4a280ba294c18f9fe4059509c819196d4a6e81d97343ffe92bb098f2e"
+    },
+    "hunt-dispatch": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-dispatch/SKILL.md",
+      "computedHash": "d9c81b7fc6ae5d4525d80f37694dca2644ba71dc9d740ea11e6914e8bd1919a0"
+    },
+    "hunt-dom": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-dom/SKILL.md",
+      "computedHash": "e9b2bcfe960ce6c94fec2abfa72d31b2993816850b78837593691bc055752360"
+    },
+    "hunt-exceptional-conditions": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-exceptional-conditions/SKILL.md",
+      "computedHash": "797d10268e1023fc9a40aa85e160269056487d5d67cdf002c94c2b08c88ca37e"
+    },
+    "hunt-file-upload": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-file-upload/SKILL.md",
+      "computedHash": "9f33e0a84b79b7fbe70b712a2bd014792707df83177388f64f5d5ca490c3ff30"
+    },
+    "hunt-fintech-graphql": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-fintech-graphql/SKILL.md",
+      "computedHash": "dff86a2d36592507e84be088bd948b8dab4aa7a005da4c9d3f780e659ebee856"
+    },
+    "hunt-forgot-password": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-forgot-password/SKILL.md",
+      "computedHash": "a4f212c714849d675d103fa92d14885338d65f816c8e3d416eb46d8c97d6f2ae"
+    },
+    "hunt-graphql": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-graphql/SKILL.md",
+      "computedHash": "26c42f728ac0277a680866c0af100841c51432697be9570ea3578107f0258736"
+    },
+    "hunt-grpc": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-grpc/SKILL.md",
+      "computedHash": "6d2d48892187c6cc29af0bd46fc8e1d49f992edd2fce723bf25836c084716bc8"
+    },
+    "hunt-host-header": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-host-header/SKILL.md",
+      "computedHash": "e02ac947f706bcd68bed8cd2cb64b76f1e1f23709ec7048cefb5bc8227bf2401"
+    },
+    "hunt-html-injection": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-html-injection/SKILL.md",
+      "computedHash": "69674781d11ec6dc3af6b94264126219135222d035ee85d0ca5de1db1b233a7c"
+    },
+    "hunt-http-smuggling": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-http-smuggling/SKILL.md",
+      "computedHash": "f9f43e3c1af8a8c61ba1ff674672563588c7a07dfe4d274f3892ed4d809bae6b"
+    },
+    "hunt-idor": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-idor/SKILL.md",
+      "computedHash": "1917a603c4c257c4b9e06fda958227a424782d1a0d5dae95cba2dd652630dae4"
+    },
+    "hunt-jwt-crypto": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-jwt-crypto/SKILL.md",
+      "computedHash": "215c69e83d04afe329a40fba68086cc1ba8fdda52b05d589d826809798f4f51a"
+    },
+    "hunt-k8s": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-k8s/SKILL.md",
+      "computedHash": "34a9322ecbee1cdec7e12a9ef7005f69af354155c2959462a4a51847331c0dda"
+    },
+    "hunt-laravel": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-laravel/SKILL.md",
+      "computedHash": "6442bda92c843443e3e50af14d68c4662313cddeb64d45b624d9fc3d7c41c8b3"
+    },
+    "hunt-ldap": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-ldap/SKILL.md",
+      "computedHash": "89572d3143aae4c9473330e8166114ee383c9430e4e3327ccecdb41b9e7d8761"
+    },
+    "hunt-lfi": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-lfi/SKILL.md",
+      "computedHash": "600c1ce97f4855bf98c90ff537ee9f3ab34665ee286beb14c8bca39e6856126a"
+    },
+    "hunt-llm-ai": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-llm-ai/SKILL.md",
+      "computedHash": "247b1290b834718428fd6e0bf4c4dd7faad88eb1075325328668b5a304bd0ae8"
+    },
+    "hunt-mfa-bypass": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-mfa-bypass/SKILL.md",
+      "computedHash": "23a9809a208700d4a6576d20fabc4fe6f0bb5c9810c2e9d2900287b690bf0ebb"
+    },
+    "hunt-misc": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-misc/SKILL.md",
+      "computedHash": "82ef533802a885df41a4f27ba1c8577956dbb1a892edf732e592cb0bd2a9ba95"
+    },
+    "hunt-nextjs": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-nextjs/SKILL.md",
+      "computedHash": "f7580af6ff76d5dd9e1a0fb221f3dba44e4a0c1415bcc12dd9e6e40dcb4dff6f"
+    },
+    "hunt-nodejs": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-nodejs/SKILL.md",
+      "computedHash": "135d07e38e5286c46fd265f37f13ccf4258160e4a156a54bfd9db18dd4c41b1f"
+    },
+    "hunt-nosqli": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-nosqli/SKILL.md",
+      "computedHash": "81555b77b72f441da8fbe9b5f873f3e2a99606c26a43d5e1e5b39da290ad0060"
+    },
+    "hunt-ntlm-info": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-ntlm-info/SKILL.md",
+      "computedHash": "89c355da89d43ccc005f7dc1d4f160984b1a200a0709c20cacedcc33d9fe2686"
+    },
+    "hunt-oauth": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-oauth/SKILL.md",
+      "computedHash": "e64ae4b237319cdffaf4f1782f867be7dc449e9d5335498d165c8418b26d5d05"
+    },
+    "hunt-open-redirect": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-open-redirect/SKILL.md",
+      "computedHash": "aa4d64982cf04a8303079410d35e575ca4fc5814f4da419ab97950a13e69ea6a"
+    },
+    "hunt-race-condition": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-race-condition/SKILL.md",
+      "computedHash": "c07afc5e79a10936c095fc49ee3e2f50c94a45b94715278d0f51236df7c37fd6"
+    },
+    "hunt-rag-vector": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-rag-vector/SKILL.md",
+      "computedHash": "c0084b20c390f9add8c481928da642d55547c4403d213db2a9547b9b2f562759"
+    },
+    "hunt-rce": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-rce/SKILL.md",
+      "computedHash": "12fa4f4bca000d8b75a1c20292fc1aaa148fb7a859a67f03b13e17941370e925"
+    },
+    "hunt-regressions": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/regression-hunt/skills/hunt-regressions/SKILL.md",
+      "computedHash": "8730b29932bca50efa3c90fc7e8c2f1b2b2bcdfdfc58e9bcbc027feafc8412b1"
+    },
+    "hunt-saml": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-saml/SKILL.md",
+      "computedHash": "701c5d07c45342a2d53a25adce18629d6276c743951f303cf1b5fa0c0cabc21c"
+    },
+    "hunt-session": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-session/SKILL.md",
+      "computedHash": "f11674df32bc99b4fd9719ea713bbcce9113970c0be70e0873d450b5720fa702"
+    },
+    "hunt-shadow-api": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-shadow-api/SKILL.md",
+      "computedHash": "581b5da16e62f6333c1c33493f7397a5645acc33ce539f10b79620e571d3831f"
+    },
+    "hunt-sharepoint": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-sharepoint/SKILL.md",
+      "computedHash": "2bc616f3e2ff175d64cc1e9b9ee0e3336cb5a47ffaaf40595e18b226b54e4528"
+    },
+    "hunt-source-leak": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-source-leak/SKILL.md",
+      "computedHash": "f8046c5084b4021dbf42823d6215d4d1f37166f1b98ea85e478f4aca3a822772"
+    },
+    "hunt-spa-api": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-spa-api/SKILL.md",
+      "computedHash": "6a8ef07fd2e1a4e7e73d7857106bad48a08ac1d86d8b2abe8bb1d78db0b881e1"
+    },
+    "hunt-springboot": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-springboot/SKILL.md",
+      "computedHash": "3f3396c9f9127f2bdef4b2e7658faddb4286c40cb3577221faf4a0086346edf4"
+    },
+    "hunt-sqli": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-sqli/SKILL.md",
+      "computedHash": "224ba967294c2264ed45f3fb616cc845551d04e723aca4208af936dd6c26f754"
+    },
+    "hunt-ssrf": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-ssrf/SKILL.md",
+      "computedHash": "2eb47671f3e45b722059d7698fe17473db021ed8331adc628d136e1c05d56df2"
+    },
+    "hunt-ssti": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-ssti/SKILL.md",
+      "computedHash": "10dbffbc008960fe4375d9e7c07e624199396d1eff249fc8535a836112e34cec"
+    },
+    "hunt-subdomain": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-subdomain/SKILL.md",
+      "computedHash": "d0631d7f94e904b6c6846f46231338b25405a529498a848ce554fd24e0517cea"
+    },
+    "hunt-tls-network": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-tls-network/SKILL.md",
+      "computedHash": "3b937709029a0fb51edd3e232a1ae7ea027c778a83401d220ecadbd9b771f284"
+    },
+    "hunt-websocket": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-websocket/SKILL.md",
+      "computedHash": "06c04eac74b2ca51e67d92c5d91e1d966b6147f172e68c36b7ae5e2a04e41cea"
+    },
+    "hunt-xss": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-xss/SKILL.md",
+      "computedHash": "21c653c4cb8cb71028ddd88071420836828a085cf9f7b772ac9c786a511c416c"
+    },
+    "hunt-xxe": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/hunt-xxe/SKILL.md",
+      "computedHash": "03c2ff147146ef25ad9b4a7c27ce9715223c8c0dcb00be46d4a9cf2e09d91670"
+    },
     "hyperframes": {
       "source": "heygen-com/hyperframes",
       "sourceType": "github",
@@ -6144,6 +6978,12 @@
       "sourceType": "github",
       "skillPath": "skills/i18n-sync/SKILL.md",
       "computedHash": "11697ce01409fb4daa089c6b1a9a1dc9a57cc611ec526879d5928f1f2f164f85"
+    },
+    "iam-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/iam-audit/SKILL.md",
+      "computedHash": "77fe8a79c89a91f4ae29413cad1e7392d11c4f1cf70ea5ccdcb8df8932305d26"
     },
     "ib-check-deck": {
       "source": "anthropics/financial-services",
@@ -6223,6 +7063,12 @@
       "skillPath": "skills/engineering/implement/SKILL.md",
       "computedHash": "c9f6ff7c12ab33b1a4bde76b2e63fb8a57e18c4d4859387752415b15c6116910"
     },
+    "implement-patch": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/patching-bugs/skills/implement-patch/SKILL.md",
+      "computedHash": "ec05ce0da9a343873ac658ada9e7db0e3910b01d9b259533da1e21cd802a60c8"
+    },
     "implement-spec": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -6258,6 +7104,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/incident-responder/SKILL.md",
       "computedHash": "5da9fd55dd829ffda78d69a8b673c617b40aa59f0353f15dde6aedb30fe8c283"
+    },
+    "incident-triage": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/incident-triage/SKILL.md",
+      "computedHash": "7a102327558ff6a89709c546e9a34e33c693afb2ac278962ce351a40244a96b7"
     },
     "inference-serving-llama-cpp": {
       "source": "davila7/claude-code-templates",
@@ -6415,6 +7267,12 @@
       "skillPath": "cli-tool/components/skills/development/internet-court/SKILL.md",
       "computedHash": "ebb55d0e1dcecd0adefe709cb4e59ae843fd6a006e9d2ece1d2ddc120b1e328c"
     },
+    "interpreting-culture-index": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/culture-index/skills/interpreting-culture-index/SKILL.md",
+      "computedHash": "754774d0e534fe58466c1cc5b4071210fd3b91741987e8ddb1a9ae6459ca5cf0"
+    },
     "interview-prep-generator": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -6516,6 +7374,12 @@
       "sourceType": "github",
       "skillPath": "skills/ios-icon-gen/SKILL.md",
       "computedHash": "6201a419bdf725a1e0381378911e270f1fa9a0bcdf3ee80ff56a2ab3230c4adb"
+    },
+    "ios-redteam-pipeline": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/ios-redteam-pipeline/SKILL.md",
+      "computedHash": "def6ffdcfc17bb9a12c7496738b48eb33c0affcc7297a4949f6663cab65c645b"
     },
     "ip-clause-review": {
       "source": "anthropics/claude-for-legal",
@@ -7153,6 +8017,24 @@
       "skillPath": "law-student/skills/legal-writing/SKILL.md",
       "computedHash": "a64d83fa68da47f168a6796ada0e7249b0eff25534b387582d074fd3c24f12aa"
     },
+    "let-fate-decide": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/let-fate-decide/skills/let-fate-decide/SKILL.md",
+      "computedHash": "4e496da2148f9d3c47da20be40d07d833564eb1125575854dbaa1913b1615dc3"
+    },
+    "libafl": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/libafl/SKILL.md",
+      "computedHash": "4fd52e3056977cea0a3a6ef40c7b3572ed29c036cfa2d2b68c93f145c79933e1"
+    },
+    "libfuzzer": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/libfuzzer/SKILL.md",
+      "computedHash": "3f583a091d01d191131704ce2e5c187fa313194eb668076808f072269497fa62"
+    },
     "lightweight-charts-react-components": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -7243,6 +8125,12 @@
       "skillPath": "employment-legal/skills/log-leave/SKILL.md",
       "computedHash": "0e12f74ca42070e78362152ea76e142db3ac63abc72055b23c0e9babffa0656c"
     },
+    "log-watch": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/log-watch/SKILL.md",
+      "computedHash": "70e036aa87858611620103285f4ef3b865c59f6a30aaf349214eb1f5c61cb1ab"
+    },
     "logicapps-custom-code-net10-migration": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -7285,6 +8173,12 @@
       "skillPath": "cli-tool/components/skills/creative-design/luma-imagegen/SKILL.md",
       "computedHash": "6fe1515457acb53ad8a09b91715848f264ce46bd8281b5b3b745ad2ca53922a5"
     },
+    "m365-entra-attack": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/m365-entra-attack/SKILL.md",
+      "computedHash": "0372494782ef581ac1d2acd57dd1cb1ddfff5a55a0b513810779d50aa7b8f879"
+    },
     "mac-storage-cleaner": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -7326,6 +8220,12 @@
       "sourceType": "github",
       "skillPath": "skills/make-repo-contribution/SKILL.md",
       "computedHash": "63448f43476e671552752ed4cda2c951cec43450f57792b667c7597e9d4d19b5"
+    },
+    "malware-triage": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/malware-triage/SKILL.md",
+      "computedHash": "1f55ae78d81c66b17e7758e28d6bdfea2eeba075ec3e4e4202b68a86b6682ddc"
     },
     "manifest": {
       "source": "davila7/claude-code-templates",
@@ -7651,6 +8551,12 @@
       "skillPath": "skills/megacave/SKILL.md",
       "computedHash": "60da384ce09cedf553e2b6dfe4669ffb4e53f34c3df8ce2c8012a32e06f8e187"
     },
+    "meme-coin-audit": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/meme-coin-audit/SKILL.md",
+      "computedHash": "c83ea47111bf15ebd64a422555efa52a808729bfa2d7f25b80230105c800e3ec"
+    },
     "meme-factory": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -7698,6 +8604,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/creative-design/mermaid-diagrams/SKILL.md",
       "computedHash": "a32e0c6517eb8250e32021c244ce60f3740257b4fcc7c180039d71acfd8d3046"
+    },
+    "mermaid-to-proverif": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/mermaid-to-proverif/SKILL.md",
+      "computedHash": "db08dee41c5a21cbdb85e34a7ed929e845bade7e1325d2cc9724d7299f04ef50"
     },
     "messages-ops": {
       "source": "affaan-m/ecc",
@@ -7758,6 +8670,18 @@
       "sourceType": "github",
       "skillPath": "skills/microsoft-store-publisher/SKILL.md",
       "computedHash": "d396966db2db917917f4f1678de42dc19c6d303b3f7f07bbf78db06b4390b19d"
+    },
+    "mid-engagement-ir-detection": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/mid-engagement-ir-detection/SKILL.md",
+      "computedHash": "e4adee7c44d3957752a3f05332ef69bd548d77cfac19f99d60f431d6c6e2b3f3"
+    },
+    "migrate-orjson-to-meteorjson": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/migrate-orjson-to-meteorjson/skills/migrate-orjson-to-meteorjson/SKILL.md",
+      "computedHash": "2ac04b1cd43cc0c5f402bf93fe5750446bf96bf4a20f8e2ede5de7ba60404db3"
     },
     "migrate-to-shoehorn": {
       "source": "mattpocock/skills",
@@ -7843,6 +8767,12 @@
       "skillPath": "cli-tool/components/skills/ai-research/mlops-weights-and-biases/SKILL.md",
       "computedHash": "540e7a4fa507ba1760a8b3f710ba947d193ebf4b3fba294be23f1aed8c705f3a"
     },
+    "mobile-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-audit/SKILL.md",
+      "computedHash": "fbe86c92a24018a49fa2b9b3d45fdef0e5c397ac6ca37fdb6673dc3d786d91b4"
+    },
     "mobile-design": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -7890,6 +8820,18 @@
       "sourceType": "github",
       "skillPath": "plugins/vertical-plugins/equity-research/skills/model-update/SKILL.md",
       "computedHash": "af3e7cd79dadf29d7d682d6d78cca5bf8310c86ead9d06abdecc251f4f0af0ed"
+    },
+    "modern-cpp": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/modern-cpp/skills/modern-cpp/SKILL.md",
+      "computedHash": "400548bf5226487baaeb6c8f4d2b4ba6abb44444bc8aa25d27ed2347b5445556"
+    },
+    "modern-python": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/modern-python/skills/modern-python/SKILL.md",
+      "computedHash": "ed7e08dc6f4b06456cbd07db3d4d4e52a1f239b552a29614c76e7d602a440d70"
     },
     "module-governance": {
       "source": "affaan-m/ecc",
@@ -8023,6 +8965,12 @@
       "skillPath": "cli-tool/components/skills/ai-research/multimodal-whisper/SKILL.md",
       "computedHash": "be90c699e2ee666d989e09bfca91359452da578a20fd9fe1329e7a2af924a191"
     },
+    "mutation-testing": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/mutation-testing/skills/mutation-testing/SKILL.md",
+      "computedHash": "1d96eca66128acdc042480f81b1fe1654307f0007d3b49fb51660fbf9607c1c6"
+    },
     "mvvm-toolkit": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -8100,6 +9048,12 @@
       "sourceType": "github",
       "skillPath": "skills/nasiko-control-plane/SKILL.md",
       "computedHash": "1fb6ebabcc216cdac4ecba18b2f882aea804480c5a1ba91fe24071ed641c9273"
+    },
+    "native-code-review": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/native-code-review/SKILL.md",
+      "computedHash": "7f48dcf429b102728b16b83fa3df1880d4504a4ebb904173999607b1a1611d8d"
     },
     "nav-tieout": {
       "source": "anthropics/financial-services",
@@ -8377,6 +9331,12 @@
       "skillPath": "litigation-legal/skills/oc-status/SKILL.md",
       "computedHash": "e5f122ffc7800e046a9cc9d9f902d48cd94c696690b0357584b1be17a1020579"
     },
+    "offensive-osint": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/offensive-osint/SKILL.md",
+      "computedHash": "3d73b94f0f9837fbe5339a06e6c9463312e65ea89932ea5678c305af0acc7d32"
+    },
     "offer-comparison-analyzer": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -8400,6 +9360,12 @@
       "sourceType": "github",
       "skillPath": "office-to-md/SKILL.md",
       "computedHash": "3d947ab7538c8437a6928cb6c48791d0a594a118293baf01c6bc2c42e6c3ea0f"
+    },
+    "okta-attack": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/okta-attack/SKILL.md",
+      "computedHash": "b2032c49366a3fbc1f32cfee5d6dac40dde2cd67458fdfb9268ebd9492935a56"
     },
     "omero-integration": {
       "source": "davila7/claude-code-templates",
@@ -8442,6 +9408,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/open-banking-io/open-banking-io/SKILL.md",
       "computedHash": "6b0db7e2bec677c01122b56c2396b3a7cd96c3215be5f38c9068fe8f456d053f"
+    },
+    "open-sourcing": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/open-sourcing/skills/open-sourcing/SKILL.md",
+      "computedHash": "2274e2b09904d5585cfbbf25aa83762a231cfa3f8f62a2515d7f6b86448e8e0e"
     },
     "openai-docs": {
       "source": "davila7/claude-code-templates",
@@ -8593,11 +9565,29 @@
       "skillPath": "skills/osint-investigation/SKILL.md",
       "computedHash": "50865568633520c80f4d8f07e3c0e9a6387f07990b0f41ff9aa8810046c79d5b"
     },
+    "osint-methodology": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/osint-methodology/SKILL.md",
+      "computedHash": "ee2ad5f5867f7fb39fc71b1937cd8cc036dfb3a485da46cb5eb5d4cfa31dce34"
+    },
+    "osint-recon": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/osint-recon/SKILL.md",
+      "computedHash": "649c2901aa6cbc65cff91ebd82361e1eeead39e26937352919de64e8d4afc4de"
+    },
     "oss-review": {
       "source": "anthropics/claude-for-legal",
       "sourceType": "github",
       "skillPath": "ip-legal/skills/oss-review/SKILL.md",
       "computedHash": "c5359f29d820451707feddf3f007da283f8e4c9109eb59440cc9be5ea1b4fc1e"
+    },
+    "ossfuzz": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/ossfuzz/SKILL.md",
+      "computedHash": "259cad74303ac11d89be733bd591254812869be93feca98a6f45049aac1a9064"
     },
     "otif-analysis": {
       "source": "davila7/claude-code-templates",
@@ -8611,11 +9601,17 @@
       "skillPath": "law-student/skills/outline-builder/SKILL.md",
       "computedHash": "f65e26da8b6977a0f63016de85fa809a81bc5193cf89f89bfc75ad7f7871c8e5"
     },
-    "owasp-security": {
-      "source": "davila7/claude-code-templates",
+    "owasp-audit": {
+      "source": "briiirussell/cybersecurity-skills",
       "sourceType": "github",
-      "skillPath": ".claude-plugin/skills/owasp-security/SKILL.md",
-      "computedHash": "b2afb78e380edfcbdae65a048d87e9ef09a18bdbd112429be8a240917f0570ea"
+      "skillPath": "skills/owasp-audit/SKILL.md",
+      "computedHash": "1a4ad19fcb3850cd9228432bf26a70148710aaf5c14fa31f7b20cba0c27b85bb"
+    },
+    "owasp-security": {
+      "source": "agamm/claude-code-owasp",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/owasp-security/SKILL.md",
+      "computedHash": "e8e026263d46ba441cbc9e326d4acfdd2ca6a20c1e7426611344f2c8a7625332"
     },
     "page-cro": {
       "source": "davila7/claude-code-templates",
@@ -8646,6 +9642,24 @@
       "sourceType": "github",
       "skillPath": "skills/parallel-execution-optimizer/SKILL.md",
       "computedHash": "fbb92eb415379f989de5c2ebc1fbeb49049e84226715a1ae48f5b1453a81c832"
+    },
+    "patch": {
+      "source": "anthropics/defending-code-reference-harness",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/patch/SKILL.md",
+      "computedHash": "c7fef1d9b037ad3ea58e8915ad8b16f065da8543963aac1774933f4a1e37fcab"
+    },
+    "patch-sweep": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/patch-sweep/SKILL.md",
+      "computedHash": "2891c39682645fbfb8a9d61f231aef79acad8c0af6531c39f387df38ba7f203c"
+    },
+    "patching-bugs": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/patching-bugs/skills/patching-bugs/SKILL.md",
+      "computedHash": "e08c05ebf52e757f4250ce79d1b99e7273ee0326aee744e2c8cd511cc1c087d3"
     },
     "patentfig": {
       "source": "davila7/claude-code-templates",
@@ -8706,6 +9720,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/pocketbase/pb-sdk/SKILL.md",
       "computedHash": "6f4e0eebc8b0a52f7593f9e3390512deb7acf0ab29d029348ac4b03e88635b99"
+    },
+    "pci-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/pci-audit/SKILL.md",
+      "computedHash": "c8d1122df6520ba9c3de9760c53bace6a8b3384c0c6b844a1930c2078758ea29"
     },
     "pdb-database": {
       "source": "davila7/claude-code-templates",
@@ -8850,6 +9870,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/perplexity-search/SKILL.md",
       "computedHash": "eb91366e082f7f120f8a88e9499f682d88de46155660e5a56b988066c02c43f6"
+    },
+    "personal-opsec": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/personal-opsec/SKILL.md",
+      "computedHash": "4c344df2354764daa5e1354060af97452deb7119a159cb7a24e9a44147700761"
     },
     "personal-tool-builder": {
       "source": "davila7/claude-code-templates",
@@ -9139,6 +10165,12 @@
       "skillPath": "litigation-legal/skills/portfolio-status/SKILL.md",
       "computedHash": "2c3fb80e43652eb6643c6640e984ce9f8c20c88adcd66b00eff64b24cd10dac9"
     },
+    "post-patch-validation": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/post-patch-validation/skills/post-patch-validation/SKILL.md",
+      "computedHash": "2345c4b2255c11626e3e12be548a9e27db93af8f21cbfaa403eff6f47fa626a8"
+    },
     "post-quantum-cryptography-check": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -9361,6 +10393,12 @@
       "skillPath": "skills/pr-dashboard/SKILL.md",
       "computedHash": "19e46a4fd3f7cc981599534cfe952e734547ef562b0f6f207dedc141614e598b"
     },
+    "pr-improver": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/code-improver/skills/pr-improver/SKILL.md",
+      "computedHash": "a5375ec9299437cffc20c6556dcf7363cfc0808c3a5acfd2b5ebc70505a41350"
+    },
     "pr-screenshots": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -9409,6 +10447,12 @@
       "skillPath": "cli-tool/components/skills/creative-design/premium-web-design/SKILL.md",
       "computedHash": "1328ac975389150c62bc28c2bccf1b86e33208c4d6a13a49945a719b9e796099"
     },
+    "prepare-regression": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/regression-hunt/skills/prepare-regression/SKILL.md",
+      "computedHash": "8aac84f22073a33ea3a6fac99760ec8923e402e1cbccbb08f5fe41bbe8544968"
+    },
     "pricewin-travel-search": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -9438,6 +10482,12 @@
       "sourceType": "github",
       "skillPath": "skills/prisma-patterns/SKILL.md",
       "computedHash": "7a6f32a743898eb338d79ca80d324096c06cfedaf509c870b110e32a7aff3c3e"
+    },
+    "privacy-engineering": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/privacy-engineering/SKILL.md",
+      "computedHash": "a5cb92dcc9525be97ce7a3417ab29b89ac36561b5ee825b9925173d87932ac85"
     },
     "privilege-log-review": {
       "source": "anthropics/claude-for-legal",
@@ -9595,6 +10645,12 @@
       "skillPath": "cli-tool/components/skills/ai-research/prompt-engineering-patterns/SKILL.md",
       "computedHash": "c6d7cb3bb871a6c762cb929a5a87e8ebd8f9c1f428a85cbc3a92595c31914ede"
     },
+    "prompt-injection": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/prompt-injection/SKILL.md",
+      "computedHash": "73bfe959941a7e56c71da33671ec05a80192ad058e4bcf95ad66ad28e83674d4"
+    },
     "prompt-library": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -9606,6 +10662,12 @@
       "sourceType": "github",
       "skillPath": "skills/prompt-optimizer/SKILL.md",
       "computedHash": "cf0137840f9b6dcc1f6feab9dfae4de838699bb39af1c588e290069f2d7015b7"
+    },
+    "property-based-testing": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/property-based-testing/skills/property-based-testing/SKILL.md",
+      "computedHash": "c754807c7113dfb2e8c2de64e19a6612f87282b621da8b1e50e2a7137d8bbe8c"
     },
     "proposal-writer": {
       "source": "claude-office-skills/skills",
@@ -9636,6 +10698,12 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/prototype/SKILL.md",
       "computedHash": "6fb6d4b54908e7845ffd9915638d17f72e930625844e7b9ef63e23ac4a3b67fb"
+    },
+    "prove-patch": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/patching-bugs/skills/prove-patch/SKILL.md",
+      "computedHash": "ad27a3f150e6bb04cd415a40daf39d8ceca9884e4094f36d283b77ac3c19b047"
     },
     "pubchem-database": {
       "source": "davila7/claude-code-templates",
@@ -9900,6 +10968,12 @@
       "sourceType": "github",
       "skillPath": "skills/quasi-coder/SKILL.md",
       "computedHash": "954dfd6b818d8b88708cdae77b3cb2d5986480bcd489902d9d9a4f0ad921577d"
+    },
+    "quickstart": {
+      "source": "anthropics/defending-code-reference-harness",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/quickstart/SKILL.md",
+      "computedHash": "e2a7e1301499a31962c09202b9eede5952cccbddb2e61e393fdf6f6ba6e22aa5"
     },
     "qutip": {
       "source": "davila7/claude-code-templates",
@@ -10279,6 +11353,18 @@
       "skillPath": "cli-tool/components/skills/productivity/recommerce-second-look/SKILL.md",
       "computedHash": "150deda0d220689abee6463766446195b75b41339acdb009143d0b3dbc0aba26"
     },
+    "recon": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/recon/SKILL.md",
+      "computedHash": "3cd0f26fe0d4c486409f10e6b4328bebf3c3fdf8df658e4edb20dd245cc74cd7"
+    },
+    "recon-scope-triage": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/recon-scope-triage/SKILL.md",
+      "computedHash": "30dc2b74fa81bc7312748b745b37a02542e9e4433e89a928d7daf4afd4198106"
+    },
     "recsys-pipeline-architect": {
       "source": "affaan-m/ecc",
       "sourceType": "github",
@@ -10290,6 +11376,12 @@
       "sourceType": "github",
       "skillPath": "skills/recursive-decision-ledger/SKILL.md",
       "computedHash": "38dfa4df1a8c6c155bdd2e4968f684258b961c3cac6b400832dcf0c5fdd59a7f"
+    },
+    "red-team-engagement": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/red-team-engagement/SKILL.md",
+      "computedHash": "1d5ae98f1474341d6b6ef7b45b6758e5ee832d7c60c8877463860691c48004e7"
     },
     "red-team-tactics": {
       "source": "davila7/claude-code-templates",
@@ -10308,6 +11400,18 @@
       "sourceType": "github",
       "skillPath": "skills/redis-patterns/SKILL.md",
       "computedHash": "d1f3d83a812af5cd451ecf57a8609e698ea3c4937b2e44c92af22cb5a0523611"
+    },
+    "redteam-mindset": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/redteam-mindset/SKILL.md",
+      "computedHash": "7fcd891273f9acd7af870adae64fd4de0235127a2716acd21a6f8a723010ca1b"
+    },
+    "redteam-report-template": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/redteam-report-template/SKILL.md",
+      "computedHash": "988f37f2646a1b9ef76895f03fdf704aab27d8645b6f3bf579b5b20e84736182"
     },
     "reducing-entropy": {
       "source": "davila7/claude-code-templates",
@@ -10375,6 +11479,18 @@
       "skillPath": "legal-builder-hub/skills/registry-browser/SKILL.md",
       "computedHash": "0ec8a34d24b43b6b8d7f6fe61b9037adfce4f4802cccad5723646095adfb00ed"
     },
+    "regression-hunt": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/regression-hunt/skills/regression-hunt/SKILL.md",
+      "computedHash": "712ff7a1e413992675365e12a646d450da6a94611351239cbafa64eb981a0810"
+    },
+    "regression-hunting": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/regression-hunting/SKILL.md",
+      "computedHash": "6e1596ca7fc7a76e76063b1f127ae2fc07e78273c424ae670d6419a257078d81"
+    },
     "regulatory-affairs-head": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -10392,6 +11508,12 @@
       "sourceType": "github",
       "skillPath": "legal-builder-hub/skills/related-skills-surfacer/SKILL.md",
       "computedHash": "ead18144f425e2273884f11e5d131c16098ab11c54b9a7e5fcf9c165c72b37b6"
+    },
+    "release-notes": {
+      "source": "kenryu42/cc-safety-net",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/release-notes/SKILL.md",
+      "computedHash": "f33e1f037265164667065f4124ef1232231a375cacfbfd05d3a8641784b3e71b"
     },
     "remember": {
       "source": "github/awesome-copilot",
@@ -10441,6 +11563,12 @@
       "skillPath": "commercial-legal/skills/renewal-tracker/SKILL.md",
       "computedHash": "be59f84218677da302c4e448693818637cbb32701e4493ff004ce43c29ca6f51"
     },
+    "replay-regression": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/regression-hunt/skills/replay-regression/SKILL.md",
+      "computedHash": "d00bd461ac93e9b7934b551e4e65541de46bb9bc43e9b815124a9e1d2f1a8332"
+    },
     "repo-scan": {
       "source": "affaan-m/ecc",
       "sourceType": "github",
@@ -10464,6 +11592,30 @@
       "sourceType": "github",
       "skillPath": "report-generator/SKILL.md",
       "computedHash": "a1d8f43dcdb5fd1d2d92bfb8f53fe37065b121b16b3609b54d700f12b0f94450"
+    },
+    "report-regressions": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/regression-hunt/skills/report-regressions/SKILL.md",
+      "computedHash": "e7eff383582393c0395bb6f41eecf75d17d00ce85c5358115879001c859609bc"
+    },
+    "report-writing": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/report-writing/SKILL.md",
+      "computedHash": "75dc220e86f0ec2fc1d3f6234791dbce3b3a75c15788df108f8380168edb67c1"
+    },
+    "reproduce-bug": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/patching-bugs/skills/reproduce-bug/SKILL.md",
+      "computedHash": "fdfcc47493a919a6a4c4787c6d9e18733883189eba5725985085561d834b990a"
+    },
+    "reproduce-regression": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/regression-hunt/skills/reproduce-regression/SKILL.md",
+      "computedHash": "be3455de76d8995e376212d0aa61d622d0a5c02ad2b506d4b87cb136b2b55d1f"
     },
     "requesting-code-review": {
       "source": "slayyyyer/freebuff-superpowers",
@@ -10615,6 +11767,12 @@
       "skillPath": "commercial-legal/skills/review-proposals/SKILL.md",
       "computedHash": "f3c43863bc2ae066aafbc2d92a8e7b39e1fb0198e16f6e3f6193a3a42f8e6c8a"
     },
+    "review-walkthrough": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/review-walkthrough/skills/review-walkthrough/SKILL.md",
+      "computedHash": "67f601032a5c0632516789eda32d4e3bb58ed7a90ac732e4dc7d144a48f1e9b3"
+    },
     "reviewing-oracle-to-postgres-migration": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -10747,11 +11905,23 @@
       "skillPath": "cli-tool/components/skills/development/rust-pro/SKILL.md",
       "computedHash": "5582ef916f3df7f967fed3b51291331c601c2761e089396c195cbb93cfbcc876"
     },
+    "rust-review": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/rust-review/skills/rust-review/SKILL.md",
+      "computedHash": "3de2fb6f09a8d57d4f5c3ea2e94871af222b960f5da444115ad4119af6fb38a4"
+    },
     "rust-testing": {
       "source": "affaan-m/ecc",
       "sourceType": "github",
       "skillPath": "skills/rust-testing/SKILL.md",
       "computedHash": "bd66d6441ff6d3a6acb89c902cd6a01bf58410aec3ecbc43d45409b3a3788ac8"
+    },
+    "ruzzy": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/ruzzy/SKILL.md",
+      "computedHash": "b1ce6f8276926c9b9154b90d6abb14deb074ed59aa147706e95af07b614036f4"
     },
     "saas-metrics": {
       "source": "claude-office-skills/skills",
@@ -10855,6 +12025,12 @@
       "skillPath": "skills/santa-method/SKILL.md",
       "computedHash": "7a0beb1f71be0a087195897bf4220589117f48a852105d2417d81a18195b0019"
     },
+    "sarif-parsing": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/static-analysis/skills/sarif-parsing/SKILL.md",
+      "computedHash": "09560db5db1e6e4c44d403c16c69687b0614b94a1a474b0dc51cc9729f732986"
+    },
     "sast-configuration": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -10878,6 +12054,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/scala-pro/SKILL.md",
       "computedHash": "e20dc4baaac82a499291a339e236778130ecb52580d0e98479cf0e4c32b2defb"
+    },
+    "scanner-pipeline": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scanner-pipeline/SKILL.md",
+      "computedHash": "11a839f0ad8020234b75187ea5d607a1261c417c48e53701f8e2ac788b553a25"
     },
     "scanpy": {
       "source": "davila7/claude-code-templates",
@@ -11059,11 +12241,23 @@
       "skillPath": "skills/search-first/SKILL.md",
       "computedHash": "1dc3ed26372a54c01e0aaf4ac22a04873341255bd335e5b9c3170316118276d8"
     },
+    "second-opinion": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/second-opinion/skills/second-opinion/SKILL.md",
+      "computedHash": "b2507ce5463c23fd19bdc031f2ba1dcd6049a2b48ac2d183155f6f28dd3b11c8"
+    },
     "secret-scanning": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
       "skillPath": "skills/secret-scanning/SKILL.md",
       "computedHash": "cc7de79bee80775578227a370637d0a83aa0f2cbec28374058899859261d2081"
+    },
+    "secrets-audit": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/secrets-audit/SKILL.md",
+      "computedHash": "3cd94c09bb05ffdda1e217865f346a7766221437bd1ea4bb7d33bbdf106b94f8"
     },
     "secrets-management": {
       "source": "davila7/claude-code-templates",
@@ -11083,11 +12277,29 @@
       "skillPath": "plugin/skills/secure-code-guardian/SKILL.md",
       "computedHash": "89b3cef05bfb4d8dab5a746eb1574e1181eb0f9dd51264e8b58f61de29899bed"
     },
+    "secure-workflow-guide": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/secure-workflow-guide/SKILL.md",
+      "computedHash": "d3dcf9545cab5a3836196c6245ef4a47d433e9e4f629a04a78f5e1a7ede70b3e"
+    },
+    "security-arsenal": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/security-arsenal/SKILL.md",
+      "computedHash": "3b1811c846e907d44c56a00a450b01dc4acc078f75aca3b3bc41bb5ab270bddf"
+    },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github",
       "skillPath": "skills/security-audit/SKILL.md",
       "computedHash": "4ec5848818a9c1571164bcfc803ff240352931a762946f57625c909b874305ce"
+    },
+    "security-auditor": {
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github",
+      "skillPath": "skills/security-auditor/SKILL.md",
+      "computedHash": "f9abec16dee6585742e6a88ced71bd9e60016a0b5ea5672e340664428bb257aa"
     },
     "security-best-practices": {
       "source": "davila7/claude-code-templates",
@@ -11100,6 +12312,12 @@
       "sourceType": "github",
       "skillPath": "skills/security-bounty-hunter/SKILL.md",
       "computedHash": "8fb0e05278d01d4f55fc486b7ef70b06beee1fdf3dd98eb39fae9d651c723256"
+    },
+    "security-comms": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/security-comms/SKILL.md",
+      "computedHash": "d3f52d1b632f795b27d568855de5ed06828e0b7b7fa63b1b2217048857f56545"
     },
     "security-compliance": {
       "source": "davila7/claude-code-templates",
@@ -11131,6 +12349,12 @@
       "skillPath": "skills/security-scan/SKILL.md",
       "computedHash": "1ba8175dea4620a01253f68a7562e97a5d964057a6dc24792912f99ceda91886"
     },
+    "security-start": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/security-start/SKILL.md",
+      "computedHash": "c83be5c314b9e3dfc95865b721b63ebbbc24debfc17af0b8edc32bda658ba644"
+    },
     "security-threat-model": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -11154,6 +12378,24 @@
       "sourceType": "github",
       "skillPath": "legal-clinic/skills/semester-handoff/SKILL.md",
       "computedHash": "281f390ab9ace9e928e200ca95b9b1c6a644b1ad305c3d8d85d956a9ba519b58"
+    },
+    "semgrep": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/static-analysis/skills/semgrep/SKILL.md",
+      "computedHash": "ba430fc8aa2d1438c71449bcc15a24b7cb2c2796dd244b060b3864917ed561b6"
+    },
+    "semgrep-rule-creator": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/semgrep-rule-creator/skills/semgrep-rule-creator/SKILL.md",
+      "computedHash": "e7d1acdb422eb04b2998bb8c74fe288401872cba60c07d1d715540e3020caec7"
+    },
+    "semgrep-rule-variant-creator": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/semgrep-rule-variant-creator/skills/semgrep-rule-variant-creator/SKILL.md",
+      "computedHash": "c7cf95ec06dc68376bcf996716b844e8088f8732bfd7ae7648f4a3468012e993"
     },
     "senior-architect": {
       "source": "davila7/claude-code-templates",
@@ -11485,6 +12727,12 @@
       "skillPath": "cli-tool/components/skills/scientific/shap/SKILL.md",
       "computedHash": "d9250d1490b8290b6e1f5a22f6c5686a05bccced9dfbeaa8825e3ef84ab8c1b9"
     },
+    "sharp-edges": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+      "computedHash": "63318ab9403b975a63fc0310540a14b632079f63f61414b711305860337a54b6"
+    },
     "sheets-automation": {
       "source": "claude-office-skills/skills",
       "sourceType": "github",
@@ -11538,6 +12786,12 @@
       "sourceType": "github",
       "skillPath": "skills/shuffle-json-data/SKILL.md",
       "computedHash": "9035306ade3aed0a8898046bfc83fa01dd519f00d9f78ec1a7977288a38be514"
+    },
+    "siem-detection": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/siem-detection/SKILL.md",
+      "computedHash": "0a1e0fe151e02239312bd852e1757f090ea5b52cef83fef45586afda69a5262b"
     },
     "signal-write": {
       "source": "github/awesome-copilot",
@@ -11610,6 +12864,12 @@
       "sourceType": "github",
       "skillPath": "skills/skill-host-compat/SKILL.md",
       "computedHash": "f954e61aa64b55b786d8c87c50737e8c82527bf444b3d177da4e2f63a9faaa3a"
+    },
+    "skill-improver": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/code-improver/skills/skill-improver/SKILL.md",
+      "computedHash": "afeb3688445c2cef6c429d508e7010aff572b6250a148db7e2667e66c78eba9b"
     },
     "skill-installer": {
       "source": "anthropics/claude-for-legal",
@@ -11695,6 +12955,12 @@
       "skillPath": "skills/slang-shader-engineer/SKILL.md",
       "computedHash": "eaf7d614bab0c76e0f2837514ad702b104a37613cd5d09d58f57e9afddec229a"
     },
+    "slicing-code-context": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/slicing-code-context/SKILL.md",
+      "computedHash": "92eaca7c8333e9846c3543f028815dbd24ad68aa1bc91e68c27c52c75ce4036a"
+    },
     "slides": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
@@ -11730,6 +12996,12 @@
       "sourceType": "github",
       "skillPath": "skills/snowflake-semanticview/SKILL.md",
       "computedHash": "42d1bf4bd7a1edd92e0637ae3189ec21edb052dca9de06f0501926c567bb48b2"
+    },
+    "soc-operations": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/soc-operations/SKILL.md",
+      "computedHash": "a9e05c9ce115d9362549a70ae6e960ec5234d2d95ed48e97f0eb2ea1fb5485a6"
     },
     "social": {
       "source": "coreyhaines31/marketingskills",
@@ -11773,6 +13045,12 @@
       "skillPath": "skills/in-progress/software-factory/SKILL.md",
       "computedHash": "fc98d67f42e17597434b7d950f992395c1a545ca7b5001485d7d060d28838a6b"
     },
+    "solana-vulnerability-scanner": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/solana-vulnerability-scanner/SKILL.md",
+      "computedHash": "b2a3f748a819f4a75678c702280ee0adc6305b246d0d9df0cff057a5083cc6d9"
+    },
     "sora": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -11784,6 +13062,12 @@
       "sourceType": "github",
       "skillPath": "skills/speak-summary/SKILL.md",
       "computedHash": "a1d3af28c4e8aa67169c52fd1ae3c87a7b2bdbee1cd2590036ec20d14bb7f1ef"
+    },
+    "spec-to-code-compliance": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/spec-to-code-compliance/skills/spec-to-code-compliance/SKILL.md",
+      "computedHash": "f441bf3d31364d37f27751305904efc83dae0e7f87b70cd619698b687f8899ea"
     },
     "speech": {
       "source": "davila7/claude-code-templates",
@@ -12019,6 +13303,12 @@
       "skillPath": "subscription-management/SKILL.md",
       "computedHash": "55365507e7c8b3839f3678835524617368b5e833e743cdb11c8ac70a423527e0"
     },
+    "substrate-vulnerability-scanner": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/substrate-vulnerability-scanner/SKILL.md",
+      "computedHash": "e2511492a24f2a18aff35a96ab83ade344ce18f93a106be27e88d35d8fbea665"
+    },
     "suggest-awesome-github-copilot-agents": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -12055,11 +13345,23 @@
       "skillPath": "legal-clinic/skills/supervisor-review-queue/SKILL.md",
       "computedHash": "296cb75bee8d3f3430439e589fcd5b1778f173c10fd214adc523908d53361f9e"
     },
+    "supply-chain-attack-recon": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/supply-chain-attack-recon/SKILL.md",
+      "computedHash": "0e876049403afa584a2dd027d4fbeec9ec22b5a6ccd1b82d9cee43f57b1a6516"
+    },
     "supply-chain-guard": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/security/supply-chain-guard/SKILL.md",
       "computedHash": "f07ca96ed1c0ee0c2ea2702cd8bc325d374cec5046eeccb8fd8a33b0d671171a"
+    },
+    "supply-chain-risk-auditor": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor/SKILL.md",
+      "computedHash": "1c8dc1f5f5e4321e26fe0d9f3eb123b915efe924f192716e7fe4781a66a4500f"
     },
     "surgical-patch": {
       "source": "juliusbrussee/caveman",
@@ -12174,6 +13476,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/creative-design/tailwind-patterns/SKILL.md",
       "computedHash": "f1d8fc8850ee31be541fa04fb7b9ac9f7214fe8239306664f2d5a319d4da9677"
+    },
+    "taint-trace": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/taint-trace/SKILL.md",
+      "computedHash": "0c8e48e524fd985ccc0455be9d62fd763352281eec8819e80389be2200a90cfa"
     },
     "takedown": {
       "source": "anthropics/claude-for-legal",
@@ -12409,6 +13717,12 @@
       "skillPath": "plugin/skills/test-master/SKILL.md",
       "computedHash": "0727edfa394988fd7413300c03ef0061fea13a8579f7cdf7c04818aee0685a3b"
     },
+    "testing-handbook-generator": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/testing-handbook-generator/SKILL.md",
+      "computedHash": "3abf1c97b67b2bf71425b0713d7011d314d2c407580e7e051088bc37d85058f1"
+    },
     "testing-patterns": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -12439,11 +13753,29 @@
       "skillPath": "cli-tool/components/skills/productivity/thinking-method-selector/SKILL.md",
       "computedHash": "d93f1f0086d3701db91e58a9d0144b25835824078925ab9220c090c243851d71"
     },
+    "threat-hunting": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/threat-hunting/SKILL.md",
+      "computedHash": "8b56d77d874149b633139fbdd40318fd525f5727ac21b68b3ad17c87108ee432"
+    },
+    "threat-model": {
+      "source": "anthropics/defending-code-reference-harness",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/threat-model/SKILL.md",
+      "computedHash": "b62e83018f305c07db8ee5bd1304bc85a1b16dc28dfb260d00bf0fcafc886ed3"
+    },
     "threat-model-analyst": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
       "skillPath": "skills/threat-model-analyst/SKILL.md",
       "computedHash": "abd264e1f7c545f4d1248ed471b519525359bdc9f2bc239ec02a7f76f88ab0b0"
+    },
+    "threat-modeling": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/threat-modeling/SKILL.md",
+      "computedHash": "83fa6c79780d413dc90052b4ab119bec93459debfed5b19a70e6ba9b9e0128b5"
     },
     "threat-modeling-expert": {
       "source": "davila7/claude-code-templates",
@@ -12517,6 +13849,12 @@
       "skillPath": "skills/claude-meta/token-efficiency/SKILL.md",
       "computedHash": "1929d5f5542f7e40ad977965bcf5c463592d6c55482244e18e159e10ba1b8294"
     },
+    "token-integration-analyzer": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/token-integration-analyzer/SKILL.md",
+      "computedHash": "44fbccf158e28bae4cfb969847ad46d72e93fe58f82b53a3551646b1c755c8d6"
+    },
     "tokenization-huggingface-tokenizers": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -12528,6 +13866,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/ai-research/tokenization-sentencepiece/SKILL.md",
       "computedHash": "9d3c08609f67416251c8901c731601452f3873fb67340314037a1b8d00affe8a"
+    },
+    "ton-vulnerability-scanner": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/building-secure-contracts/skills/ton-vulnerability-scanner/SKILL.md",
+      "computedHash": "05bc1b5a70a0d41567a925f499b997b09e1c6398b055152a132d72df363c1a6d"
     },
     "top-web-vulnerabilities": {
       "source": "davila7/claude-code-templates",
@@ -12552,6 +13896,42 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/productivity/tradeoff-analysis/SKILL.md",
       "computedHash": "aa72dba4a855038d5013aa6713e663a307687eca28eca01b00ef57f94ddf864d"
+    },
+    "trailmark": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/trailmark/SKILL.md",
+      "computedHash": "b42672b9b41650cdecd4d0ab4b4c5c3b8307062ec4a2a5cf4fa5bcb616844716"
+    },
+    "trailmark-finding-triage": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/trailmark-finding-triage/SKILL.md",
+      "computedHash": "b810888204b6372e9107e00557aba3c188ceb3c9e11f91e648450daafeda4e9c"
+    },
+    "trailmark-review-gate": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/trailmark-review-gate/SKILL.md",
+      "computedHash": "3ff3d875e09cc2305df375f0348e3351eec62a3f7f045d2a2b1bb230bf59cd1e"
+    },
+    "trailmark-structural": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/trailmark-structural/SKILL.md",
+      "computedHash": "dbf9db88a312fd3ba0efe9fb5b781255adedac85d7ca79bbe392e5e193d5472d"
+    },
+    "trailmark-summary": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/trailmark-summary/SKILL.md",
+      "computedHash": "c0e4069d52839a8c3d9cfc048ebb8813d9b718a2c3be9209d3aacbc9483e9220"
+    },
+    "trailmark-variant-neighborhood": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/trailmark-variant-neighborhood/SKILL.md",
+      "computedHash": "e0a3bfd98fc5028a7998b3dc0f64f31b6eb809aea793e45829a2e55938030dad"
     },
     "transcribe": {
       "source": "davila7/claude-code-templates",
@@ -12578,10 +13958,16 @@
       "computedHash": "789d526ceeefb6d54459f2da15c6a9ce99e2e0c6352cd7dba22e19a337e4fd44"
     },
     "triage": {
-      "source": "mattpocock/skills",
+      "source": "anthropics/defending-code-reference-harness",
       "sourceType": "github",
-      "skillPath": "skills/engineering/triage/SKILL.md",
-      "computedHash": "a683e69163e23630f39c05a50fb9d83a3795a6a6fbd317357669e082cd43a158"
+      "skillPath": ".claude/skills/triage/SKILL.md",
+      "computedHash": "7876668a0fbc86ac666ca15f0ff7d529c94ad832ffa627fa880ccca311d1734d"
+    },
+    "triage-validation": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/triage-validation/SKILL.md",
+      "computedHash": "079f544b96a7c9f733f190b73e832571d3136a9b9bd71cf9eae93f2d93a1945b"
     },
     "trigger-dev": {
       "source": "davila7/claude-code-templates",
@@ -12895,6 +14281,12 @@
       "skillPath": "cli-tool/components/skills/scientific/vaex/SKILL.md",
       "computedHash": "2d94d5e6144596a16d2cf11da6e1da96a3c65085ea6051650d2e5c1ecc7d2c3b"
     },
+    "validate-bug": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/patching-bugs/skills/validate-bug/SKILL.md",
+      "computedHash": "345385da9d750d83e19e6d821db10b384aeead0c87cb2c6d278373ae2e96d211"
+    },
     "value-creation-plan": {
       "source": "anthropics/financial-services",
       "sourceType": "github",
@@ -12913,11 +14305,29 @@
       "skillPath": "plugins/vertical-plugins/fund-admin/skills/variance-commentary/SKILL.md",
       "computedHash": "2b08d7e682ce05bb087796995fbe9ee255098f27d139fa4103bbcc5c633244ce"
     },
+    "variant-analysis": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+      "computedHash": "9f72278d3264d0ac45969cd78b83be84624a4579784d202ba4463d42e194b834"
+    },
+    "vbs-scan-security": {
+      "source": "tanviet12/vbsec",
+      "sourceType": "github",
+      "skillPath": "skills/antigravity/vbs-scan-security/SKILL.md",
+      "computedHash": "030be6dbd3cfcb6526ef330cba287d074cd31550411028aaa7f6fd4c00e00c89"
+    },
     "vcpkg": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
       "skillPath": "skills/vcpkg/SKILL.md",
       "computedHash": "ecccd74118283ba5c02868b08924a68eb7a48d656efbd856f484a6e4f11ee9fa"
+    },
+    "vector-forge": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/trailmark/skills/vector-forge/SKILL.md",
+      "computedHash": "f7600bd89cf0f75d7036219da445ed23b42eb63a2753afc9c531aaff122c3aa5"
     },
     "vendor-agreement-review": {
       "source": "anthropics/claude-for-legal",
@@ -12967,6 +14377,12 @@
       "skillPath": "skills/verification-loop/SKILL.md",
       "computedHash": "3e26debc60bc9c5566979dbf1113757c76448a256f7a0381e34da09a48e7d104"
     },
+    "verify": {
+      "source": "anthropics/defending-code-reference-harness",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/verify/SKILL.md",
+      "computedHash": "e63d4ed22b122f42fc49eeb3c221ee409eca4d065d5c34ceb7a3a191bb90bb02"
+    },
     "verify-agent-action": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -12978,6 +14394,18 @@
       "sourceType": "github",
       "skillPath": "skills/verify-and-stop/SKILL.md",
       "computedHash": "3d67de16a2b3c48b643bc511ebc4cb86e6c7105215d8428b6140cbcb73aba4e6"
+    },
+    "verify-ccsn": {
+      "source": "kenryu42/cc-safety-net",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/verify-ccsn/SKILL.md",
+      "computedHash": "147d329d5245164fec2f3a1f9819fc513b7e894db8900f7cb68ec7a24e09a8f3"
+    },
+    "verify-project-tighten-only": {
+      "source": "kenryu42/cc-safety-net",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/verify-project-tighten-only/SKILL.md",
+      "computedHash": "c082dad5693c35138049d2d9f372a3e0b8d3d97f29a89fd89fab06a76ed331de"
     },
     "video": {
       "source": "coreyhaines31/marketingskills",
@@ -13021,6 +14449,12 @@
       "skillPath": "skills/vite-patterns/SKILL.md",
       "computedHash": "cfebf85e0290f0c71645b215c33fc47dce247263a715648de8ae4c57c370e93d"
     },
+    "vmware-vcenter-attack": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/vmware-vcenter-attack/SKILL.md",
+      "computedHash": "c5bf3a6ab8569ff10dc6de1549125288e181421582c17649c566f12ad2a47d4b"
+    },
     "voice-agents": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -13045,11 +14479,29 @@
       "skillPath": "skills/vscode-ext-localization/SKILL.md",
       "computedHash": "d35790138865dae71d8627c11c398b3eda6f00c23f34f51f9b6fd01ed1e21ced"
     },
+    "vuln-research": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/vuln-research/SKILL.md",
+      "computedHash": "7e2d558627d8689a6a8b6b8c8955ed279487727b4ef46b9f6c9afd5f6c0f906e"
+    },
+    "vuln-scan": {
+      "source": "anthropics/defending-code-reference-harness",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/vuln-scan/SKILL.md",
+      "computedHash": "ccb9707479e176a3811a0c844d14cbbbb4cae9c2578ff1f8014edf412ba02c27"
+    },
     "vulnerability-scanner": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/security/vulnerability-scanner/SKILL.md",
       "computedHash": "cb8f1f2e6889723300eec5b53115d39911c9d729b2a21d9950bb151c41b6820f"
+    },
+    "vulnerability-triage-brocards": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/vulnerability-triage-brocards/skills/vulnerability-triage-brocards/SKILL.md",
+      "computedHash": "c32d1a734891f45abe2df44cea528046949e2510ddd31649999d3b02ced77b2a"
     },
     "wage-hour-qa": {
       "source": "anthropics/claude-for-legal",
@@ -13093,6 +14545,12 @@
       "skillPath": "skills/web-design-reviewer/SKILL.md",
       "computedHash": "4a05e32553a1dc916ee4f68f709d478c17de6b8ce184932f56f2b8646f3d4986"
     },
+    "web-pentest": {
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github",
+      "skillPath": "skills/web-pentest/SKILL.md",
+      "computedHash": "0ebf16066a35e26a6411609dfe13bb9eb4207a37bbb1be85dfe63e3e9671060f"
+    },
     "web-performance-investigation": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -13134,6 +14592,18 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/development/web-to-markdown/SKILL.md",
       "computedHash": "c8b98fad761865020ef647adfc40762c80fa3007a7b19b81f73e423bcc7b5f2a"
+    },
+    "web2-recon": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/web2-recon/SKILL.md",
+      "computedHash": "bd6090e5f17762b6c467971ba3b74a9be92ec9193023bc3c34723f3d331b64a7"
+    },
+    "web3-audit": {
+      "source": "elementalsouls/claude-bughunter",
+      "sourceType": "github",
+      "skillPath": "skills/web3-audit/SKILL.md",
+      "computedHash": "428dfe974faad78620c4d974cf779112c65f95173c745dbe2c2bcf56f477323e"
     },
     "webapp-testing": {
       "source": "anthropics/skills",
@@ -13279,6 +14749,12 @@
       "skillPath": "skills/in-progress/writing-fragments/SKILL.md",
       "computedHash": "cbd8c4ed24ebc292017831ef76bc8798719b3adcd18f7781a632a37844a1c369"
     },
+    "writing-lean-proofs": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/writing-lean-proofs/skills/writing-lean-proofs/SKILL.md",
+      "computedHash": "a5aeca21e368bb6b0a625ed22b15f7da1daf1fc4165ca83642252c6317ebfddf"
+    },
     "writing-plans": {
       "source": "slayyyyer/freebuff-superpowers",
       "sourceType": "github",
@@ -13302,6 +14778,12 @@
       "sourceType": "github",
       "skillPath": "corporate-legal/skills/written-consent/SKILL.md",
       "computedHash": "e0057149eaaaffe0cc62426ed1ba2c7c4696046c4720cffd87e9cd234d9d210a"
+    },
+    "wycheproof": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/wycheproof/SKILL.md",
+      "computedHash": "1ab5000f33361c8a36ac56c187cac14904a4cf780025884a5ca8c6ffcd29313e"
     },
     "x-api": {
       "source": "affaan-m/ecc",
@@ -13327,6 +14809,12 @@
       "skillPath": "xlsx-manipulation/SKILL.md",
       "computedHash": "8ff345006ea94c56d09b9ee2324b14be93050ce164370e2c89cacbb6ca0c539e"
     },
+    "yara-rule-authoring": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/yara-authoring/skills/yara-rule-authoring/SKILL.md",
+      "computedHash": "989e3cadc0fa4213c9b8165010500295a58ba9e8bf4ea05dfa6e03b7494900ce"
+    },
     "yeet": {
       "source": "davila7/claude-code-templates",
       "sourceType": "github",
@@ -13350,6 +14838,12 @@
       "sourceType": "github",
       "skillPath": "cli-tool/components/skills/scientific/zarr-python/SKILL.md",
       "computedHash": "c4931c3cd1fce10264c08e4f83d0ce694e4a4c58679e7f214c58df3e21ff65ea"
+    },
+    "zeroize-audit": {
+      "source": "trailofbits/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/zeroize-audit/skills/zeroize-audit/SKILL.md",
+      "computedHash": "f38a8fc88192931812172a28eae5e31ed1b91d6e8abf059f04eee4bbdbcc8aee"
     },
     "zinc-database": {
       "source": "davila7/claude-code-templates",
