@@ -4,6 +4,8 @@ class AreasController < ApplicationController
 
   def new
     @area = Area.new(area_params_for_new)
+    @area.organization_id = current_organization&.id if @area.organization_id.blank?
+    @organizations = organizations_for_form
   end
 
   def create
@@ -31,6 +33,8 @@ class AreasController < ApplicationController
 
   def edit
     authorize @area, :update?
+    @area.organization_id = current_organization&.id if @area.organization_id.blank?
+    @organizations = organizations_for_form
   end
 
   def update
@@ -189,6 +193,14 @@ class AreasController < ApplicationController
     return {} unless params[:area].present?
 
     params.require(:area).permit(:name, :description, :weight, :organization_id)
+  end
+
+  def organizations_for_form
+    if current_user&.admin? || current_user&.super_admin?
+      Organization.all
+    else
+      Organization.where(id: Array(current_user&.organization_ids))
+    end
   end
 
   def merge_source_ids

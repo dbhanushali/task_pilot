@@ -8,3 +8,41 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+.areas-page {
+  box-sizing: border-box;
+  max-width: 64rem;
+  margin: clamp(1rem, 4vw, 2rem) auto;
+  padding: 1.25rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #1a2433;
+}
+
+.areas-page h1 { margin-block: 0 0.75rem; }
+
+.areas-page a { color: #214f9c; }
+
+.area-filters, .area-row-actions, .area-actions, .area-field { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+
+.area-field { display: grid; gap: 0.375rem; margin-block: 0.75rem; }
+.area-field label { font-weight: 600; }
+.area-field input, .area-field select, .area-field textarea {
+  box-sizing: border-box; width: 100%; min-height: 2.5rem; padding: 0.5rem 0.625rem;
+  border: 1px solid #5b6573; border-radius: 0.375rem; font: inherit; color: inherit;
+}
+
+.area-form { display: grid; gap: 0.5rem; max-width: 34rem; }
+.area-submit {
+  min-height: 2.5rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.375rem;
+  background: #214f9c; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+
+.areas-table { width: 100%; border-collapse: collapse; margin-block: 1rem; }
+.areas-table th, .areas-table td { padding: 0.625rem; border-bottom: 1px solid #c3cad4; text-align: left; vertical-align: top; }
+
+.areas-alert { padding: 0.75rem; border: 1px solid #a12928; border-radius: 0.375rem; color: #951f1f; margin-block: 1rem; }
+.areas-alert ul { margin: 0.5rem 0 0; }
+
+.area-details { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; }
+.area-details dt { font-weight: 600; }
+.area-panel { margin-block: 1.5rem; padding: 1rem; border: 1px solid #c3cad4; border-radius: 0.5rem; }

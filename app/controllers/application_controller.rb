@@ -3,7 +3,7 @@ class ApplicationController < ActionController::Base
 
   before_action :enforce_active_session
   rescue_from NotAuthorizedError, with: :handle_not_authorized
-  helper_method :policy, :policy_scope
+  helper_method :policy, :policy_scope, :current_organization, :available_organizations, :current_organization_id
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
@@ -34,6 +34,9 @@ class ApplicationController < ActionController::Base
     end
 
     record.touch!
+    if user_signed_in?
+      session[:current_organization_id] = current_organization&.id
+    end
   end
 
   def api_request?
@@ -57,6 +60,32 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  def current_organization
+    return nil unless user_signed_in?
+
+    user = begin
+      current_user
+    rescue Devise::MissingWarden
+      nil
+    end
+    user.try(:current_organization)
+  end
+
+  def current_organization_id
+    current_organization&.id
+  end
+
+  def available_organizations
+    return Organization.none unless user_signed_in?
+
+    user = begin
+      current_user
+    rescue Devise::MissingWarden
+      nil
+    end
+    user.try(:accessible_organizations) || Organization.none
+  end
 
   def handle_not_authorized
     AuditEvent.record!(

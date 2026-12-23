@@ -1,1 +1,44 @@
-<%# Create area %>
+<% content_for :title, "Create area · Task Pilot" %>
+
+<main class="areas-page">
+  <h1>Create area</h1>
+  <p>Create a new area of life with a name and essential details.</p>
+
+  <% if @area.errors.any? %>
+    <div class="areas-alert" role="alert">
+      <p>Area could not be created.</p>
+      <ul>
+        <% @area.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @area, class: "area-form" do |form| %>
+    <div class="area-field">
+      <%= form.label :name, "Name" %>
+      <%= form.text_field :name, required: true, maxlength: 100, aria: { invalid: (@area.errors[:name].any? ? "true" : nil) } %>
+    </div>
+
+    <div class="area-field">
+      <%= form.label :description, "Description" %>
+      <%= form.text_area :description, rows: 4 %>
+    </div>
+
+    <div class="area-field">
+      <%= form.label :weight, "Weight" %>
+      <%= form.number_field :weight, min: 0.01, step: 0.01, required: true, value: (@area.weight || 1) %>
+    </div>
+
+    <div class="area-field">
+      <%= form.label :organization_id, "Organization" %>
+      <%= form.collection_select :organization_id, @organizations, :id, :name, { prompt: "Select organization" }, required: true %>
+    </div>
+
+    <div class="area-actions">
+      <%= form.submit "Create area", class: "area-submit" %>
+      <%= link_to "Cancel", areas_path %>
+    </div>
+  <% end %>
+</main>

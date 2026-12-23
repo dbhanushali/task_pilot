@@ -1,1 +1,62 @@
-<%# Area details %>
+<% content_for :title, "#{@area.name} · Area · Task Pilot" %>
+
+<main class="areas-page">
+  <p><%= link_to "← Back to areas", areas_path %></p>
+  <h1><%= @area.name %></h1>
+
+  <dl class="area-details">
+    <dt>Status</dt>
+    <dd><%= @area.deleted? ? "Deleted" : (@area.archived? ? "Archived" : "Active") %></dd>
+    <dt>Weight</dt>
+    <dd><%= @area.weight %></dd>
+    <dt>Organization</dt>
+    <dd><%= @area.organization&.name || @area.organization_id %></dd>
+    <dt>Description</dt>
+    <dd><%= @area.description.presence || "No description provided." %></dd>
+    <% if @area.archived? %>
+      <dt>Archived at</dt>
+      <dd><%= @area.archived_at %></dd>
+    <% end %>
+    <% if @area.deleted? %>
+      <dt>Deleted at</dt>
+      <dd><%= @area.deleted_at %></dd>
+      <dt>Recoverable until</dt>
+      <dd><%= @area.deleted_at + Area::RETENTION_PERIOD %></dd>
+    <% end %>
+    <% if @area.merged? %>
+      <dt>Merged into</dt>
+      <dd><%= link_to @area.merged_into.name, area_path(@area.merged_into) rescue @area.merged_into_id %></dd>
+    <% end %>
+  </dl>
+
+  <section class="area-panel">
+    <h2>Associated projects</h2>
+    <p>No projects are associated with this area yet.</p>
+    <p class="area-progress">Progress: 0%</p>
+  </section>
+
+  <section class="area-actions" aria-label="Area actions">
+    <% if policy(@area).update? %>
+      <% if @area.active? %>
+        <%= link_to "Edit", edit_area_path(@area) %>
+        <%= button_to "Archive", archive_area_path(@area), method: :post %>
+        <%= button_to "Move to trash", soft_delete_area_path(@area), method: :post, data: { turbo_confirm: "Move this area to trash?" } %>
+      <% end %>
+
+      <% if @area.archived? %>
+        <%= button_to "Unarchive", unarchive_area_path(@area), method: :post %>
+        <%= button_to "Restore", restore_archived_area_path(@area), method: :post %>
+      <% end %>
+
+      <% if @area.deleted? %>
+        <% if @area.restorable_deleted? %>
+          <%= button_to "Restore from trash", restore_deleted_area_path(@area), method: :post %>
+        <% end %>
+        <%= button_to "Permanently delete", purge_area_path(@area), method: :post, data: { turbo_confirm: "Permanently delete this area? This cannot be undone." } %>
+      <% end %>
+
+      <%= button_to "Duplicate", duplicate_area_path(@area), method: :post %>
+      <%= link_to "Merge areas", areas_path %>
+    <% end %>
+  </section>
+</main>

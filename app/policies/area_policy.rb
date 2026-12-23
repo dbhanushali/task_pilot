@@ -64,9 +64,17 @@ class AreaPolicy < ApplicationPolicy
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      return scope.all if user&.admin? || user&.super_admin?
+      current = user.respond_to?(:current_organization) ? user.current_organization : nil
+      admin = user.present? && user.admin?
+      super_admin = user.present? && user.super_admin?
+      privileged = admin || super_admin
 
-      scope.where(organization_id: user&.organization_ids || [])
+      return scope.where(organization_id: current.id) if current.present? && privileged
+
+      return scope.all if privileged
+
+      ids = current.present? ? [ current.id ] : (user&.organization_ids || [])
+      scope.where(organization_id: ids)
     end
   end
 

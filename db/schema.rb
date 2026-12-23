@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -237,8 +237,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
     t.string "last_login_ip"
     t.string "last_login_user_agent"
     t.datetime "last_failed_login_at"
+    t.bigint "current_organization_id"
     t.index "lower(regexp_replace((email)::text, '^[[:space:]]+|[[:space:]]+$'::text, ''::text, 'g'::text))", name: "index_users_on_canonical_email", unique: true
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true, where: "(confirmation_token IS NOT NULL)"
+    t.index ["current_organization_id"], name: "index_users_on_current_organization_id"
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["email"], name: "index_users_on_email_active", unique: true, where: "(deleted_at IS NULL)"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

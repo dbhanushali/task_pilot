@@ -1,4 +1,52 @@
 RSpec.describe ApplicationController, type: :controller do
+  describe "#enforce_active_session" do
+    it "does nothing when signed out" do
+      allow(subject).to receive(:user_signed_in?).and_return(false)
+      subject.send(:enforce_active_session)
+    end
+
+    it "skips sync when signed out after validation" do
+      allow(Session).to receive(:find_active).and_return(instance_double(Session, touch!: true))
+      allow(subject).to receive(:user_signed_in?).and_return(true, false)
+      allow(subject).to receive(:session).and_return({})
+      subject.send(:enforce_active_session)
+    end
+  end
+
+  describe "organization context" do
+    it "returns nil when signed out" do
+      allow(subject).to receive(:user_signed_in?).and_return(false)
+      expect(subject.send(:current_organization)).to be_nil
+      expect(subject.send(:current_organization_id)).to be_nil
+      expect(subject.send(:available_organizations)).to eq(Organization.none)
+    end
+
+    it "returns the current user's organization when signed in" do
+      org = instance_double(Organization, id: 7)
+      user = instance_double(User, current_organization: org, accessible_organizations: [ org ])
+      allow(subject).to receive(:user_signed_in?).and_return(true)
+      allow(subject).to receive(:current_user).and_return(user)
+      expect(subject.send(:current_organization)).to eq(org)
+      expect(subject.send(:current_organization_id)).to eq(7)
+      expect(subject.send(:available_organizations)).to eq([ org ])
+    end
+
+    it "returns nil when the current organization is missing" do
+      user = instance_double(User, current_organization: nil, accessible_organizations: [])
+      allow(subject).to receive(:user_signed_in?).and_return(true)
+      allow(subject).to receive(:current_user).and_return(user)
+      expect(subject.send(:current_organization_id)).to be_nil
+      expect(subject.send(:available_organizations)).to eq([])
+    end
+
+    it "handles missing warden during current organization lookup" do
+      allow(subject).to receive(:user_signed_in?).and_return(true)
+      allow(subject).to receive(:current_user).and_raise(Devise::MissingWarden)
+      expect(subject.send(:current_organization)).to be_nil
+      expect(subject.send(:available_organizations)).to eq(Organization.none)
+    end
+  end
+
   describe "#safe_redirect_path" do
     subject(:controller_instance) { described_class.new }
 

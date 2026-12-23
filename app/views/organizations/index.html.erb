@@ -1,0 +1,25 @@
+<% content_for :title, "Organizations · Task Pilot" %>
+
+<main class="areas-page">
+  <h1>Organizations</h1>
+  <p>Current organization: <%= current_organization&.name || "None" %></p>
+
+  <table class="areas-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% available_organizations.each do |organization| %>
+        <tr>
+          <td><%= organization.name %></td>
+          <td>
+            <%= button_to "Work in this organization", switch_organization_path(organization), method: :post %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</main>

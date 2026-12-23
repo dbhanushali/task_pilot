@@ -120,3 +120,86 @@ RSpec.describe User do
     end
   end
 end
+RSpec.describe User, "organization context" do
+  let(:org_one) { create(:organization) }
+  let(:org_two) { create(:organization) }
+
+  it "defaults to the last accessible organization" do
+    user = create(:user)
+    create(:membership, :owner, user: user, organization: org_one)
+    create(:membership, user: user, organization: org_two)
+
+    expect(user.current_organization).to eq(org_two)
+    expect(user.current_organization_id).to eq(org_two.id)
+    expect(user.default_organization).to eq(org_two)
+  end
+
+  it "uses a persisted accessible organization" do
+    user = create(:user)
+    create(:membership, :owner, user: user, organization: org_one)
+    user.update!(current_organization_id: org_one.id)
+
+    expect(user.current_organization).to eq(org_one)
+  end
+
+  it "falls back when the persisted organization is inaccessible" do
+    user = create(:user)
+    create(:membership, :owner, user: user, organization: org_one)
+    other = create(:organization)
+    user.update_column(:current_organization_id, other.id)
+
+    expect(user.current_organization).to eq(org_one)
+  end
+
+  it "falls back when the persisted organization is missing" do
+    user = create(:user)
+    create(:membership, :owner, user: user, organization: org_one)
+    user.update_column(:current_organization_id, 999_999)
+
+    expect(user.current_organization).to eq(org_one)
+  end
+
+  it "returns nil for users without organizations" do
+    user = create(:user)
+
+    expect(user.current_organization).to be_nil
+    expect(user.current_organization_id).to be_nil
+    expect(user.default_organization).to be_nil
+    expect(user.accessible_organizations).to be_empty
+  end
+
+  it "allows super admins to access all organizations" do
+    Role.ensure_defaults!
+    user = create(:user)
+    user.roles << Role.find_by(name: "super_admin")
+
+    expect(user.accessible_organizations).to include(org_one, org_two)
+    expect(user.can_access_organization?(org_one)).to be(true)
+    expect(user.can_access_organization?(nil)).to be(false)
+  end
+
+  it "switches by organization object" do
+    user = create(:user)
+    create(:membership, :owner, user: user, organization: org_one)
+
+    user.switch_current_organization!(org_one)
+
+    expect(user.reload.current_organization).to eq(org_one)
+  end
+
+  it "switches by organization id" do
+    user = create(:user)
+    create(:membership, :owner, user: user, organization: org_one)
+
+    user.switch_current_organization!(org_one.id)
+
+    expect(user.reload.current_organization).to eq(org_one)
+  end
+
+  it "rejects inaccessible organizations" do
+    user = create(:user)
+    other = create(:organization)
+
+    expect { user.switch_current_organization!(other) }.to raise_error(ArgumentError)
+  end
+end

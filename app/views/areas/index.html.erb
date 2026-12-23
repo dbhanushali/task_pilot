@@ -1,1 +1,88 @@
-<%# Area list %>
+<% content_for :title, "Areas · Task Pilot" %>
+
+<main class="areas-page">
+  <h1>Areas</h1>
+  <p>Manage areas of life, their status, and lifecycle actions.</p>
+
+  <nav class="area-filters" aria-label="Area status filters">
+    <%= link_to "Active", areas_path(status: "active"), aria: { current: (@status.blank? || @status == "active") ? "page" : nil } %>
+    <%= link_to "Archived", areas_path(status: "archived"), aria: { current: (@status == "archived") ? "page" : nil } %>
+    <%= link_to "Trash", areas_path(status: "deleted"), aria: { current: (@status == "deleted") ? "page" : nil } %>
+  </nav>
+
+  <p><%= link_to "Create area", new_area_path %></p>
+
+  <% if @areas.empty? %>
+    <p>No areas found.</p>
+  <% else %>
+    <table class="areas-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Status</th>
+          <th>Weight</th>
+          <th>Organization</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @areas.each do |area| %>
+          <tr>
+            <td><%= link_to area.name, area_path(area) %></td>
+            <td><%= area.deleted? ? "Deleted" : (area.archived? ? "Archived" : "Active") %></td>
+            <td><%= area.weight %></td>
+            <td><%= area.organization&.name || area.organization_id %></td>
+            <td class="area-row-actions">
+              <%= link_to "View", area_path(area) %>
+              <% if policy(area).update? %>
+                <% if area.active? %>
+                  <%= link_to "Edit", edit_area_path(area) %>
+                  <%= button_to "Archive", archive_area_path(area), method: :post %>
+                  <%= button_to "Trash", soft_delete_area_path(area), method: :post, data: { turbo_confirm: "Move this area to trash?" } %>
+                <% end %>
+                <% if area.archived? %>
+                  <%= button_to "Unarchive", unarchive_area_path(area), method: :post %>
+                  <%= button_to "Restore", restore_archived_area_path(area), method: :post %>
+                <% end %>
+                <% if area.deleted? %>
+                  <% if area.restorable_deleted? %>
+                    <%= button_to "Restore", restore_deleted_area_path(area), method: :post %>
+                  <% end %>
+                  <%= button_to "Purge", purge_area_path(area), method: :post, data: { turbo_confirm: "Permanently delete this area?" } %>
+                <% end %>
+                <%= button_to "Duplicate", duplicate_area_path(area), method: :post %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <% if @areas.size > 1 %>
+    <section class="area-merge">
+      <h2>Merge areas</h2>
+      <p>Select a target area and one or more source areas to combine.</p>
+      <%= form_with url: merge_areas_path, method: :post, class: "area-form" do %>
+        <div class="area-field">
+          <label for="merge_target_id">Target area</label>
+          <select id="merge_target_id" name="target_id" required>
+            <% @areas.each do |area| %>
+              <option value="<%= area.id %>"><%= area.name %></option>
+            <% end %>
+          </select>
+        </div>
+        <fieldset class="area-field">
+          <legend>Source areas</legend>
+          <% @areas.each do |area| %>
+            <label>
+              <input type="checkbox" name="source_ids[]" value="<%= area.id %>">
+              <%= area.name %>
+            </label>
+          <% end %>
+        </fieldset>
+        <%= submit_tag "Merge selected areas", class: "area-submit" %>
+      <% end %>
+    </section>
+  <% end %>
+</main>

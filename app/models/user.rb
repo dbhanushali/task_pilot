@@ -24,6 +24,7 @@ class User < ApplicationRecord
 
   has_many :memberships, dependent: :restrict_with_exception, inverse_of: :user
   has_many :organizations, through: :memberships
+  belongs_to :current_organization, class_name: "Organization", optional: true, foreign_key: :current_organization_id
   has_many :registration_deliveries, dependent: :restrict_with_exception
   has_many :registration_policy_acceptances, dependent: :restrict_with_exception
   has_many :sessions, dependent: :destroy, class_name: "Session", inverse_of: :user
@@ -260,6 +261,47 @@ class User < ApplicationRecord
   def super_admin?
     has_role?("super_admin")
   end
+
+  def accessible_organizations
+    return Organization.all if super_admin?
+
+    organizations
+  end
+  alias available_organizations accessible_organizations
+  alias current_organizations accessible_organizations
+
+  def default_organization
+    accessible_organizations.last
+  end
+
+  def current_organization
+    persisted_id = read_attribute(:current_organization_id)
+    persisted = Organization.find_by(id: persisted_id) if persisted_id.present?
+    return persisted if persisted && (super_admin? || organizations.exists?(id: persisted.id))
+
+    default_organization
+  end
+  alias current_org current_organization
+
+  def current_organization_id
+    current_organization&.id
+  end
+
+  def can_access_organization?(organization)
+    return false unless organization
+    return true if super_admin?
+
+    organizations.exists?(id: organization.id)
+  end
+  alias can_access_org? can_access_organization?
+
+  def switch_current_organization!(organization)
+    organization = organization.is_a?(Organization) ? organization : Organization.find(organization)
+    raise ArgumentError, "organization is not accessible" unless can_access_organization?(organization)
+
+    update!(current_organization_id: organization.id)
+  end
+  alias switch_current_org! switch_current_organization!
 
   private
 

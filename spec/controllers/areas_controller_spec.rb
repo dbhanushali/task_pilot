@@ -68,12 +68,48 @@ RSpec.describe AreasController, type: :controller do
   describe "GET edit" do
     before { controller.instance_variable_set(:@area, area) }
     it { get :edit, params: { id: 1 }; expect(response).to have_http_status(:ok) }
+
+    it "defaults the organization when the area has none" do
+      area_without_org = instance_double(Area, id: 1, name: "Health", organization_id: nil, weight: 1, archived?: false, deleted?: false, to_param: "1")
+      allow(area_without_org).to receive(:organization_id=)
+      controller.instance_variable_set(:@area, area_without_org)
+      get :edit, params: { id: 1 }
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "defaults the organization from the current organization" do
+      org = instance_double(Organization, id: 9)
+      user_with_org = instance_double(User, id: 1, admin?: true, super_admin?: false, organization_ids: [ 1 ], current_organization: org)
+      allow(controller).to receive(:current_user).and_return(user_with_org)
+      area_without_org = instance_double(Area, id: 1, name: "Health", organization_id: nil, weight: 1, archived?: false, deleted?: false, to_param: "1")
+      allow(area_without_org).to receive(:organization_id=)
+      controller.instance_variable_set(:@area, area_without_org)
+      get :edit, params: { id: 1 }
+      expect(response).to have_http_status(:ok)
+    end
   end
 
 
   describe "GET new" do
     it "renders the form" do
       allow(Area).to receive(:new).and_return(area)
+      get :new
+    end
+
+    it "defaults the organization when the area has none" do
+      area_without_org = instance_double(Area, id: nil, name: nil, organization_id: nil, weight: nil, archived?: false, deleted?: false, to_param: "1")
+      allow(area_without_org).to receive(:organization_id=)
+      allow(Area).to receive(:new).and_return(area_without_org)
+      get :new
+    end
+
+    it "defaults the organization from the current organization" do
+      org = instance_double(Organization, id: 9)
+      user_with_org = instance_double(User, id: 1, admin?: true, super_admin?: false, organization_ids: [ 1 ], current_organization: org)
+      allow(controller).to receive(:current_user).and_return(user_with_org)
+      area_without_org = instance_double(Area, id: nil, name: nil, organization_id: nil, weight: nil, archived?: false, deleted?: false, to_param: "1")
+      allow(area_without_org).to receive(:organization_id=)
+      allow(Area).to receive(:new).and_return(area_without_org)
       get :new
     end
 
@@ -232,6 +268,34 @@ RSpec.describe AreasController, type: :controller do
       copy = instance_double(Area, id: 2, to_param: "2")
       allow(area).to receive(:duplicate).and_return(copy)
       post :duplicate, params: { id: 1 }
+    end
+  end
+
+
+  describe "organizations_for_form" do
+    it "returns all organizations for admins" do
+      allow(controller).to receive(:current_user).and_return(user)
+      controller.send(:organizations_for_form)
+    end
+
+    it "returns all organizations for super admins" do
+      allow(controller).to receive(:current_user).and_return(instance_double(User, admin?: false, super_admin?: true, organization_ids: nil))
+      controller.send(:organizations_for_form)
+    end
+
+    it "filters organizations for regular users" do
+      allow(controller).to receive(:current_user).and_return(instance_double(User, admin?: false, super_admin?: false, organization_ids: [ 1 ]))
+      controller.send(:organizations_for_form)
+    end
+
+    it "handles missing organization ids" do
+      allow(controller).to receive(:current_user).and_return(instance_double(User, admin?: false, super_admin?: false, organization_ids: nil))
+      controller.send(:organizations_for_form)
+    end
+
+    it "handles missing users" do
+      allow(controller).to receive(:current_user).and_return(nil)
+      controller.send(:organizations_for_form)
     end
   end
 

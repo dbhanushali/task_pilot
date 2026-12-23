@@ -26,6 +26,10 @@ class Api::V1::SessionsController < Api::V1::BaseController
       sign_in(:user, result.user)
       session[:current_session_id] = session_record.id
       session[:current_session_token] = raw_token
+      if result.user.read_attribute(:current_organization_id).blank? && result.user.default_organization.present?
+        result.user.switch_current_organization!(result.user.default_organization)
+      end
+      session[:current_organization_id] = result.user.current_organization&.id
       result.user.update!(last_login_at: Time.current, last_login_ip: request.remote_ip, last_login_user_agent: request.user_agent)
       AuditEvent.record!(
         action: "login_succeeded",

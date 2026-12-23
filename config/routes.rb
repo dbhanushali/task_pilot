@@ -134,6 +134,17 @@ Rails.application.routes.draw do
   post "/account/confirm_deletion", to: "accounts#confirm_deletion", as: :confirm_account_deletion, format: false
   post "/account/cancel_deletion", to: "accounts#cancel_deletion", as: :cancel_account_deletion, format: false
 
+  resources :organizations, only: %i[index show], controller: "organizations" do
+    member do
+      post :switch
+      post :select
+    end
+    collection do
+      post :switch
+      post :select
+    end
+  end
+
   resources :areas, controller: "areas" do
     member do
       post :archive
