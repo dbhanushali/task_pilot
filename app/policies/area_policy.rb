@@ -21,11 +21,60 @@ class AreaPolicy < ApplicationPolicy
     membership&.role == "owner"
   end
 
+  def update?
+    return false unless show?
+
+    user.admin? || user.super_admin? || owner_of_organization?(record.organization)
+  end
+
+  def destroy?
+    update?
+  end
+
+  def archive?
+    update?
+  end
+
+  def unarchive?
+    update?
+  end
+
+  def restore_archived?
+    update?
+  end
+
+  def soft_delete?
+    update?
+  end
+
+  def restore_deleted?
+    update?
+  end
+
+  def purge?
+    return false unless update?
+    return false unless record.respond_to?(:deleted?) && record.deleted?
+
+    true
+  end
+
+  def duplicate?
+    show? && (user.admin? || user.super_admin? || owner_of_organization?(record.organization))
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.all if user&.admin? || user&.super_admin?
 
       scope.where(organization_id: user&.organization_ids || [])
     end
+  end
+
+  private
+
+  def owner_of_organization?(organization)
+    return false unless user.present? && organization
+
+    Membership.exists?(user: user, organization: organization, role: "owner")
   end
 end

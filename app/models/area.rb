@@ -1,11 +1,97 @@
 # A named area of life within an organization. Its weight influences the
 # importance of tasks assigned to it later.
 class Area < ApplicationRecord
+  RETENTION_PERIOD = 30.days
+
   belongs_to :organization
+  belongs_to :merged_into, class_name: "Area", optional: true
 
   normalizes :name, with: ->(name) { name.strip }
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :weight, presence: true, numericality: { greater_than: 0 }
   validates :organization, presence: true
+
+  scope :active, -> { where(archived_at: nil, deleted_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil).where(deleted_at: nil) }
+  scope :deleted, -> { where.not(deleted_at: nil) }
+
+  def archived?
+    archived_at.present?
+  end
+
+  def deleted?
+    deleted_at.present?
+  end
+
+  def active?
+    !archived? && !deleted?
+  end
+
+  def merged?
+    merged_into_id.present?
+  end
+
+  def restorable_deleted?
+    deleted? && deleted_at >= RETENTION_PERIOD.ago
+  end
+
+  def purgable?
+    deleted?
+  end
+
+  def archive!
+    update!(archived_at: Time.current) unless archived?
+  end
+
+  def unarchive!
+    update!(archived_at: nil) if archived?
+  end
+
+  def restore_archived!
+    raise ArgumentError, "area is not archived" unless archived?
+
+    update!(archived_at: nil)
+  end
+
+  def soft_delete!
+    update!(deleted_at: Time.current) unless deleted?
+  end
+  alias delete! soft_delete!
+
+  def restore_deleted!
+    raise ArgumentError, "area is not deleted" unless deleted?
+    raise ArgumentError, "area is outside the recovery period" unless restorable_deleted?
+
+    update!(deleted_at: nil)
+  end
+
+  def purge!
+    raise ArgumentError, "area is not deleted" unless deleted?
+
+    really_destroy!
+  end
+
+  def duplicate(include: [])
+    self.class.create!(
+      organization: organization,
+      name: "Copy of #{name}",
+      description: description,
+      weight: weight
+    )
+  end
+
+  def self.merge!(target:, sources:)
+    raise ArgumentError, "target is required" unless target
+    raise ArgumentError, "sources are required" if sources.blank?
+
+    ActiveRecord::Base.transaction do
+      sources.each do |source|
+        next if source.id == target.id
+
+        source.update!(deleted_at: Time.current, merged_into_id: target.id)
+      end
+    end
+    target.reload
+  end
 end

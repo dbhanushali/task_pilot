@@ -44,6 +44,14 @@ RSpec.describe AreaPolicy do
     expect(policy.index?).to be(true)
     expect(policy.show?).to be(true)
     expect(policy.create?).to be(true)
+    expect(policy.update?).to be(true)
+    expect(policy.destroy?).to be(true)
+    expect(policy.archive?).to be(true)
+    expect(policy.unarchive?).to be(true)
+    expect(policy.restore_archived?).to be(true)
+    expect(policy.soft_delete?).to be(true)
+    expect(policy.restore_deleted?).to be(true)
+    expect(policy.duplicate?).to be(true)
   end
 
   it "allows members to index and show but not create" do
@@ -69,6 +77,33 @@ RSpec.describe AreaPolicy do
   it "denies creation for non-owner memberships" do
     policy = described_class.new(member, Area.new(organization: organization))
     expect(policy.create?).to be(false)
+  end
+
+
+  it "allows purge for deleted areas" do
+    deleted_area = create(:area, organization: organization, deleted_at: Time.current)
+    policy = described_class.new(owner, deleted_area)
+    expect(policy.purge?).to be(true)
+  end
+
+  it "denies purge for active areas" do
+    policy = described_class.new(owner, area)
+    expect(policy.purge?).to be(false)
+  end
+
+  it "denies lifecycle actions for non-owners" do
+    policy = described_class.new(member, area)
+    expect(policy.update?).to be(false)
+    expect(policy.archive?).to be(false)
+    expect(policy.restore_deleted?).to be(false)
+    expect(policy.purge?).to be(false)
+    expect(policy.duplicate?).to be(false)
+  end
+
+
+  it "handles a missing owner organization" do
+    policy = described_class.new(owner, area)
+    expect(policy.send(:owner_of_organization?, nil)).to be(false)
   end
 
   it "scopes areas by organization" do

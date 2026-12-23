@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -22,7 +22,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
+    t.datetime "archived_at"
+    t.bigint "merged_into_id"
+    t.index ["archived_at"], name: "index_areas_on_archived_at"
     t.index ["deleted_at"], name: "index_areas_on_deleted_at"
+    t.index ["merged_into_id"], name: "index_areas_on_merged_into_id"
     t.index ["organization_id"], name: "index_areas_on_organization_id"
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100 AND name::text ~ '[^[:space:]]'::text", name: "areas_name_length"
     t.check_constraint "weight > 0::numeric", name: "areas_weight_positive"
@@ -244,6 +248,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_090000) do
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 100 AND name::text ~ '[^[:space:]]'::text", name: "users_name_length"
   end
 
+  add_foreign_key "areas", "areas", column: "merged_into_id", on_delete: :nullify
   add_foreign_key "areas", "organizations", on_delete: :restrict
   add_foreign_key "memberships", "organizations", on_delete: :restrict
   add_foreign_key "memberships", "users", on_delete: :restrict
