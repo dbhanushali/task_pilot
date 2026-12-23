@@ -31,11 +31,6 @@
       <%= form.number_field :weight, min: 0.01, step: 0.01, required: true, value: (@area.weight || 1) %>
     </div>
 
-    <div class="area-field">
-      <%= form.label :organization_id, "Organization" %>
-      <%= form.collection_select :organization_id, @organizations, :id, :name, { prompt: "Select organization" }, required: true %>
-    </div>
-
     <div class="area-actions">
       <%= form.submit "Create area", class: "area-submit" %>
       <%= link_to "Cancel", areas_path %>

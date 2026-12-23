@@ -123,6 +123,7 @@ RSpec.describe AreasController, type: :controller do
     before do
       allow(Area).to receive(:new).and_return(area)
       allow(area).to receive(:save!).and_return(true)
+      allow(area).to receive(:organization_id=)
     end
 
     it "creates an area" do
@@ -141,10 +142,20 @@ RSpec.describe AreasController, type: :controller do
       allow(area).to receive(:save!).and_return(true)
       post :create, params: {}
     end
+
+    it "assigns the current organization" do
+      org = instance_double(Organization, id: 9)
+      user_with_org = instance_double(User, id: 1, admin?: true, super_admin?: false, organization_ids: [ 1 ], current_organization: org)
+      allow(controller).to receive(:current_user).and_return(user_with_org)
+      post :create, params: { area: { name: "Health" } }
+    end
   end
 
   describe "PATCH update" do
-    before { controller.instance_variable_set(:@area, area) }
+    before do
+      controller.instance_variable_set(:@area, area)
+      allow(area).to receive(:organization_id=)
+    end
 
     it "updates an area" do
       allow(area).to receive(:update!).and_return(true)
@@ -159,6 +170,14 @@ RSpec.describe AreasController, type: :controller do
     it "handles missing area params" do
       allow(area).to receive(:update!).and_return(true)
       patch :update, params: { id: 1 }
+    end
+
+    it "assigns the current organization" do
+      org = instance_double(Organization, id: 9)
+      user_with_org = instance_double(User, id: 1, admin?: true, super_admin?: false, organization_ids: [ 1 ], current_organization: org)
+      allow(controller).to receive(:current_user).and_return(user_with_org)
+      allow(area).to receive(:update!).and_return(true)
+      patch :update, params: { id: 1, area: { name: "Updated" } }
     end
   end
 

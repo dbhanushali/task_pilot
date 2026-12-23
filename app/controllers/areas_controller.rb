@@ -4,12 +4,11 @@ class AreasController < ApplicationController
 
   def new
     @area = Area.new(area_params_for_new)
-    @area.organization_id = current_organization&.id if @area.organization_id.blank?
-    @organizations = organizations_for_form
   end
 
   def create
     @area = Area.new(area_params)
+    @area.organization_id = current_organization&.id
     authorize @area, :create?
     @area.save!
     AuditEvent.record!(action: "area_created", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area: @area.name, organization_id: @area.organization_id, weight: @area.weight.to_s }) rescue nil
@@ -33,12 +32,11 @@ class AreasController < ApplicationController
 
   def edit
     authorize @area, :update?
-    @area.organization_id = current_organization&.id if @area.organization_id.blank?
-    @organizations = organizations_for_form
   end
 
   def update
     authorize @area, :update?
+    @area.organization_id = current_organization&.id
     @area.update!(area_params)
     AuditEvent.record!(action: "area_updated", category: "planning", result: "success", actor: current_user, ip_address: request.remote_ip, user_agent: request.user_agent, request_id: request.request_id, metadata: { area_id: @area.id }) rescue nil
     redirect_to area_path(@area), status: :see_other, notice: "Area updated."
@@ -184,15 +182,15 @@ class AreasController < ApplicationController
   end
 
   def area_params
-    params.require(:area).permit(:name, :description, :weight, :organization_id)
+    params.require(:area).permit(:name, :description, :weight)
   rescue ActionController::ParameterMissing
-    params.permit(:name, :description, :weight, :organization_id)
+    params.permit(:name, :description, :weight)
   end
 
   def area_params_for_new
     return {} unless params[:area].present?
 
-    params.require(:area).permit(:name, :description, :weight, :organization_id)
+    params.require(:area).permit(:name, :description, :weight)
   end
 
   def organizations_for_form
