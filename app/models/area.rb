@@ -8,13 +8,32 @@ class Area < ApplicationRecord
 
   normalizes :name, with: ->(name) { name.strip }
 
-  validates :name, presence: true, length: { maximum: 100 }
+  validates :name, presence: true, length: { maximum: 100 },
+    uniqueness: { scope: :organization_id, case_sensitive: false }
   validates :weight, presence: true, numericality: { greater_than_or_equal_to: 1, less_than_or_equal_to: 10 }
   validates :organization, presence: true
+  validates :code, presence: true, uniqueness: { scope: :organization_id }
+
+  before_validation :assign_code, on: :create
+
+  alias_attribute :area_id, :code
+  alias_attribute :area_code, :code
+  alias_attribute :identifier, :code
+  alias_attribute :reference, :code
+  alias_attribute :public_id, :code
 
   scope :active, -> { where(archived_at: nil, deleted_at: nil) }
   scope :archived, -> { where.not(archived_at: nil).where(deleted_at: nil) }
   scope :deleted, -> { where.not(deleted_at: nil) }
+
+  def assign_code
+    return if code.present?
+
+    last_number = self.class.where(organization_id: organization_id).pluck(:code).filter_map do |value|
+      value.to_s[/\AA(\d+)\z/, 1]&.to_i
+    end.max
+    self.code = format("A%03d", (last_number || 0) + 1)
+  end
 
   def archived?
     archived_at.present?

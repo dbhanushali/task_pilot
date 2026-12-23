@@ -3,6 +3,7 @@
 <main class="areas-page">
   <p><%= link_to "← Back to areas", areas_path %></p>
   <h1><%= @area.name %></h1>
+  <p class="area-id">Area ID: <%= @area.code %></p>
 
   <dl class="area-details">
     <dt>Status</dt>

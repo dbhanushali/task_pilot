@@ -12,6 +12,29 @@ RSpec.describe Area do
     expect(build(:area, name: "a" * 101)).not_to be_valid
   end
 
+  it "generates a unique area code" do
+    organization = create(:organization)
+    first = create(:area, organization: organization, name: "First")
+    second = create(:area, organization: organization, name: "Second")
+    expect(first.code).to eq("A001")
+    expect(second.code).to eq("A002")
+  end
+
+  it "ignores malformed existing codes when generating the next code" do
+    organization = create(:organization)
+    first = create(:area, organization: organization, name: "First")
+    first.update_column(:code, "invalid")
+    second = create(:area, organization: organization, name: "Second")
+    expect(second.code).to eq("A001")
+  end
+
+  it "preserves an explicitly provided area code" do
+    area = build(:area, code: "A999")
+    expect(area).to be_valid
+    area.save!
+    expect(area.code).to eq("A999")
+  end
+
   it "requires a positive weight" do
     expect(build(:area, weight: 0)).not_to be_valid
     expect(build(:area, weight: -1)).not_to be_valid

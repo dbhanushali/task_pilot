@@ -195,6 +195,8 @@ class Api::V1::AreasController < Api::V1::AuthenticatedBaseController
   def area_json(area)
     {
       id: area.id,
+      code: area.code,
+      area_id: area.code,
       organization_id: area.organization_id,
       name: area.name,
       description: area.description,
