@@ -56,6 +56,7 @@ Rails.application.routes.draw do
       resources :roles, only: %i[index show create update destroy], controller: "roles"
       resources :permissions, only: %i[index], controller: "permissions"
       resources :role_assignments, only: %i[create destroy], controller: "role_assignments"
+      resources :areas, only: %i[index show create], controller: "areas"
       scope "registrations", as: :registration do
         get "policies", to: "registration_policies#index"
         get "policies/:document", to: "registration_policies#show", as: :policy, constraints: { document: /terms|privacy/ }
